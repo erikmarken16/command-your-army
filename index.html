@@ -66,7 +66,10 @@
     #shop-go:disabled { opacity: 0.45; cursor: default; }
     @media (max-width: 480px) { #shop-list b { font-size: 1rem; } #shop-list { grid-template-columns: repeat(2, 1fr); } #shop-list button { padding: 4px 4px 5px; } #shop-list img { max-width: 72px; } #shop-list span { font-size: 0.75rem; } #shop-go { margin-top: 8px; } }
     @media (max-height: 520px) { #shop-card { max-width: 780px; } #shop-list { grid-template-columns: repeat(7, 1fr); gap: 6px; } #shop-list button { padding: 6px 3px 8px; } #shop-list span { display: none; } #shop-list b { font-size: 0.66rem; } }
+    #mine { color: #7cc4ff; }
     #theirs { color: #ff9c8c; }
+    #score b { display: inline-block; min-width: 1.3em; text-align: center; border-bottom: 3px solid transparent; }
+    #score .ahead { border-color: currentColor; } /* gets points now */
     #menu {
       position: fixed; inset: 0; z-index: 3; display: flex; padding: 16px; overflow: auto; background: rgba(20, 24, 20, 0.86);
     }
@@ -105,6 +108,10 @@
       #guide { left: calc(76px + env(safe-area-inset-left)); width: 260px; font-size: 0.9rem; } /* to the side, so that it does not hide the arrow */
       .teaching #toast { top: calc(60px + env(safe-area-inset-top)); }
     }
+    .level small { display: block; font-weight: normal; opacity: 0.85; }
+    #card #level-easy { background: #6fbf5f; color: #14210f; }
+    #card #level-medium { background: #ffd24a; color: #1d2b1f; }
+    #card #level-hard { background: #e0604c; color: #1f0c08; }
     .teaching .press { animation: press 0.9s infinite alternate; }
     @keyframes press { from { box-shadow: 0 0 0 2px #fff; } to { box-shadow: 0 0 0 7px #ffe45c; } }
     #buttons {
@@ -154,7 +161,7 @@
 </head>
 <body>
   <div id="message" role="status">Loading the map …</div>
-  <div id="counts"><span id="next"></span><span id="money"></span><span id="theirs"></span></div>
+  <div id="counts"><span id="next"></span><span id="money"></span><span id="score" title="First to 100 wins"><b id="mine"></b> – <b id="theirs"></b></span></div>
   <div id="toast" role="status" hidden></div>
   <div id="build" hidden><button id="build-fob" type="button"></button><button id="build-outpost" type="button"></button></div>
   <div id="chips"></div>
@@ -199,6 +206,13 @@
         <button id="how" type="button">How to play</button>
         <button id="log" type="button"></button>
       </section>
+      <section id="s-level" hidden>
+        <h1>Choose your robot</h1>
+        <button id="level-easy" class="level" type="button">Easy<small>A beginner. Slow and buys anything</small></button>
+        <button id="level-medium" class="level" type="button">Medium<small>Knows how to play</small></button>
+        <button id="level-hard" class="level" type="button">Hard<small>A pro. Quick, clever and wants every zone</small></button>
+        <button id="level-back" type="button">Back</button>
+      </section>
       <section id="s-search" hidden>
         <h1>Looking for an opponent</h1>
         <p id="search-left"></p>
@@ -209,7 +223,7 @@
       <section id="s-help" hidden>
         <h1>How to play</h1>
         <ul id="help">
-          <li>You are <b>blue</b> and the enemy is <b>red</b>. You win when the enemy has no troops or buildings left and can't afford new ones.</li>
+          <li>You are <b>blue</b> and the enemy is <b>red</b>. The team with the most <b>zones</b> gets 1 point every 5 seconds. First to 100 points wins!</li>
           <li>Buy troops with your money. Every 30 seconds you get $1,000 more.</li>
           <li>Drive a <b>digger</b> to a zone and build a <b>FOB</b> for $270. Then the zone is yours and gives you $200 more every time. You need the most troops there.</li>
           <li>Tap a squad to choose it. Then tap where it should go.</li>
@@ -251,7 +265,7 @@
 
   <script type="module">
     // Increase this number on every upload.
-    const VERSION = 4;
+    const VERSION = 5;
     const $ = (id) => document.getElementById(id);
     const number = (n) => n.toLocaleString("en-US"), dollars = (n) => `$${number(n)}`;
     $("version").textContent = `Version ${VERSION}`;
@@ -726,9 +740,16 @@
     };
     const START_MONEY = 2000, INCOME = 1000, ZONE_MONEY = 200, INCOME_TIME = 30, MAX_GROUPS = 16, MAX_OUTPOSTS = 6;
     const CHEAPEST = Math.min(...Object.values(TYPES).map((type) => type.price));
-    // The robot gets money every HELP_TIME seconds, and more the first time. Raise the numbers to make it harder.
-    const HELP_TIME = 30;
-    const enemyMoney = (helps) => (helps ? 900 : 1700);
+    // The team with the most zones gets a point every POINT_TIME seconds. The first to WIN_POINTS wins.
+    const POINT_TIME = 5, WIN_POINTS = 100;
+    // How well the robot plays. It always has the same money, troops and aim as you.
+    // slow = how long it waits before it thinks again, buys = how many troops it buys each time it gets money, clever = how well it buys
+    // what beats your army (0 = buys anything), zones = how much it wants zones, diggers = how many it has at most, outposts = if it builds towers.
+    const LEVELS = {
+      easy: { name: "Easy", slow: 3, buys: 2, clever: 0, zones: 0.4, diggers: 1, outposts: false },
+      medium: { name: "Medium", slow: 1.4, buys: 4, clever: 1, zones: 1, diggers: 2, outposts: true },
+      hard: { name: "Hard", slow: 0.6, buys: 99, clever: 2, zones: 1.6, diggers: 3, outposts: true },
+    };
 
     const roomY = (level) => (level ? level * FLOOR + 0.1 : 0.2);
     const cellX = (h, i) => h.x + (i + 0.5 - h.nx / 2) * CELL;
@@ -1042,7 +1063,7 @@
       return special;
     }
     const RED = { cloth: "#b23a2c", dark: "#7a271e", light: "#e0604c" };
-    const makeTeam = (color, z, aim, clothes) => ({ color, z, aim, clothes, shapes: {}, groups: [], lastHurt: 0, goneAt: 0, plate: new THREE.MeshBasicMaterial({ color }) });
+    const makeTeam = (color, z, aim, clothes) => ({ color, z, aim, clothes, level: LEVELS.medium, shapes: {}, groups: [], lastHurt: 0, score: 0, plate: new THREE.MeshBasicMaterial({ color }) });
     const player = makeTeam("#5cb4ff", DEPTH / 2 - 5, 0.6, SKINS.blue);
     const enemy = makeTeam("#ff6a55", -DEPTH / 2 + 5, 0.6, RED);
     player.other = enemy;
@@ -1561,7 +1582,7 @@
       const zone = ZONES.find((zone) => inZone(zone, post));
       if (!zone) return 0;
       const taken = group.team.groups.some((g) => g !== group && g.zone === zone);
-      return zone.owner === group.team ? 1.5 : taken ? 4 : 9;
+      return (zone.owner === group.team ? 1.5 : taken ? 4 : 9) * group.team.level.zones;
     }
 
     function placesFor(group, foes, you) {
@@ -1602,7 +1623,7 @@
       group.wait -= dt;
       const { team, units, type } = group, foes = alive(team.other);
       if (!type.speed || group.wait > 0) return;
-      group.wait = 1.3 + Math.random() * 0.5;
+      group.wait = (1.3 + Math.random() * 0.5) * team.level.slow;
       if (group.id === "digger") return thinkDigger(group, foes);
       if (!foes.length) return;
       const here = middle(units), you = middle(foes), care = carefulness(team);
@@ -1635,19 +1656,19 @@
     // The enemy looks at what you have and buys what beats it.
     function enemyShopping(team, money) {
       const diggers = team.groups.filter((g) => g.id === "digger").length, free = ZONES.filter((zone) => zone.owner !== team).length;
-      if (money >= TYPES.digger.price && free && diggers < (free > 3 && team.groups.length > 3 ? 2 : 1)) {
+      if (money >= TYPES.digger.price && free && diggers < (free > 3 && team.groups.length > 3 ? team.level.diggers : 1)) {
         addGroup(team, "digger");
         money -= TYPES.digger.price;
       }
       const share = { man: 0.1, tank: 0.1, air: 0.1, base: 0.1 };
       for (const g of team.other.groups) share[g.type.kind] += g.type.worth || g.type.price;
       const total = share.man + share.tank + share.air + share.base;
-      while (troops(team).length < MAX_GROUPS) {
+      for (let buys = team.level.buys; buys > 0 && troops(team).length < MAX_GROUPS; buys--) {
         const can = Object.entries(TYPES).filter(([, t]) => t.price <= money && t.weapon.damage);
         if (!can.length) break;
         const chance = can.map(([id, t]) => {
           const beats = Object.entries(share).reduce((sum, [kind, value]) => sum + t.weapon.vs[kind] * (value / total), 0);
-          return (0.25 + beats) * (id === "soldiers" ? 0.7 : 1);
+          return (0.25 + beats) ** team.level.clever * (id === "soldiers" ? 0.7 : 1);
         });
         let pickAt = Math.random() * chance.reduce((a, b) => a + b);
         const at = chance.findIndex((c) => (pickAt -= c) <= 0), id = can[Math.max(0, at)][0];
@@ -1802,7 +1823,7 @@
       }
     }
 
-    const wantsOutpost = (team) => zonesOf(team) > 1 && outpostsOf(team) < 4 && team.groups.some((g) => g.id === "digger");
+    const wantsOutpost = (team) => team.level.outposts && zonesOf(team) > 1 && outpostsOf(team) < 4 && team.groups.some((g) => g.id === "digger");
 
     // The computer's diggers take the closest safe zone. With two zones they also build outposts to guard them.
     function thinkDigger(group, foes) {
@@ -1836,8 +1857,8 @@
     }
 
     // ---------- One step of the game ----------
-    // enemyPurse = the enemy's money, beaten = enemies you beat, lost = your own
-    let mode = null, running = false, money = START_MONEY, paydays = 0, helps = 0, enemyPurse = 0, beaten = 0, lost = 0;
+    // enemyPurse = the enemy's money, beaten = enemies you beat, lost = your own, points = how many times points have been given
+    let mode = null, running = false, money = START_MONEY, paydays = 0, enemyPurse = 0, beaten = 0, lost = 0, points = 0;
 
     function showUnit(s, dt) {
       const { type, house, level = 0 } = s.place, p = s.model.position, { kind, size } = s.type, dead = s.health <= 0;
@@ -1877,7 +1898,6 @@
         clock += dt;
         updateZones();
         if (mode !== "tutorial" && clock >= (paydays + 1) * INCOME_TIME) payday();
-        if (mode === "robot" && clock >= (helps + 1) * HELP_TIME) enemyHelp();
         for (const team of auto) for (const g of [...team.groups]) think(g, dt);
         work(dt);
         for (const s of ALL.flatMap(alive)) moveUnit(s, dt);
@@ -1927,18 +1947,14 @@
     function payday() {
       paydays += 1;
       money += nextMoney();
-      if (mode === "host") enemyPurse += INCOME + ZONE_MONEY * zonesOf(enemy);
+      enemyPurse += INCOME + ZONE_MONEY * zonesOf(enemy);
+      if (mode === "robot") enemyBuys();
       toast(`You got ${dollars(nextMoney())}!`);
-    }
-    function enemyHelp() {
-      helps += 1;
-      enemyBuys();
     }
     function enemyBuys() {
       // Save some money for building
       const save = wantsOutpost(enemy) ? BUILDS.outpost.price : ZONES.some((zone) => !zone.fob) ? BUILDS.fob.price : 0;
-      enemyPurse += enemyMoney(helps) + (zonesOf(enemy) * ZONE_MONEY * HELP_TIME) / INCOME_TIME - save;
-      enemyPurse = enemyShopping(enemy, enemyPurse) + save;
+      enemyPurse = enemyShopping(enemy, enemyPurse - save) + save;
       enemy.lastHurt = clock; // careful again, now that help has come
     }
 
@@ -1949,11 +1965,10 @@
       clearTeam(player);
       clearTeam(enemy);
       HOUSES.forEach((h) => { h.gate = 0; });
-      clock = paydays = helps = enemyPurse = beaten = lost = 0;
-      player.lastHurt = enemy.lastHurt = player.goneAt = enemy.goneAt = 0;
+      clock = paydays = beaten = lost = points = 0;
+      player.lastHurt = enemy.lastHurt = player.score = enemy.score = 0;
       shotLog = [];
-      if (mode === "host") enemyPurse = START_MONEY;
-      money = START_MONEY;
+      money = enemyPurse = START_MONEY;
       if (mode !== "guest") { // the host sends the guest its troops
         selected.add(addGroup(player, "soldiers"));
         addGroup(enemy, "soldiers");
@@ -2079,7 +2094,7 @@
     }
 
     // ---------- The menu ----------
-    const SCREENS = ["welcome", "login", "main", "search", "help", "skins", "leave"];
+    const SCREENS = ["welcome", "login", "main", "search", "help", "skins", "level", "leave"];
     function screen(name) {
       for (const id of SCREENS) $(`s-${id}`).hidden = id !== name;
       $("menu").hidden = !name;
@@ -2144,7 +2159,9 @@
       wearSkin();
       screen("welcome");
     });
-    $("robot").addEventListener("click", () => startMatch("robot"));
+    $("robot").addEventListener("click", () => screen("level"));
+    for (const level of Object.keys(LEVELS)) $(`level-${level}`).addEventListener("click", () => startMatch("robot", { level }));
+    $("level-back").addEventListener("click", () => screen("main"));
     $("teach").addEventListener("click", () => startMatch("tutorial"));
     $("how").addEventListener("click", () => screen("help"));
     $("help-back").addEventListener("click", () => screen("main"));
@@ -2221,6 +2238,7 @@
     function startMatch(kind, foe = {}) {
       mode = kind;
       foeName = foe.name || "";
+      enemy.level = LEVELS[(kind === "robot" && foe.level) || "medium"];
       dress(enemy, foe.skin && foe.skin !== "blue" ? SKINS[foe.skin] : RED);
       auto.clear();
       if (kind === "robot") auto.add(enemy);
@@ -2237,12 +2255,12 @@
         running = true;
         toast(`You're up against ${foeName}!`);
       }
-      openShop(kind === "robot" && foeName ? `Nobody else is online right now. You're up against the robot ${foeName}. Buy troops!` : kind === "robot" ? "You already have a squad of four soldiers. Buy more!" : `You're up against ${foeName}. Hurry, the match is on!`);
+      openShop(kind === "robot" && foeName ? `Nobody else is online right now. You're up against the robot ${foeName}. Take the most zones! First to ${WIN_POINTS} points wins.` : kind === "robot" ? `${enemy.level.name} robot. Take the most zones! First to ${WIN_POINTS} points wins. You already have four soldiers. Buy more!` : `You're up against ${foeName}. Take the most zones! First to ${WIN_POINTS} points wins. Hurry!`);
     }
 
     function finish(won, why = "") {
       if (!mode) return;
-      if (mode === "host") send({ type: "end", won: !won });
+      if (mode === "host") send({ type: "end", won: !won, scores: [enemy.score, player.score] });
       const whole = Math.floor(clock / 60), seconds = Math.floor(clock % 60);
       const time = `${whole ? `${whole} min and ` : ""}${seconds} seconds`;
       running = false;
@@ -2252,22 +2270,25 @@
       $("shop").hidden = true;
       $("quit").hidden = true;
       if (won) changeSave((s) => { s.wins += 1; s.earned += WIN_COINS; });
-      result(won ? "You won!" : "You lost!", `${why}${won ? `You got ${WIN_COINS} coins. ` : ""}The match took ${time} and you beat ${beaten} enemies.`);
+      result(won ? "You won!" : "You lost!", `${why}The score was ${player.score} – ${enemy.score}. ${won ? `You got ${WIN_COINS} coins. ` : ""}The match took ${time} and you beat ${beaten} enemies.`);
     }
 
-    // A team has lost when it has no troops, no buildings and no money for more.
+    // Gives points to the team with the most zones. Losing all your troops is not the end, you can buy new ones.
     function judge() {
-      for (const team of ALL) {
-        if (troops(team).length) { team.goneAt = 0; continue; }
-        team.goneAt ||= clock;
-        const gone = clock - team.goneAt, rich = (team === player ? money : enemyPurse) >= CHEAPEST;
-        if (gone < 2.6) continue;
-        if (!rich && !team.groups.length) return finish(team === enemy);
-        if (mode === "host" && gone > 30) return finish(team === enemy, "An army was gone for too long. ");
-        if (!rich) continue; // the buildings still stand, so wait for more money
-        if (team === player) needTroops();
-        else if (mode === "robot") enemyPurse = enemyShopping(enemy, enemyPurse);
+      if (clock >= (points + 1) * POINT_TIME) {
+        points += 1;
+        const best = leader();
+        if (best) best.score += 1;
+        if (best?.score >= WIN_POINTS) return finish(best === player);
       }
+      if (clock < 3) return;
+      if (!troops(player).length && money >= CHEAPEST) needTroops();
+      if (mode === "robot" && !troops(enemy).length) enemyPurse = enemyShopping(enemy, enemyPurse);
+    }
+    // The team with the most zones, or null if it is even.
+    function leader() {
+      const mine = zonesOf(player), theirs = zonesOf(enemy);
+      return mine > theirs ? player : theirs > mine ? enemy : null;
     }
     function needTroops() {
       if ($("shop").hidden) openShop("All your troops are gone! Buy new ones to keep going.");
@@ -2306,7 +2327,7 @@
       { text: "Now tap the ground at the arrow. Your soldiers go there.", start: () => { lessonPlace = squareAt(nearestOpen({ x: 13, z: player.z - 8 }, TANK_PAD)); }, place: () => lessonPlace,
         done: () => squad().units.some((u) => Math.hypot(u.model.position.x - lessonPlace.x, u.model.position.z - lessonPlace.z) < 7) },
       { text: "Well done! Now you need a digger. Tap Buy.", press: () => ($("shop").hidden ? $("buy") : digger() ? $("shop-go") : $("shop-list").querySelector("[data-id=digger]")), done: () => digger() && $("shop").hidden },
-      { text: "The circle is a zone. Zones give you more money. Tap the circle to drive the digger there.",
+      { text: "The circle is a zone. The team with the most zones gets points, and 100 points wins. Tap the circle to drive the digger there.",
         start: () => { lessonPlace = closest(ZONES, middle(digger().units)); selected.clear(); selected.add(digger()); lookAt(lessonPlace); }, place: () => lessonPlace, done: () => inZone(lessonPlace, digger().units[0].model.position) },
       { text: "Tap Build FOB. A FOB makes the zone yours. (No button? Tap the digger's picture first.)", press: () => $("build-fob"), done: () => lessonPlace.owner === player },
       { text: "The zone is yours! Soldiers see further from a roof. Tap the soldiers' picture, then the house at the arrow, then R.",
@@ -2370,7 +2391,7 @@
       newGame();
       if (!done) return plain();
       store.set("commandArmyTaught", "yes");
-      result("Tutorial done!", "Now you know how to play. Tip: start every match by buying a digger and taking a zone.");
+      result("Tutorial done!", "Now you know how to play. Take the most zones and be the first to 100 points!");
     }
 
     // ---------- Orders ----------
@@ -2487,7 +2508,10 @@
       }
       if (mode !== "guest") return;
       if (type === "wrong" && Object.hasOwn(WRONG, message.wrong)) toast(WRONG[message.wrong]);
-      if (type === "end") finish(message.won === true);
+      if (type === "end") {
+        takeScores(message);
+        finish(message.won === true);
+      }
       if (type === "state") { try { showState(message); } catch (error) { console.warn("Bad state", error); } }
     }
     function begin(me, kind, message) {
@@ -2515,7 +2539,7 @@
       lastSent = performance.now();
       const tenth = (n) => Math.round(n * 10);
       send({
-        type: "state", clock: tenth(clock), paydays, money: enemyPurse, beaten: lost,
+        type: "state", clock: tenth(clock), paydays, money: enemyPurse, beaten: lost, scores: [enemy.score, player.score],
         groups: ALL.flatMap((team, t) => team.groups.map((g) => [g.key, t, g.id, g.units.map((u) => {
           const p = u.model.position, { type, house, level = 0 } = u.place;
           return [u.n, tenth(p.x), tenth(p.y), tenth(p.z), Math.ceil(u.health), PLACES.indexOf(type), house ? HOUSES.indexOf(house) : -1, level];
@@ -2526,12 +2550,14 @@
       shotLog = [];
     }
 
+    const takeScores = ({ scores }) => { [player.score, enemy.score] = [0, 1].map((i) => (Number.isFinite(scores?.[i]) ? scores[i] : 0)); };
     // The guest: make the game look like what the host sent. The host's enemy is our player.
     function showState(state) {
       const num = (n) => (Number.isFinite(n) ? n : 0), first = !player.groups.length && clock < 2, seen = new Set(), units = new Map();
       clock = num(state.clock) / 10;
       money = num(state.money);
       beaten = num(state.beaten);
+      takeScores(state);
       if (state.paydays > paydays) toast(`You got ${dollars(nextMoney())}!`);
       paydays = num(state.paydays);
       const known = new Map(ALL.flatMap((team) => team.groups).map((g) => [g.key, g]));
@@ -2704,7 +2730,11 @@
       setText("next", mode === "tutorial" ? "Tutorial" : `+${dollars(nextMoney())} in ${Math.ceil((paydays + 1) * INCOME_TIME - clock)} s`);
       if (shopMoney !== money && !$("shop").hidden) showShop();
       setText("money", dollars(money));
-      setText("theirs", `Enemies: ${troops(enemy).reduce((sum, g) => sum + g.units.length, 0)}`);
+      const best = mode ? leader() : null;
+      for (const [id, team] of [["mine", player], ["theirs", enemy]]) {
+        setText(id, `${team.score}`);
+        $(id).classList.toggle("ahead", team === best);
+      }
       showBuild();
       const mine = troops(player);
       const life = (g) => Math.ceil((g.units.reduce((sum, u) => sum + u.health, 0) / (g.type.health * g.type.count)) * 20) * 5;
@@ -2915,7 +2945,7 @@
     else screen("welcome");
 
     // For testing from the browser console.
-    window.game = { skinsOfTheDay, SKINS, RARITY, photos, showSkins, startMatch, finish, order, search, checkAccount, enemyBuys, net: () => net, set topics([a, b]) { ACCOUNTS = a; ARMY = b; }, set hurry(s) { if (net) net.until = Date.now() + s * 1000; }, get save() { return save; }, think, updateZones, openHouses, fight, build, BUILDS, troops, findPath, controls, ZONES, player, enemy, alive, auto, TYPES, HOUSES, ROCKS, OPEN, blocked, selected, goToGround, goToCover, goToFloor, addGroup, buy, closeShop, enemyShopping, newGame, updateGame, redraw,
+    window.game = { LEVELS, skinsOfTheDay, SKINS, RARITY, photos, showSkins, startMatch, finish, order, search, checkAccount, enemyBuys, net: () => net, set topics([a, b]) { ACCOUNTS = a; ARMY = b; }, set hurry(s) { if (net) net.until = Date.now() + s * 1000; }, get save() { return save; }, think, updateZones, openHouses, fight, build, BUILDS, troops, findPath, controls, ZONES, player, enemy, alive, auto, TYPES, HOUSES, ROCKS, OPEN, blocked, selected, goToGround, goToCover, goToFloor, addGroup, buy, closeShop, enemyShopping, newGame, updateGame, redraw,
       get state() { return { mode, running, clock, paydays, money, enemyPurse, jobs, beaten, lost, foeName }; }, set running(value) { running = value; }, set money(value) { money = value; } };
   </script>
 </body>
