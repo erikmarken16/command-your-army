@@ -2,57 +2,877 @@
 <html lang="sv">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Command your army</title>
+  <link rel="icon" href="data:,">
   <style>
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; overflow: hidden; }
     body {
-      margin: 0;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 16px;
-      padding: 16px;
-      box-sizing: border-box;
-      background: #1d2b1f;
+      background: #d3cab6;
       color: #f4f1e4;
       font-family: system-ui, sans-serif;
-      text-align: center;
+      -webkit-user-select: none;
+      user-select: none;
     }
-    h1 { margin: 0; font-size: 2.2rem; }
-    p { margin: 0; }
+    canvas { position: fixed; inset: 0; display: block; touch-action: none; }
+    #message {
+      position: fixed; inset: 0; display: grid; place-items: center; padding: 24px;
+      color: #1d2b1f; font-size: 1.2rem; text-align: center;
+    }
+    #message[hidden] { display: none; }
+    #hint {
+      position: fixed; left: 50%; top: calc(12px + env(safe-area-inset-top)); transform: translateX(-50%);
+      width: max-content; max-width: calc(100% - 24px); margin: 0; padding: 8px 14px; border-radius: 8px;
+      background: rgba(29, 43, 31, 0.88); text-align: center; pointer-events: none; transition: opacity 0.4s;
+    }
+    #hint.gone { opacity: 0; }
+    #buttons {
+      position: fixed; right: calc(12px + env(safe-area-inset-right)); bottom: calc(12px + env(safe-area-inset-bottom));
+      display: flex; gap: 8px;
+    }
     button {
-      padding: 14px 24px;
-      border: 0;
-      border-radius: 8px;
-      background: #e0b84c;
-      color: #1d2b1f;
-      font: inherit;
-      font-weight: bold;
-      cursor: pointer;
+      min-width: 48px; min-height: 48px; padding: 8px 12px; border: 0; border-radius: 8px;
+      background: #1d2b1f; color: inherit; font: inherit; font-weight: bold; cursor: pointer;
     }
-    #version { font-size: 0.8rem; opacity: 0.75; }
+    button:hover { background: #3b5240; }
+    button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+    #floors {
+      position: fixed; z-index: 2; padding: 8px; border-radius: 12px; background: #3a3d3f;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
+    #floors[hidden] { display: none; }
+    #floors-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-left: 4px; }
+    #floors-close { min-width: 40px; min-height: 40px; padding: 0; background: none; font-size: 1.4rem; }
+    #floor-list { display: grid; gap: 6px; }
+    #floor-list button { min-width: 88px; min-height: 44px; background: #e9e4d6; color: #1d2b1f; font-size: 1.15rem; }
+    #floor-list button:hover { background: #fff; }
+    #floor-list .roof { background: #ffd24a; }
+    #floor-list .roof:hover { background: #ffe07d; }
+    @media (max-height: 520px) {
+      #floor-list { grid-template-columns: repeat(4, 1fr); }
+      #floor-list button { min-width: 52px; }
+    }
+    #version {
+      position: fixed; left: calc(12px + env(safe-area-inset-left)); bottom: calc(12px + env(safe-area-inset-bottom));
+      margin: 0; color: #1d2b1f; font-size: 0.8rem; pointer-events: none;
+    }
   </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
 </head>
 <body>
-  <h1>Command your army</h1>
-  <p>Testsidan funkar! Spelet kommer snart.</p>
-  <button id="test-button" type="button">Tryck här</button>
-  <p id="result" aria-live="polite">Antal tryck: 0</p>
+  <div id="message" role="status">Kartan laddas …</div>
+  <p id="hint">Tryck på marken så går truppen dit. Tryck på ett hus för att välja våning.</p>
+  <div id="floors" role="dialog" aria-label="Välj våning" hidden>
+    <div id="floors-top"><b>Våning</b><button id="floors-close" type="button" aria-label="Stäng">×</button></div>
+    <div id="floor-list"></div>
+  </div>
+  <div id="buttons">
+    <button id="zoom-in" type="button" aria-label="Zooma in">+</button>
+    <button id="zoom-out" type="button" aria-label="Zooma ut">−</button>
+    <button id="turn" type="button">Vrid</button>
+    <button id="home" type="button">Hela kartan</button>
+  </div>
   <p id="version"></p>
 
-  <script>
+  <script type="module">
     // Increase this number on every upload.
-    const VERSION = 1;
-    document.getElementById("version").textContent = `Version ${VERSION}`;
+    const VERSION = 2;
+    const $ = (id) => document.getElementById(id);
+    $("version").textContent = `Version ${VERSION}`;
 
-    // Simple check that JavaScript and touch input work on the device.
-    let taps = 0;
-    document.getElementById("test-button").addEventListener("click", () => {
-      taps += 1;
-      document.getElementById("result").textContent = `Antal tryck: ${taps}`;
+    let THREE, MapControls;
+    try {
+      THREE = await import("three");
+      ({ MapControls } = await import("three/addons/controls/MapControls.js"));
+    } catch (error) {
+      $("message").textContent = "Kartan kunde inte laddas. Kolla att du har internet och ladda om sidan.";
+      throw error;
+    }
+
+    // ---------- The map (1 = one meter, 0,0 is the middle) ----------
+    const WIDTH = 76, DEPTH = 46;
+    const CELL = 2;           // houses are built from squares, 2 x 2 meters
+    const FLOOR = 2.6;        // height of one floor
+    const THICK = 0.25;       // wall thickness
+    const HOUSES = [          // middle x and z, squares wide and deep, floors, broken corner, color
+      { x: -18, z: -13, nx: 5, nz: 4, floors: 5, broken: [1, 1], color: "#c9b48f" },
+      { x: -19, z: 12, nx: 5, nz: 4, floors: 4, broken: [1, -1], color: "#a9a8a2" },
+      { x: 0, z: 6, nx: 5, nz: 4, floors: 4, broken: [-1, 1], color: "#bf9a7c" },
+      { x: 19, z: -12, nx: 5, nz: 4, floors: 6, broken: [-1, 1], color: "#a4abae" },
+      { x: 23, z: 12, nx: 5, nz: 4, floors: 5, broken: [-1, 1], color: "#c9b48f" },
+    ];
+    const ROCKS = [           // x, z, radius
+      [-28, 3, 1.9], [-14, 3.5, 1.8], [-7, -9, 2.1], [3, -13, 1.7], [8.5, -8, 2.2], [8, 13.5, 1.8],
+      [-4, 15, 1.6], [28, 2.5, 1.9], [16, 3, 1.6], [31, -9, 1.7], [-32, -12, 1.8],
+    ];
+    const DEAD_TREES = [      // x, z, size
+      [-35, -20, 1.2], [-29, -20.5, 0.9], [-35, 13, 1.1], [-3, -20.5, 1], [9, -20, 1.2], [35, -20, 1], [35, 9, 1.1], [34, 22, 0.8],
+    ];
+    const CRATERS = [         // x, z, radius
+      [-2, -7.5, 2.2], [31, -3, 1.9], [14, 9.5, 1.8], [-31, 9, 2.3], [-9, 7, 1.6], [29, -18, 2],
+    ];
+    const ROADS = [
+      [[-38, -1], [-18, -4], [0, -3], [19, -4], [38, -1]], [[-38, 19], [38, 19]],
+      [[-9, -3.6], [-9, 19]], [[12, -3.6], [12, 19]], [[-18, -8], [-18, -4]], [[19, -7], [19, -4]],
+    ];
+
+    // Same "random" map every time.
+    function seeded(seed) {
+      return () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    }
+
+    // ---------- Building ----------
+    // Shapes are joined into few meshes with colors in them, which is fast on phones.
+    // They go into the list that is active: the map, or one floor of a house.
+    const mapParts = [];
+    let parts = mapParts;
+    function add(geometry, color, x = 0, y = 0, z = 0) {
+      parts.push({ geometry: geometry.toNonIndexed().translate(x, y, z), color: new THREE.Color(color) });
+    }
+    function box(w, h, d, color, x, y, z) {
+      add(new THREE.BoxGeometry(w, h, d), color, x, y, z);
+    }
+    function mergeParts(list) {
+      const position = [], color = [];
+      for (const p of list) {
+        const a = p.geometry.attributes.position.array;
+        for (let i = 0; i < a.length; i += 3) {
+          position.push(a[i], a[i + 1], a[i + 2]);
+          color.push(p.color.r, p.color.g, p.color.b);
+        }
+      }
+      const merged = new THREE.BufferGeometry();
+      merged.setAttribute("position", new THREE.Float32BufferAttribute(position, 3));
+      merged.setAttribute("color", new THREE.Float32BufferAttribute(color, 3));
+      merged.computeVertexNormals();
+      return merged;
+    }
+
+    function shade(color, amount) {
+      return new THREE.Color(color).multiplyScalar(amount);
+    }
+
+    // A loose piece of concrete, turned in a random way.
+    function chunk(rand, size, color, x, y, z) {
+      const g = new THREE.BoxGeometry(size * (0.7 + rand() * 0.8), size * (0.3 + rand() * 0.5), size * (0.6 + rand() * 0.6));
+      g.rotateX((rand() - 0.5) * 0.9).rotateY(rand() * 6.3).rotateZ((rand() - 0.5) * 0.9);
+      add(g, shade(color, 0.75 + rand() * 0.35), x, y, z);
+    }
+
+    function buildHouse(house, index) {
+      const rand = seeded(500 + index * 91);
+      const { nx, nz, floors, color, broken: [bx, bz] } = house;
+      const left = house.x - (nx * CELL) / 2, back = house.z - (nz * CELL) / 2;
+      const concrete = "#9b978e", roofColor = "#b9b4a8";
+
+      // How many floors are left in every square. Only the squares closest to one corner are broken.
+      const level = [];
+      for (let i = 0; i < nx; i++) {
+        level.push([]);
+        for (let j = 0; j < nz; j++) {
+          const steps = (bx > 0 ? nx - 1 - i : i) + (bz > 0 ? nz - 1 - j : j);
+          const lost = steps === 0 ? 3 : steps === 1 ? 1 + Math.round(rand()) : steps === 2 && rand() < 0.4 ? 1 : 0;
+          level[i].push(Math.max(1, floors - lost));
+        }
+      }
+      const doorAt = Math.floor(nx / 2);
+      const ladderAt = bx > 0 ? 0 : nx - 1; // on the front, far from the broken corner
+      const levels = Array.from({ length: floors + 1 }, () => []); // the last one is the roof
+      Object.assign(house, { level, doorAt, ladderAt, levels, shown: floors });
+
+      // One wall piece, 2 meters wide. The windows and the door are real holes.
+      function wall(x, z, alongX, y, kind) {
+        const piece = (len, h, offset, bottom) => {
+          if (h <= 0) return;
+          const [w, d] = alongX ? [len, THICK] : [THICK, len];
+          box(w, h, d, color, x + (alongX ? offset : 0), y + bottom + h / 2, z + (alongX ? 0 : offset));
+        };
+        if (kind === "ruin") { // jagged leftovers
+          for (let k = 0; k < 4; k++) piece(CELL / 4, 0.2 + rand() * 1.3, (k - 1.5) * (CELL / 4), 0);
+          return;
+        }
+        const hole = kind === "door" ? 1.3 : 1.1, sill = kind === "door" ? 0 : 0.8, side = (CELL - hole) / 2;
+        piece(side, FLOOR, -(hole + side) / 2, 0);
+        piece(side, FLOOR, (hole + side) / 2, 0);
+        piece(hole, sill, 0, 0);
+        piece(hole, FLOOR - 2.1, 0, 2.1);
+      }
+
+      for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
+        const x = left + (i + 0.5) * CELL, z = back + (j + 0.5) * CELL, h = level[i][j], whole = h === floors;
+        for (let f = 0; f <= h; f++) {
+          parts = levels[f];
+          box(CELL, 0.2, CELL, f === floors ? roofColor : concrete, x, f * FLOOR + (f ? 0 : 0.1), z);
+        }
+        // Outer walls: [is this square on that side, x, z, does the wall follow x]
+        const edge = CELL / 2 - THICK / 2 - 0.06;
+        const sides = [
+          [j === nz - 1, x, z + edge, true, "front"], [j === 0, x, z - edge, true],
+          [i === 0, x - edge, z, false], [i === nx - 1, x + edge, z, false],
+        ];
+        for (const [outer, wx, wz, alongX, front] of sides) {
+          if (!outer) continue;
+          const ladder = front && i === ladderAt;
+          for (let f = 0; f < h; f++) {
+            const kind = ladder || (front && i === doorAt && f === 0) ? "door" : rand() < 0.05 && f > 0 ? "ruin" : "window";
+            parts = levels[f];
+            wall(wx, wz, alongX, f * FLOOR, kind);
+          }
+          parts = levels[h];
+          if (!whole) wall(wx, wz, alongX, h * FLOOR, "ruin");
+          else if (!ladder) { // low wall around the roof, open where the ladder comes up
+            box(alongX ? CELL : THICK, 0.6, alongX ? THICK : CELL, shade(color, 0.85), wx, floors * FLOOR + 0.35, wz);
+          }
+        }
+        parts = levels[h];
+        // Broken squares: loose concrete and bent iron bars
+        if (!whole) {
+          for (let k = 0; k < 3; k++) chunk(rand, 0.5, concrete, x + (rand() - 0.5) * 1.3, h * FLOOR + 0.2, z + (rand() - 0.5) * 1.3);
+          for (let k = 0; k < 2; k++) {
+            const bar = new THREE.BoxGeometry(0.06, 1 + rand() * 0.7, 0.06).rotateZ((rand() - 0.5) * 0.9).rotateX((rand() - 0.5) * 0.9);
+            add(bar, "#6d4534", x + (rand() - 0.5) * 1.5, h * FLOOR + 0.6, z + (rand() - 0.5) * 1.5);
+          }
+        }
+      }
+
+      // Ladder from the ground to the roof
+      parts = mapParts;
+      const lx = left + (ladderAt + 0.5) * CELL, lz = house.z + (nz * CELL) / 2 + 0.2, top = floors * FLOOR + 1;
+      for (const side of [-1, 1]) box(0.1, top, 0.1, "#b5472f", lx + side * 0.4, top / 2, lz);
+      for (let y = 0.4; y < top; y += 0.45) box(0.8, 0.07, 0.07, "#b5472f", lx, y, lz);
+
+      // A small fan box on the roof, near the ladder side
+      parts = levels[floors];
+      box(1.1, 0.8, 1.1, "#7f868a", lx, floors * FLOOR + 0.5, back + CELL * 0.8);
+
+      // The fallen corner lies in a pile on the ground
+      parts = mapParts;
+      const cx = house.x + (bx * nx * CELL) / 2, cz = house.z + (bz * nz * CELL) / 2;
+      for (let k = 0; k < 34; k++) {
+        const a = rand() * 6.3, r = rand() * 2.9;
+        chunk(rand, 0.4 + rand() * 0.9, k % 3 ? concrete : color, cx + bx * 0.7 + Math.cos(a) * r, 0.1 + (2.9 - r) * 0.33 * rand(), cz + bz * 0.7 + Math.sin(a) * r);
+      }
+    }
+
+    function buildRock([x, z, r], index) {
+      const rand = seeded(100 + index * 37), moved = new Map();
+      const g = new THREE.IcosahedronGeometry(1, 1), p = g.attributes.position;
+      const height = r * (0.8 + rand() * 0.15);
+      for (let i = 0; i < p.count; i++) {
+        // The same corner must move the same way in every triangle, or the rock cracks.
+        const key = [p.getX(i), p.getY(i), p.getZ(i)].map((v) => Math.round(v * 100)).join();
+        if (!moved.has(key)) moved.set(key, 0.85 + rand() * 0.27);
+        const k = moved.get(key);
+        p.setXYZ(i, p.getX(i) * k * r, p.getY(i) * k * height, p.getZ(i) * k * r);
+      }
+      parts.push({ geometry: g.translate(x, height * 0.45, z), color: new THREE.Color(index % 2 ? "#8b8a86" : "#a3957d") });
+    }
+
+    function buildDeadTree([x, z, size], index) {
+      const rand = seeded(900 + index * 53);
+      add(new THREE.CylinderGeometry(0.1 * size, 0.26 * size, 3 * size, 6), "#5d4e40", x, 1.5 * size, z);
+      for (let k = 0; k < 4; k++) {
+        const length = (1 + rand() * 0.7) * size;
+        const branch = new THREE.CylinderGeometry(0.03 * size, 0.09 * size, length, 5)
+          .translate(0, length / 2, 0).rotateZ(0.7 + rand() * 0.4).rotateY(k * 1.6 + rand());
+        add(branch, "#6a5a4a", x, (1.5 + k * 0.35) * size, z);
+      }
+    }
+
+    function buildCrater([x, z, r], index) {
+      const rand = seeded(1300 + index * 29);
+      for (let k = 0; k < 16; k++) {
+        const a = (k / 16) * 6.3 + rand() * 0.3;
+        chunk(rand, 0.3 + rand() * 0.35, "#94876f", x + Math.cos(a) * r, 0.08, z + Math.sin(a) * r);
+      }
+    }
+
+    // Sand, dust, cracks and roads are painted on one picture.
+    function groundTexture() {
+      const k = Math.min(32, renderer.capabilities.maxTextureSize / WIDTH);
+      const c = document.createElement("canvas"), rand = seeded(4242);
+      c.width = WIDTH * k;
+      c.height = DEPTH * k;
+      const g = c.getContext("2d");
+      g.scale(k, k);
+      g.translate(WIDTH / 2, DEPTH / 2);
+      const spot = () => [(rand() - 0.5) * WIDTH, (rand() - 0.5) * DEPTH];
+      const blobs = (count, colors, size) => {
+        for (let i = 0; i < count; i++) {
+          g.fillStyle = colors[i % colors.length];
+          g.beginPath();
+          g.ellipse(...spot(), size * (0.5 + rand()), size * (0.3 + rand() * 0.7), rand() * 3, 0, 7);
+          g.fill();
+        }
+      };
+      g.fillStyle = "#c2b08c";
+      g.fillRect(-WIDTH / 2, -DEPTH / 2, WIDTH, DEPTH);
+      blobs(130, ["rgba(150,146,136,0.3)", "rgba(214,194,150,0.35)", "rgba(168,150,118,0.3)"], 3.4);
+      g.lineCap = "butt";
+      g.lineJoin = "round";
+      for (const [width, color] of [[3.6, "#9d9482"], [3, "#85827b"]]) {
+        g.lineWidth = width;
+        g.strokeStyle = color;
+        for (const road of ROADS) {
+          g.beginPath();
+          road.forEach((p) => g.lineTo(...p));
+          g.stroke();
+        }
+      }
+      g.setLineDash([1, 1.4]);
+      g.lineWidth = 0.14;
+      g.strokeStyle = "rgba(225,218,196,0.6)";
+      for (const road of ROADS.slice(0, 2)) {
+        g.beginPath();
+        road.forEach((p) => g.lineTo(...p));
+        g.stroke();
+      }
+      g.setLineDash([]);
+      blobs(70, ["rgba(200,180,138,0.35)", "rgba(196,184,158,0.3)"], 1.8); // sand blown over the roads
+      // Cracks
+      g.strokeStyle = "rgba(70,62,50,0.45)";
+      g.lineWidth = 0.07;
+      for (let i = 0; i < 90; i++) {
+        let [x, y] = spot(), a = rand() * 6.3;
+        g.beginPath();
+        g.moveTo(x, y);
+        for (let n = 0; n < 5; n++) {
+          a += (rand() - 0.5) * 1.6;
+          g.lineTo(x += Math.cos(a) * 0.6, y += Math.sin(a) * 0.6);
+        }
+        g.stroke();
+      }
+      // Small stones
+      for (let i = 0; i < 700; i++) {
+        g.fillStyle = i % 2 ? "rgba(95,88,76,0.5)" : "rgba(226,214,186,0.6)";
+        g.beginPath();
+        g.arc(...spot(), 0.05 + rand() * 0.09, 0, 7);
+        g.fill();
+      }
+      for (const [x, z, r] of CRATERS) {
+        const hole = g.createRadialGradient(x, z, 0, x, z, r * 1.5);
+        hole.addColorStop(0, "rgba(52,45,37,0.95)");
+        hole.addColorStop(0.55, "rgba(84,73,58,0.85)");
+        hole.addColorStop(1, "rgba(110,98,78,0)");
+        g.fillStyle = hole;
+        g.beginPath();
+        g.arc(x, z, r * 1.5, 0, 7);
+        g.fill();
+      }
+      const texture = new THREE.CanvasTexture(c);
+      texture.colorSpace = THREE.SRGBColorSpace;
+      texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      return texture;
+    }
+
+    // ---------- Scene ----------
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true });
+    } catch (error) {
+      $("message").textContent = "Den här webbläsaren kan inte visa 3D.";
+      throw error;
+    }
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    // Nothing on the map moves, so the shadows are only drawn once.
+    renderer.shadowMap.autoUpdate = false;
+    renderer.shadowMap.needsUpdate = true;
+    document.body.prepend(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color("#d3cab6");
+    scene.add(new THREE.HemisphereLight("#f1eee6", "#9a8a6c", 1.6));
+    const sun = new THREE.DirectionalLight("#fff1d6", 2.4);
+    sun.position.set(-26, 56, 24);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    Object.assign(sun.shadow.camera, { left: -46, right: 46, top: 38, bottom: -38, near: 1, far: 130 });
+    sun.shadow.normalBias = 0.05;
+    scene.add(sun);
+
+    HOUSES.forEach(buildHouse);
+    ROCKS.forEach(buildRock);
+    DEAD_TREES.forEach(buildDeadTree);
+    CRATERS.forEach(buildCrater);
+    const paint = new THREE.MeshLambertMaterial({ vertexColors: true });
+    function addMesh(list) {
+      const mesh = new THREE.Mesh(mergeParts(list), paint);
+      mesh.castShadow = mesh.receiveShadow = true;
+      scene.add(mesh);
+      return mesh;
+    }
+    addMesh(mapParts);
+    for (const house of HOUSES) house.meshes = house.levels.map(addMesh);
+
+    const land = new THREE.Mesh(new THREE.PlaneGeometry(WIDTH, DEPTH).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map: groundTexture() }));
+    land.receiveShadow = true;
+    scene.add(land);
+    const earth = new THREE.Mesh(new THREE.BoxGeometry(WIDTH, 2, DEPTH), new THREE.MeshLambertMaterial({ color: "#8a7657" }));
+    earth.position.y = -1.02;
+    scene.add(earth);
+
+    // ---------- Camera ----------
+    const TILT = 0.55; // 0 = straight down, bigger = more from the side
+    const camera = new THREE.PerspectiveCamera(40, 1, 1, 400);
+    const controls = new MapControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.12;
+    controls.minDistance = 24; // stay above the roofs
+    controls.minPolarAngle = 0.05;
+    controls.maxPolarAngle = 1.05;
+    let atHome = true;
+
+    function place(distance, polar, azimuth) {
+      camera.position.setFromSphericalCoords(distance, polar, azimuth).add(controls.target);
+      camera.lookAt(controls.target);
+      camera.updateMatrixWorld();
+    }
+
+    // Show the whole map. On a phone held upright the map is turned to fit.
+    function home() {
+      const azimuth = camera.aspect < 1 ? Math.PI / 2 : 0;
+      controls.target.set(0, 0, 0);
+      let distance = 25;
+      const corners = [-1, 1].flatMap((sx) => [-1, 1].flatMap((sz) => [
+        [(sx * WIDTH) / 2, 0, (sz * DEPTH) / 2],
+        ...HOUSES.map((h) => [h.x + (sx * h.nx * CELL) / 2, h.floors * FLOOR + 1, h.z + (sz * h.nz * CELL) / 2]),
+      ]));
+      const fits = () => corners.every((c) => {
+        const p = new THREE.Vector3(...c).project(camera);
+        return Math.abs(p.x) < 0.97 && Math.abs(p.y) < 0.86;
+      });
+      do {
+        distance += 1;
+        place(distance, TILT, azimuth);
+      } while (!fits() && distance < 250);
+      controls.maxDistance = distance * 1.15;
+      controls.update();
+      atHome = true;
+      redraw();
+    }
+
+    function zoom(factor) {
+      atHome = false;
+      const distance = THREE.MathUtils.clamp(controls.getDistance() * factor, controls.minDistance, controls.maxDistance);
+      place(distance, controls.getPolarAngle(), controls.getAzimuthalAngle());
+      redraw();
+    }
+
+    // Draw only when something changes, to save battery.
+    let waiting = false, before = 0;
+    function redraw() {
+      if (waiting) return;
+      waiting = true;
+      requestAnimationFrame((now) => {
+        waiting = false;
+        const busy = moveSquad(before ? Math.min(0.05, (now - before) / 1000) : 0);
+        before = busy ? now : 0;
+        controls.update(); // sends "change" while the camera is still gliding
+        renderer.render(scene, camera);
+        if (busy) redraw();
+      });
+    }
+
+    controls.addEventListener("change", () => {
+      // Keep the middle of the picture on the map.
+      const t = controls.target, x = THREE.MathUtils.clamp(t.x, -WIDTH / 2, WIDTH / 2), z = THREE.MathUtils.clamp(t.z, -DEPTH / 2, DEPTH / 2);
+      camera.position.x += x - t.x;
+      camera.position.z += z - t.z;
+      t.set(x, 0, z);
+      redraw();
     });
+    controls.addEventListener("start", () => {
+      atHome = false;
+      $("hint").classList.add("gone");
+    });
+
+    // ---------- The squad ----------
+    const WALK = 5, CLIMB = 3.2;                 // meters per second
+    const roomY = (level) => (level ? level * FLOOR + 0.1 : 0.2);
+    const cellX = (h, i) => h.x + (i + 0.5 - h.nx / 2) * CELL;
+    const cellZ = (h, j) => h.z + (j + 0.5 - h.nz / 2) * CELL;
+    const front = (h) => h.z + (h.nz * CELL) / 2;
+
+    // Everything soldiers must walk around: houses, and circles for the rest.
+    const CIRCLES = [
+      ...ROCKS.map(([x, z, r]) => [x, z, r + 0.5]),
+      ...CRATERS.map(([x, z, r]) => [x, z, r + 0.2]),
+      ...DEAD_TREES.map(([x, z]) => [x, z, 0.7]),
+      ...HOUSES.map((h) => [h.x + h.broken[0] * ((h.nx * CELL) / 2 + 0.7), h.z + h.broken[1] * ((h.nz * CELL) / 2 + 0.7), 2.8]),
+    ];
+    const EDGE = 0.55;
+    function blocked(x, z) {
+      return Math.abs(x) > WIDTH / 2 - 0.6 || Math.abs(z) > DEPTH / 2 - 0.6
+        || CIRCLES.some(([cx, cz, r]) => Math.hypot(x - cx, z - cz) < r)
+        || HOUSES.some((h) => Math.abs(x - h.x) < (h.nx * CELL) / 2 + EDGE && Math.abs(z - h.z) < (h.nz * CELL) / 2 + EDGE);
+    }
+    function clearWalk(a, b) {
+      const n = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 0.25);
+      for (let i = 1; i <= n; i++) if (blocked(a.x + ((b.x - a.x) * i) / n, a.z + ((b.z - a.z) * i) / n)) return false;
+      return true;
+    }
+
+    // The ground as squares of 1 meter, for finding the way.
+    const OPEN = Array.from({ length: WIDTH * DEPTH }, (_, i) => !blocked(squareAt(i).x, squareAt(i).z));
+    function squareAt(i) {
+      return { x: (i % WIDTH) + 0.5 - WIDTH / 2, z: Math.floor(i / WIDTH) + 0.5 - DEPTH / 2 };
+    }
+    function nearestOpen(p) {
+      let best = 0, bestD = Infinity;
+      OPEN.forEach((open, i) => {
+        const s = squareAt(i), d = Math.hypot(s.x - p.x, s.z - p.z);
+        if (open && d < bestD) { bestD = d; best = i; }
+      });
+      return best;
+    }
+
+    // A* search, then skip corners that are not needed.
+    function findPath(from, to) {
+      if (clearWalk(from, to)) return [to];
+      const start = nearestOpen(from), end = nearestOpen(to), goal = squareAt(end);
+      const cost = new Map([[start, 0]]), came = new Map(), todo = new Set([start]), done = new Set();
+      while (todo.size) {
+        let cur = -1, best = Infinity;
+        for (const i of todo) {
+          const s = squareAt(i), f = cost.get(i) + Math.hypot(s.x - goal.x, s.z - goal.z);
+          if (f < best) { best = f; cur = i; }
+        }
+        if (cur === end) break;
+        todo.delete(cur);
+        done.add(cur);
+        const cx = cur % WIDTH, cz = Math.floor(cur / WIDTH);
+        for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
+          const nx = cx + dx, nz = cz + dz, n = nz * WIDTH + nx;
+          if ((!dx && !dz) || nx < 0 || nz < 0 || nx >= WIDTH || nz >= DEPTH || !OPEN[n] || done.has(n)) continue;
+          if (dx && dz && (!OPEN[cz * WIDTH + nx] || !OPEN[nz * WIDTH + cx])) continue;
+          const c = cost.get(cur) + Math.hypot(dx, dz);
+          if (c < (cost.get(n) ?? Infinity)) { cost.set(n, c); came.set(n, cur); todo.add(n); }
+        }
+      }
+      if (!cost.has(end)) return [];
+      const points = blocked(to.x, to.z) ? [] : [to];
+      for (let i = end; i !== undefined; i = came.get(i)) points.unshift(squareAt(i));
+      const path = [];
+      let at = from, i = 0;
+      while (i < points.length) {
+        let j = points.length - 1;
+        while (j > i && !clearWalk(at, points[j])) j--;
+        path.push(points[j]);
+        at = points[j];
+        i = j + 1;
+      }
+      return path;
+    }
+
+    function soldierShapes() {
+      const make = (build) => { parts = []; build(); return mergeParts(parts); };
+      return {
+        body: make(() => {
+          box(0.62, 0.75, 0.38, "#2f6fb5", 0, 1.15, 0);            // jacket
+          box(0.68, 0.45, 0.46, "#274f7d", 0, 1.2, 0);             // vest
+          box(0.44, 0.5, 0.22, "#3d4a3a", 0, 1.2, -0.32);          // backpack
+          box(0.17, 0.17, 0.6, "#2f6fb5", -0.36, 1.2, 0.22);       // arms
+          box(0.17, 0.17, 0.5, "#2f6fb5", 0.36, 1.2, 0.18);
+          box(0.32, 0.32, 0.32, "#e0ad84", 0, 1.68, 0);            // head
+          add(new THREE.SphereGeometry(0.3, 8, 5, 0, 6.3, 0, 1.7), "#4d94dd", 0, 1.74, 0); // helmet
+          box(0.1, 0.14, 1.1, "#26282b", 0.12, 1.16, 0.55);        // gun
+        }),
+        // The leg turns around its top
+        leg: make(() => {
+          box(0.24, 0.6, 0.26, "#28456a", 0, -0.35, 0);
+          box(0.26, 0.18, 0.4, "#2b2722", 0, -0.7, 0.06);
+        }),
+      };
+    }
+    const shapes = soldierShapes();
+    const ring = new THREE.RingGeometry(0.5, 0.68, 20).rotateX(-Math.PI / 2);
+    const ringPaint = new THREE.MeshBasicMaterial({ color: "#5cb4ff" });
+
+    const squad = [[-0.8, -0.8], [0.8, -0.8], [-0.8, 0.8], [0.8, 0.8]].map(([dx, dz]) => {
+      const model = new THREE.Group();
+      const legs = [-0.17, 0.17].map((x) => {
+        const leg = new THREE.Mesh(shapes.leg, paint);
+        leg.position.set(x, 0.8, 0);
+        model.add(leg);
+        return leg;
+      });
+      const circle = new THREE.Mesh(ring, ringPaint);
+      circle.position.y = 0.06;
+      model.add(new THREE.Mesh(shapes.body, paint), circle);
+      model.scale.setScalar(1.2); // a bit big, so they are easy to see on a phone
+      model.position.set(2 + dx, 0, 19 + dz);
+      model.rotation.y = Math.PI;
+      scene.add(model);
+      // place: "ground", "door", "ladder" or "room"
+      return { model, legs, route: [], place: { type: "ground" }, walked: 0 };
+    });
+
+    // An arrow above the squad and a ring where it is going. Both show through houses.
+    const onTop = (color) => new THREE.MeshBasicMaterial({ color, depthTest: false, transparent: true });
+    const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.7, 1.3, 4).rotateX(Math.PI), onTop("#5cb4ff"));
+    const target = new THREE.Mesh(new THREE.RingGeometry(1, 1.35, 28).rotateX(-Math.PI / 2), onTop("#ffe45c"));
+    arrow.renderOrder = target.renderOrder = 5;
+    target.visible = false;
+    scene.add(arrow, target);
+
+    // ---------- Orders ----------
+    // A route is a list of steps: walk or climb to a point. "gate" makes soldiers go one at a time.
+    const step = (x, y, z, place, more = {}) => ({ x, y, z, place, ...more });
+    const ground = { type: "ground" };
+
+    function ladderSteps(h, fromY, toY, gate) {
+      const x = cellX(h, h.ladderAt), z = front(h) + 0.6, place = { type: "ladder", house: h };
+      return [step(x, fromY, z, place, { gate }), step(x, toY, z, place, { climb: true })];
+    }
+    function doorSteps(h, inwards) {
+      const x = cellX(h, h.doorAt), place = { type: "door", house: h };
+      const inside = step(x, roomY(0), cellZ(h, h.nz - 1), place), outside = step(x, 0, front(h) + 1, place);
+      return inwards ? [{ ...outside, gate: 0.4 }, inside] : [{ ...inside, gate: 0.4 }, outside];
+    }
+
+    // Steps that bring one soldier from where it is now down to the ground.
+    function wayOut(s) {
+      const { type, house: h, level } = s.place, p = s.model.position;
+      if (type === "ground") return [];
+      if (type === "door" || level === 0) return doorSteps(h, false);
+      if (type === "ladder") return ladderSteps(h, p.y, 0);
+      return [
+        step(cellX(h, h.ladderAt), roomY(level), cellZ(h, h.nz - 1), s.place, { gate: 0.75 }),
+        ...ladderSteps(h, roomY(level), 0),
+      ];
+    }
+
+    // Where the soldier stands after the steps.
+    const endOf = (s, steps) => steps.at(-1) || { x: s.model.position.x, z: s.model.position.z };
+    const walkTo = (from, to) => findPath(from, to).map((p) => step(p.x, 0, p.z, ground));
+
+    function goToGround(point) {
+      const spots = [];
+      for (let r = 0; spots.length < squad.length && r < 40; r++) {
+        const n = r ? r * 4 : 0;
+        const around = r ? Array.from({ length: n }, (_, k) => [Math.cos((k / n) * 6.283 + 0.785) * r * 1.15, Math.sin((k / n) * 6.283 + 0.785) * r * 1.15]) : [];
+        for (const [dx, dz] of around) {
+          const spot = { x: point.x + dx, z: point.z + dz };
+          if (spots.length < squad.length && !blocked(spot.x, spot.z)) spots.push(spot);
+        }
+      }
+      squad.forEach((s, i) => {
+        const out = wayOut(s);
+        s.route = [...out, ...walkTo(endOf(s, out), spots[i])];
+      });
+      showTarget(point.x, 0.1, point.z);
+    }
+
+    // Free squares closest to the ladder. The fan box stands in one of them on the roof.
+    function roomSpots(h, level) {
+      const spots = [];
+      for (let i = 0; i < h.nx; i++) for (let j = 0; j < h.nz; j++) {
+        const whole = level === h.floors ? h.level[i][j] === h.floors && !(i === h.ladderAt && j === 0) : h.level[i][j] > level;
+        const d = Math.hypot(i - h.ladderAt, j - (h.nz - 1));
+        if (whole && d > 0) spots.push({ x: cellX(h, i), z: cellZ(h, j), d });
+      }
+      return spots.sort((a, b) => a.d - b.d).slice(0, squad.length);
+    }
+
+    function goToFloor(h, level) {
+      const spots = roomSpots(h, level), y = roomY(level), room = { type: "room", house: h, level };
+      const landing = step(cellX(h, h.ladderAt), y, cellZ(h, h.nz - 1), room);
+      squad.forEach((s, i) => {
+        const { type, house, level: now } = s.place, p = s.model.position;
+        const last = step(spots[i].x, y, spots[i].z, room);
+        if (house === h && type === "room" && now === level) s.route = [last];
+        else if (house === h && type === "ladder") s.route = [...ladderSteps(h, p.y, y), landing, last];
+        else if (house === h && type === "door" && level === 0) s.route = [doorSteps(h, true)[1], last];
+        else if (house === h) { // another floor in the same house
+          const start = step(landing.x, roomY(now || 0), landing.z, { type: "room", house: h, level: now || 0 }, { gate: 0.75 });
+          s.route = [...(type === "door" ? [doorSteps(h, true)[1]] : []), start, ...ladderSteps(h, start.y, y), landing, last];
+        } else {
+          const out = wayOut(s), x = cellX(h, level ? h.ladderAt : h.doorAt);
+          const queue = { x, z: front(h) + 1.4 + i };
+          const enter = level ? [...ladderSteps(h, 0, y, 0.75), landing] : doorSteps(h, true);
+          s.route = [...out, ...walkTo(endOf(s, out), queue), ...enter, last];
+        }
+      });
+      showTarget(landing.x, y + 0.1, landing.z);
+    }
+
+    function showTarget(x, y, z) {
+      target.position.set(x, y, z);
+      target.visible = true;
+      redraw();
+    }
+
+    // ---------- Moving ----------
+    let clock = 0;
+    function moveSoldier(s, dt) {
+      const p = s.model.position;
+      let moving = false, left = dt;
+      while (left > 0.0001 && s.route.length) {
+        const next = s.route[0];
+        if (next.gate) {
+          const h = next.place.house;
+          if (clock < (h.gate || 0)) break;
+          h.gate = clock + next.gate;
+          next.gate = 0;
+        }
+        s.place = next.place;
+        const dx = next.x - p.x, dy = next.y - p.y, dz = next.z - p.z, d = Math.hypot(dx, dy, dz);
+        const speed = next.climb ? CLIMB : WALK;
+        if (next.climb) s.model.rotation.y = Math.PI; // face the wall
+        else if (Math.hypot(dx, dz) > 0.05) s.model.rotation.y = Math.atan2(dx, dz);
+        const go = Math.min(d, speed * left);
+        if (d > 0) p.set(p.x + (dx / d) * go, p.y + (dy / d) * go, p.z + (dz / d) * go);
+        left -= go / speed;
+        s.walked += go;
+        moving = true;
+        if (go >= d) s.route.shift();
+      }
+      const swing = moving ? Math.sin(s.walked * 3.2) * 0.7 : 0;
+      s.legs[0].rotation.x = swing;
+      s.legs[1].rotation.x = -swing;
+    }
+
+    // Lift off the floors above the squad, so you can see it inside.
+    function openHouses() {
+      for (const h of HOUSES) {
+        const inside = squad.filter((s) => s.place.house === h && (s.place.type === "room" || s.place.type === "door")).map((s) => s.place.level || 0);
+        const top = inside.length ? Math.max(...inside) : h.floors;
+        h.shown = top;
+        h.meshes.forEach((mesh, level) => { mesh.visible = level <= top; });
+      }
+    }
+
+    // Returns true while someone is still moving.
+    function moveSquad(dt) {
+      clock += dt;
+      squad.forEach((s) => moveSoldier(s, dt));
+      openHouses();
+      const busy = squad.some((s) => s.route.length);
+      if (!busy) target.visible = false;
+      arrow.position.set(0, 0, 0);
+      squad.forEach((s) => arrow.position.addScaledVector(s.model.position, 1 / squad.length));
+      arrow.scale.setScalar(Math.max(0.8, camera.position.distanceTo(arrow.position) / 60));
+      arrow.position.y += 2.6 + arrow.scale.y;
+      return busy;
+    }
+
+    // ---------- Pressing the map ----------
+    const ray = new THREE.Raycaster();
+    function press(clientX, clientY) {
+      ray.setFromCamera(new THREE.Vector2((clientX / innerWidth) * 2 - 1, 1 - (clientY / innerHeight) * 2), camera);
+      let house = null, nearest = Infinity;
+      for (const h of HOUSES) {
+        const w = (h.nx * CELL) / 2, d = (h.nz * CELL) / 2, top = Math.min(h.floors, h.shown + 1) * FLOOR;
+        const hit = ray.ray.intersectBox(new THREE.Box3(new THREE.Vector3(h.x - w, 0, h.z - d), new THREE.Vector3(h.x + w, top, h.z + d)), new THREE.Vector3());
+        const distance = hit ? hit.distanceTo(camera.position) : Infinity;
+        if (distance < nearest) { nearest = distance; house = h; }
+      }
+      if (house) return openMenu(house, clientX, clientY);
+      closeMenu();
+      const point = ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), new THREE.Vector3());
+      if (point && Math.abs(point.x) < WIDTH / 2 && Math.abs(point.z) < DEPTH / 2) goToGround(point);
+    }
+
+    let finger = null;
+    const fingers = new Set();
+    renderer.domElement.addEventListener("pointerdown", (e) => {
+      fingers.add(e.pointerId);
+      // Two fingers or the right mouse button move the camera, they are never a press.
+      finger = fingers.size === 1 && e.button === 0 ? { x: e.clientX, y: e.clientY } : null;
+    });
+    addEventListener("pointermove", (e) => {
+      if (finger && Math.hypot(e.clientX - finger.x, e.clientY - finger.y) > 9) finger = null;
+    });
+    addEventListener("pointerup", (e) => {
+      fingers.delete(e.pointerId);
+      const tapped = finger;
+      finger = null;
+      if (tapped && e.target === renderer.domElement) press(tapped.x, tapped.y);
+    });
+    addEventListener("pointercancel", (e) => { fingers.delete(e.pointerId); finger = null; });
+
+    // ---------- Choosing a floor ----------
+    const menu = $("floors");
+    let menuHouse = null;
+    const frame = new THREE.Box3Helper(new THREE.Box3(), "#ffe45c");
+    frame.visible = false;
+    scene.add(frame);
+
+    function openMenu(house, x, y) {
+      menuHouse = house;
+      const list = $("floor-list");
+      list.replaceChildren();
+      for (let level = house.floors; level >= 0; level--) {
+        const button = document.createElement("button");
+        const roof = level === house.floors;
+        button.type = "button";
+        button.textContent = roof ? "R" : level + 1;
+        button.setAttribute("aria-label", roof ? "R, taket" : `Våning ${level + 1}`);
+        if (roof) button.className = "roof";
+        button.addEventListener("click", () => pickFloor(level));
+        list.append(button);
+      }
+      menu.hidden = false;
+      const { offsetWidth: w, offsetHeight: h } = menu;
+      menu.style.left = `${Math.max(8, Math.min(innerWidth - w - 8, x + 24))}px`;
+      menu.style.top = `${Math.max(8, Math.min(innerHeight - h - 76, y - h / 2))}px`;
+      const w2 = (house.nx * CELL) / 2 + 0.3, d2 = (house.nz * CELL) / 2 + 0.3;
+      frame.box.set(new THREE.Vector3(house.x - w2, 0, house.z - d2), new THREE.Vector3(house.x + w2, house.floors * FLOOR + 0.8, house.z + d2));
+      frame.visible = true;
+      redraw();
+    }
+    function closeMenu() {
+      menuHouse = null;
+      menu.hidden = true;
+      frame.visible = false;
+      redraw();
+    }
+    function pickFloor(level) {
+      const house = menuHouse;
+      closeMenu();
+      goToFloor(house, level);
+    }
+    $("floors-close").addEventListener("click", closeMenu);
+    addEventListener("keydown", (e) => {
+      if (!menuHouse || e.ctrlKey || e.metaKey) return;
+      const number = Number(e.key);
+      if (e.key === "Escape") closeMenu();
+      else if (e.key.toLowerCase() === "r") pickFloor(menuHouse.floors);
+      else if (number >= 1 && number <= menuHouse.floors) pickFloor(number - 1);
+    });
+
+    $("zoom-in").addEventListener("click", () => zoom(0.75));
+    $("zoom-out").addEventListener("click", () => zoom(1 / 0.75));
+    $("turn").addEventListener("click", () => {
+      atHome = false;
+      place(controls.getDistance(), controls.getPolarAngle(), controls.getAzimuthalAngle() + Math.PI / 4);
+      redraw();
+    });
+    $("home").addEventListener("click", home);
+
+    function resize() {
+      camera.aspect = innerWidth / innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+      renderer.setSize(innerWidth, innerHeight);
+      if (atHome) home();
+      redraw();
+    }
+    addEventListener("resize", resize);
+    resize();
+    $("message").hidden = true;
+
+    // For testing from the browser console.
+    window.game = { squad, HOUSES, blocked, findPath, goToGround, goToFloor, moveSquad, roomSpots, press, redraw, camera, controls, THREE };
   </script>
 </body>
 </html>
