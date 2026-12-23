@@ -108,8 +108,6 @@
     #card button.yes:hover { background: #ffe07d; }
     #card button:disabled { opacity: 0.5; cursor: default; }
     #card input { width: 100%; min-height: 48px; padding: 8px 12px; border: 0; border-radius: 8px; background: #f4efe0; color: #1d2b1f; font: inherit; font-size: 1.1rem; -webkit-user-select: text; user-select: text; }
-    #secret-shown { padding: 10px; border-radius: 8px; background: #f4efe0; color: #1d2b1f; font-weight: bold; -webkit-user-select: text; user-select: text; }
-    #secret-shown[hidden] { display: none; }
     #search-left { color: #ffd24a; font-size: 3rem; font-weight: bold; }
     .skins { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .skins button { display: flex; flex-direction: column; align-items: center; padding: 6px 2px; font-size: 0.9rem; }
@@ -234,23 +232,19 @@
       <section id="s-login" hidden>
         <h1>Log in</h1>
         <input id="login-name" maxlength="20" placeholder="Name" aria-label="Name" autocomplete="username" autocapitalize="off" spellcheck="false">
-        <input id="login-pass" type="password" maxlength="60" placeholder="Password" aria-label="Password" autocomplete="current-password">
-        <p>New here? Write the name you want, and you get to choose a password.</p>
-        <p>Do you have an old account with a 6 digit code, or a Knight Fight account? Write the code as your password the first time.</p>
-        <button id="login-go" class="yes" type="button">Continue</button>
+        <input id="login-pass" type="password" inputmode="numeric" maxlength="60" placeholder="6 digit code" aria-label="6 digit code" autocomplete="current-password">
+        <p>You use the same name and code every time. New here? Make up a name and a code.</p>
+        <button id="login-go" class="yes" type="button">Log in</button>
+        <button id="login-letters" type="button">I have a password with letters</button>
         <button id="login-back" type="button">Back</button>
         <p id="login-note" role="status"></p>
       </section>
       <section id="s-secret" hidden>
-        <h1>Choose a password</h1>
-        <p id="secret-text"></p>
-        <input id="secret-one" type="password" maxlength="60" placeholder="New password" aria-label="New password" autocomplete="new-password">
-        <input id="secret-two" type="password" maxlength="60" placeholder="The same password again" aria-label="The same password again" autocomplete="new-password">
-        <button id="secret-idea" type="button">Make one for me</button>
-        <p id="secret-shown" hidden></p>
-        <p>Write it down and keep it safe. Nobody can get it back for you. Don't use a password you have anywhere else.</p>
-        <button id="secret-go" class="yes" type="button">Save and log in</button>
-        <button id="secret-back" type="button">Back</button>
+        <h1>Go back to a code?</h1>
+        <p>You are logged in with a password. If you want, you can have an easy 6 digit code instead, like before. Your coins and troops stay.</p>
+        <input id="secret-one" type="password" inputmode="numeric" maxlength="6" placeholder="6 digit code" aria-label="6 digit code" autocomplete="new-password">
+        <button id="secret-go" class="yes" type="button">Use this code</button>
+        <button id="secret-back" type="button">Keep my password</button>
         <p id="secret-note" role="status"></p>
       </section>
       <section id="s-main" hidden>
@@ -356,7 +350,7 @@
 
   <script type="module">
     // Increase this number on every upload.
-    const VERSION = 8;
+    const VERSION = 9;
     const $ = (id) => document.getElementById(id);
     const number = (n) => n.toLocaleString("en-US"), dollars = (n) => `$${number(n)}`;
     $("version").textContent = `Version ${VERSION}`;
@@ -2897,9 +2891,10 @@
 
     // ---------- Saved things: login, wins, coins and skins ----------
     // Accounts are kept on a public message server that anyone can read and write, so nothing secret goes there in the open.
-    // Every account has a key pair. The private key is locked with the password, and the password never leaves this browser.
+    // Every account has a key pair. The private key is locked with the code, and the code never leaves this browser.
     // The key signs your save, so nobody else can change your coins and troops.
-    // Old accounts, shared with Knight Fight, have a 6 digit code. It is only used once, to move to a password.
+    // Old accounts, shared with Knight Fight, get a key pair by themselves the first time they log in here. The code stays the same.
+    // Version 8 had passwords instead of codes. They still work.
     const BROKER = "wss://broker.hivemq.com:8884/mqtt";
     let ACCOUNTS = "knightfight-erik/", ARMY = "command-your-army-game/";
     const NAME_PATTERN = /^[\p{L}\p{N} _-]{1,20}$/u;
@@ -2973,8 +2968,8 @@
       } finally { client.end(); }
     }
 
-    // ---- Passwords and keys ----
-    const ROUNDS = 600000; // makes every guess slow, for those who try to guess a password
+    // ---- Codes and keys ----
+    const ROUNDS = 600000; // makes every guess slow, for those who try to guess a code
     const CURVE = { name: "ECDSA", namedCurve: "P-256" }, SIGN = { name: "ECDSA", hash: "SHA-256" };
     const bytes = (text) => new TextEncoder().encode(text);
     const pack = (buffer) => btoa(String.fromCharCode(...new Uint8Array(buffer)));
@@ -2990,16 +2985,31 @@
       return crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt, iterations: ROUNDS }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
     }
     const goodRecord = (r) => r?.v === 2 && NAME_PATTERN.test(r.name) && ["salt", "iv", "locked", "pub"].every((part) => typeof r[part] === "string" && r[part].length < 400);
-    async function makeAccount(name, password) {
-      const pair = await crypto.subtle.generateKey(CURVE, true, ["sign", "verify"]), salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
-      const locked = await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: bytes(nameKey(name)) }, await lockFrom(password, salt), await crypto.subtle.exportKey("pkcs8", pair.privateKey));
-      const record = { v: 2, name, salt: pack(salt), iv: pack(iv), locked: pack(locked), pub: pack(await crypto.subtle.exportKey("raw", pair.publicKey)) };
-      return openAccount(record, name, password);
+    // The record is signed too, so that nobody can change the lock on it.
+    const sealText = (r) => ["account", nameKey(r.name), r.time, r.salt, r.iv, r.locked].join(":");
+    const isSealed = (r) => isSigned(r, sealText(r), r.sign);
+    async function seal(key, record) {
+      const next = { ...record, time: Date.now() };
+      next.sign = await sign({ key }, sealText(next));
+      return { key, record: next };
     }
+    async function lockKey(name, password, open, pub) {
+      const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+      const locked = await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: bytes(nameKey(name)) }, await lockFrom(password, salt), open);
+      const key = await crypto.subtle.importKey("pkcs8", open, CURVE, false, ["sign"]);
+      return seal(key, { v: 2, name, salt: pack(salt), iv: pack(iv), locked: pack(locked), pub });
+    }
+    async function makeAccount(name, password) {
+      const pair = await crypto.subtle.generateKey(CURVE, true, ["sign", "verify"]);
+      return lockKey(name, password, await crypto.subtle.exportKey("pkcs8", pair.privateKey), pack(await crypto.subtle.exportKey("raw", pair.publicKey)));
+    }
+    const unlock = async (record, name, password) => crypto.subtle.decrypt({ name: "AES-GCM", iv: unpack(record.iv), additionalData: bytes(nameKey(name)) }, await lockFrom(password, unpack(record.salt)), unpack(record.locked));
+    // The same account and key, with another code
+    const changeLock = async ({ record }, from, to) => lockKey(record.name, to, await unlock(record, record.name, from), record.pub);
     // Returns { key, record }, or null if the password is wrong. The key can be used but not copied out of the browser.
     async function openAccount(record, name, password) {
       try {
-        const open = await crypto.subtle.decrypt({ name: "AES-GCM", iv: unpack(record.iv), additionalData: bytes(nameKey(name)) }, await lockFrom(password, unpack(record.salt)), unpack(record.locked));
+        const open = await unlock(record, name, password);
         const mine = { key: await crypto.subtle.importKey("pkcs8", open, CURVE, false, ["sign"]), record };
         return (await isSigned(record, "test", await sign(mine, "test"))) ? mine : null;
       } catch { return null; }
@@ -3028,31 +3038,51 @@
     const RECORD_KEY = "commandArmyAccount:"; // a copy of the account, with the key still locked
     const knownRecord = (name) => { try { const r = JSON.parse(store.get(RECORD_KEY + nameKey(name))); return goodRecord(r) ? r : null; } catch { return null; } };
 
-    // Is there an account with this name? record = with a password, old = with a 6 digit code
+    // Is there an account with this name? record = in this game, old = from Knight Fight or an earlier version
     async function lookUp(name) {
       const [record, old] = await Promise.all([ask(accountTopic(name), (kept) => kept), ask(`${ACCOUNTS}user/${nameKey(name)}`, (kept) => kept)]);
       return { record: goodRecord(record) ? record : null, old: typeof old?.hash === "string" ? old : null };
     }
-    // Returns { mine } when you are in, { choose } when it is time to choose a password, or { error }.
-    async function checkAccount(name, password) {
+    // Puts a new account on the server. Returns false if somebody has the name.
+    const placeAccount = (mine) => ask(accountTopic(mine.record.name), async (kept, send) => { if (goodRecord(kept)) return false; await send(mine.record); return true; });
+    // Returns { mine } when you are in (old = what an old account had saved), { fresh } if nobody has the name, or { error }.
+    async function checkAccount(name, code, create = false) {
       try {
         const { record, old } = await lookUp(name), known = knownRecord(name);
-        for (const r of [record, known]) {
-          const mine = r && (await openAccount(r, name, password));
+        const newest = record && known && record.pub === known.pub && record.time >= (known.time || 0) && (await isSealed(record));
+        for (const r of newest ? [record] : [record, known]) {
+          const mine = r && (await openAccount(r, name, code));
           if (mine) return { mine };
         }
-        if (record || known) return { error: /^\d{6}$/.test(password) ? "Wrong password. This account has a password now, not a 6 digit code." : "Wrong password. If it isn't your name, someone else already has it.", wrong: true };
-        if (!old) return { choose: { name, old: false } };
-        if ((await scramble(name, password, old.salt)) === old.hash) return { choose: { name: NAME_PATTERN.test(old.name) ? old.name : name, old: true } };
-        return { error: "Wrong code. This is an old account, so write its 6 digit code. If it isn't your name, someone else already has it.", wrong: true };
+        const oldRight = !!old && (await scramble(name, code, old.salt)) === old.hash;
+        if (record || known) return { error: oldRight ? "You chose a password for this account. Write it one time, and then you can go back to your code." : "Wrong code. If it isn't your name, someone else already has it.", wrong: !oldRight, letters: oldRight };
+        if (old && !oldRight) return { error: "Wrong code. If it isn't your name, someone else already has it.", wrong: true };
+        if (!old && !create) return { fresh: true };
+        const mine = await makeAccount(old && NAME_PATTERN.test(old.name) && nameKey(old.name) === nameKey(name) ? old.name : name, code), saved = old ? await oldSave(name) : null;
+        return (await placeAccount(mine)) ? { mine, old: saved } : { error: "Somebody just took that name. Try another one." };
       } catch { return { error: "Couldn't reach the server. Try again." }; }
+    }
+    // Remembers the account in this browser.
+    function keepAccount(mine) {
+      account = mine;
+      store.set(RECORD_KEY + nameKey(mine.record.name), JSON.stringify(mine.record));
+      return keepKey(mine.record.name, mine);
     }
     // Somebody could write over your account on the server. Then this browser puts the right one back.
     async function guardAccount() {
       const mine = account, who = username;
       if (!mine) return;
       try {
-        await ask(accountTopic(who), async (kept, send) => { if (mine === account && kept?.pub !== mine.record.pub) await send(mine.record); });
+        await ask(accountTopic(who), async (kept, send) => {
+          if (mine !== account) return;
+          if (goodRecord(kept) && kept.pub === mine.record.pub && kept.time >= (mine.record.time || 0) && (await isSealed(kept))) {
+            if (kept.time !== mine.record.time) keepAccount({ key: mine.key, record: kept }); // you changed the code on another device
+            return;
+          }
+          const right = mine.record.sign ? mine : await seal(mine.key, mine.record); // accounts from version 8 were not signed
+          await send(right.record);
+          if (mine === account) keepAccount(right);
+        });
       } catch { /* no internet */ }
     }
 
@@ -3078,7 +3108,7 @@
         });
       } catch { /* no internet: the browser still has it */ }
     }
-    // The save of an old account is not signed. It is only read once, when you change to a password.
+    // The save of an old account is not signed. It is only read once, the first time you log in here.
     const oldSave = (name) => ask(`${ARMY}save/${nameKey(name)}`, (kept) => cleanSave(kept)).catch(() => cleanSave(null));
     function changeSave(change) {
       change(save);
@@ -3278,7 +3308,7 @@
     }
     const plain = () => result("Command your army", "");
 
-    // Five wrong passwords in a row, and you have to wait. The wait gets longer every time.
+    // Five wrong codes in a row, and you have to wait. The wait gets longer every time.
     const TRIES_KEY = "commandArmyTries";
     const tries = () => { try { const t = JSON.parse(store.get(TRIES_KEY)); return { wrong: t.wrong | 0, until: Number(t.until) || 0 }; } catch { return { wrong: 0, until: 0 }; } };
     function countWrong() {
@@ -3286,77 +3316,69 @@
       store.set(TRIES_KEY, JSON.stringify({ wrong, until: wrong < 5 ? 0 : Date.now() + Math.min(600, 30 * 2 ** (wrong - 5)) * 1000 }));
     }
 
-    let loggingIn = false, choosing = null;
+    // The easiest codes are not allowed for new accounts.
+    const easyCode = (code) => new Set(code).size < 3 || "01234567890".includes(code) || "09876543210".includes(code);
+    let loggingIn = false, fresh = "", typed = ""; // fresh = the new name you were asked about, typed = your password while you choose a code
+    function askFresh(name) {
+      fresh = name;
+      $("login-go").textContent = name ? "Yes, make a new account" : "Log in";
+    }
     async function logIn() {
       if (loggingIn) return;
-      const name = $("login-name").value.trim(), password = $("login-pass").value, say = (text) => { $("login-note").textContent = text; };
+      const name = $("login-name").value.trim(), code = $("login-pass").value, say = (text) => { $("login-note").textContent = text; };
       if (!NAME_PATTERN.test(name)) return say("Use only letters and numbers in the name, 20 at most.");
+      if (code.length < 6) return say("The code must be 6 numbers.");
+      const create = fresh === nameKey(name);
+      if (create && !/^\d{6}$/.test(code)) return say("The code must be 6 numbers.");
+      if (create && easyCode(code)) return say("That code is too easy to guess. Mix the numbers more.");
       const wait = Math.ceil((tries().until - Date.now()) / 1000);
-      if (wait > 0) return say(`Too many wrong passwords. Wait ${wait} seconds.`);
+      if (wait > 0) return say(`Too many wrong codes. Wait ${wait} seconds.`);
       loggingIn = true;
-      say("Checking …");
-      const answer = await checkAccount(name, password);
+      say("Logging in …");
+      const answer = await checkAccount(name, code, create);
       loggingIn = false;
       if ($("s-login").hidden) return; // you went back
       if (answer.wrong) countWrong();
+      if (answer.letters) useLetters(true);
       if (answer.error) { $("login-pass").value = ""; return say(answer.error); }
+      if (answer.fresh) {
+        askFresh(nameKey(name));
+        return say(`There is no player called ${name} yet. Do you want to make a new account? If not, check how you wrote the name.`);
+      }
       store.set(TRIES_KEY, "");
-      if (answer.choose) return openSecret(answer.choose, answer.choose.old ? "" : password);
       $("login-pass").value = "";
-      enter(answer.mine);
-    }
-
-    // What is wrong with a new password, or "" if it is good
-    function weak(password, name) {
-      const plainText = password.toLowerCase();
-      if (password.length < 10) return "The password needs at least 10 characters. Three or four words are great!";
-      if (/^[\d\s]+$/.test(password)) return "Use letters too, not only numbers.";
-      if (new Set(plainText).size < 6 || /password|qwerty|12345|abcdef/.test(plainText)) return "That one is too easy to guess.";
-      if (nameKey(name).length > 2 && plainText.includes(nameKey(name))) return "Don't use your name in the password.";
-      return "";
-    }
-    const WORDS = ("apple arrow badge banjo beach berry bird boat bone book boot bread brick bridge broom brush cabin cactus camel candle canoe carrot castle cave chair cheese cherry clock cloud clover coat cobra coconut comet cookie coral crab crane crayon crow crown cube daisy desert dolphin donkey door dragon drum duck eagle earth engine falcon feather fence ferry field fire fish flag flame flower fog forest fork fox frog garden ghost giraffe glove goat grape grass guitar hammer harbor hat hawk hedge helmet hill honey horse iceberg igloo island jacket jelly jungle kettle key kite kiwi koala ladder lake lamp lemon lion lizard lobster magnet mango maple marble meadow melon mirror monkey moon moose mountain mouse mushroom needle nest noodle nut oak ocean octopus olive onion orange otter owl paddle paint palm panda paper parrot peach pear pebble pencil penguin pepper piano pigeon pillow pine pirate pizza planet plum pocket pond potato puddle pumpkin puppy puzzle rabbit radio rain raven river robot rocket roof rope rose ruby saddle sail salmon sand scarf school seal shadow shark sheep shell ship shoe silver snail snow soap sock spider spoon spring squirrel star stone storm straw summer sun swan table tent thunder tiger toast tomato tower tractor train tree truck trumpet tulip tunnel turtle umbrella valley velvet violin volcano wagon walnut walrus waffle water whale wheel whistle willow window winter wolf wood yogurt zebra").split(" ");
-    const pickOne = (most) => { // fair, and impossible to guess
-      const limit = Math.floor(2 ** 32 / most) * most;
-      for (;;) { const [n] = crypto.getRandomValues(new Uint32Array(1)); if (n < limit) return n % most; }
-    };
-    const passwordIdea = () => `${Array.from({ length: 4 }, () => WORDS[pickOne(WORDS.length)]).join("-")}-${10 + pickOne(90)}`;
-
-    function openSecret(who, typed) {
-      choosing = who;
-      $("secret-text").textContent = who.old ? `The code was right, ${who.name}! Now choose a password. From now on you log in to this game with it. Knight Fight still uses your code.` : `${who.name} is a free name. Choose a password for your new account.`;
-      $("secret-one").value = typed && !weak(typed, who.name) ? typed : "";
-      $("secret-two").value = $("secret-note").textContent = "";
-      $("secret-shown").hidden = true;
-      $("login-pass").value = "";
+      enter(answer.mine, answer.old);
+      if (/^\d{6}$/.test(code)) return;
+      typed = code;
+      $("secret-one").value = $("secret-note").textContent = "";
       screen("secret");
-      $($("secret-one").value ? "secret-two" : "secret-one").focus();
     }
+    // From a password to a code
     async function saveSecret() {
-      if (loggingIn || !choosing) return;
-      const who = choosing, password = $("secret-one").value, say = (text) => { $("secret-note").textContent = text; };
-      const bad = weak(password, who.name);
-      if (bad) return say(bad);
-      if (password !== $("secret-two").value) return say("The two passwords are not the same.");
+      if (loggingIn || !typed || !account) return;
+      const code = $("secret-one").value, say = (text) => { $("secret-note").textContent = text; };
+      if (!/^\d{6}$/.test(code)) return say("The code must be 6 numbers.");
+      if (easyCode(code)) return say("That code is too easy to guess. Mix the numbers more.");
       loggingIn = true;
       say("Saving …");
       try {
-        const mine = await makeAccount(who.name, password), before = who.old ? await oldSave(who.name) : null;
-        const free = await ask(accountTopic(who.name), async (kept, send) => { if (goodRecord(kept)) return false; await send(mine.record); return true; });
-        if (!free) return say("Somebody just took that name. Go back and try another one.");
-        $("secret-one").value = $("secret-two").value = $("secret-shown").textContent = "";
-        choosing = null;
-        enter(mine, before);
+        const next = await changeLock(account, typed, code);
+        await ask(accountTopic(username), (_, send) => send(next.record));
+        await keepAccount(next);
+        leaveSecret();
       } catch { say("Couldn't reach the server. Try again."); } finally { loggingIn = false; }
+    }
+    function leaveSecret() {
+      typed = $("secret-one").value = "";
+      plain();
     }
     // You are in.
     function enter(mine, old = null) {
       const before = username ? cleanSave(null) : save; // what you won without logging in comes along
-      account = mine;
       username = mine.record.name;
       store.set(LOGIN_KEY, username);
-      store.set(RECORD_KEY + nameKey(username), JSON.stringify(mine.record));
-      keepKey(username, mine);
+      keepAccount(mine);
+      navigator.storage?.persist?.().catch(() => {}); // asks the browser not to forget you
       save = loadSave(username);
       if (old) save = joinSaves(save, old);
       save = cleanSave({ wins: save.wins + before.wins, earned: save.earned + before.earned, owned: [...save.owned, ...before.owned], skin: before.skin !== "blue" ? before.skin : save.skin,
@@ -3376,7 +3398,7 @@
       if (!mine) {
         openLogin();
         $("login-name").value = lastName;
-        $("login-note").textContent = knownRecord(lastName) ? "Write your password to log in again." : "The login is safer now! Write your 6 digit code one last time, and then choose a password.";
+        $("login-note").textContent = "Write your code one time, and then you stay logged in here.";
         return;
       }
       account = mine;
@@ -3391,18 +3413,21 @@
     function openLogin() {
       $("login-note").textContent = "";
       $("login-pass").value = "";
+      askFresh("");
+      useLetters(false);
       screen("login");
       $("login-name").focus();
     }
     $("secret-go").addEventListener("click", saveSecret);
-    $("secret-back").addEventListener("click", () => { if (loggingIn) return; choosing = null; $("secret-one").value = $("secret-two").value = $("secret-shown").textContent = ""; openLogin(); });
-    $("secret-idea").addEventListener("click", () => {
-      const idea = passwordIdea();
-      $("secret-one").value = $("secret-two").value = $("secret-shown").textContent = idea;
-      $("secret-shown").hidden = false;
-      $("secret-note").textContent = "Write it down before you save!";
-    });
-    for (const id of ["secret-one", "secret-two"]) $(id).addEventListener("keydown", (e) => { if (e.key === "Enter") saveSecret(); });
+    $("secret-back").addEventListener("click", () => { if (!loggingIn) leaveSecret(); });
+    $("secret-one").addEventListener("keydown", (e) => { if (e.key === "Enter") saveSecret(); });
+    $("login-name").addEventListener("input", () => askFresh(""));
+    function useLetters(on) { // the keyboard on phones shows only numbers for a code
+      $("login-pass").inputMode = on ? "text" : "numeric";
+      $("login-pass").placeholder = on ? "Password" : "6 digit code";
+      $("login-letters").hidden = on;
+    }
+    $("login-letters").addEventListener("click", () => { useLetters(true); $("login-pass").focus(); });
     $("w-login").addEventListener("click", openLogin);
     $("w-guest").addEventListener("click", plain);
     for (const id of ["login-name", "login-pass"]) $(id).addEventListener("keydown", (e) => { if (e.key === "Enter") logIn(); });
@@ -4456,7 +4481,7 @@
     start();
 
     // For testing from the browser console.
-    window.game = { weak, passwordIdea, lookUp, makeAccount, openAccount, get account() { return account; }, canSee, postOf, insideHouse, keepApart, layerOf, bulk, roomSpots, standing, weather, explosion, get puffs() { return puffs.length; }, camera, moveShots, heal, showShop, winXp, lossXp, robotFor, line: () => line, invite: () => invite, ammoOf, SUPPLY, ITEMS, showItems, screen, levelOf, loadMap, wet, MAPS, home, LEVELS, skinsOfTheDay, SKINS, RARITY, photos, showSkins, startMatch, finish, order, search, checkAccount, enemyBuys, net: () => net, set topics([a, b]) { ACCOUNTS = a; ARMY = b; }, set hurry(s) { if (net) net.until = Date.now() + s * 1000; }, get save() { return save; }, think, updateZones, openHouses, fight, build, BUILDS, troops, findPath, controls, ZONES, player, enemy, alive, auto, TYPES, HOUSES, ROCKS, OPEN, blocked, selected, goToGround, goToCover, goToFloor, addGroup, buy, closeShop, enemyShopping, newGame, updateGame, redraw,
+    window.game = { lookUp, changeLock, guardAccount, makeAccount, openAccount, get account() { return account; }, canSee, postOf, insideHouse, keepApart, layerOf, bulk, roomSpots, standing, weather, explosion, get puffs() { return puffs.length; }, camera, moveShots, heal, showShop, winXp, lossXp, robotFor, line: () => line, invite: () => invite, ammoOf, SUPPLY, ITEMS, showItems, screen, levelOf, loadMap, wet, MAPS, home, LEVELS, skinsOfTheDay, SKINS, RARITY, photos, showSkins, startMatch, finish, order, search, checkAccount, enemyBuys, net: () => net, set topics([a, b]) { ACCOUNTS = a; ARMY = b; }, set hurry(s) { if (net) net.until = Date.now() + s * 1000; }, get save() { return save; }, think, updateZones, openHouses, fight, build, BUILDS, troops, findPath, controls, ZONES, player, enemy, alive, auto, TYPES, HOUSES, ROCKS, OPEN, blocked, selected, goToGround, goToCover, goToFloor, addGroup, buy, closeShop, enemyShopping, newGame, updateGame, redraw,
       get state() { return { mode, running, clock, paydays, money, enemyPurse, jobs, beaten, lost, foeName }; }, set running(value) { running = value; }, set money(value) { money = value; } };
   </script>
 </body>
