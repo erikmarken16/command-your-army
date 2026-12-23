@@ -8,6 +8,7 @@
   <style>
     * { box-sizing: border-box; }
     html, body { height: 100%; margin: 0; overflow: hidden; }
+    body, button { touch-action: manipulation; } /* two quick taps never zoom the page */
     body {
       background: #d3cab6;
       color: #f4f1e4;
@@ -28,7 +29,7 @@
     }
     #money { color: #ffd24a; }
     #toast {
-      position: fixed; left: 50%; top: calc(64px + env(safe-area-inset-top)); transform: translateX(-50%); width: max-content; max-width: 90%;
+      position: fixed; left: 50%; top: calc(64px + env(safe-area-inset-top)); transform: translateX(-50%); width: max-content; max-width: calc(100% - 140px);
       padding: 8px 14px; border-radius: 8px; background: rgba(29, 43, 31, 0.92); text-align: center; pointer-events: none;
     }
     #toast[hidden] { display: none; }
@@ -116,6 +117,9 @@
     #invite-yes { background: #3c7a34; }
     #quit { position: fixed; left: calc(12px + env(safe-area-inset-left)); top: calc(56px + env(safe-area-inset-top)); }
     #quit[hidden] { display: none; }
+    #sound { position: fixed; right: calc(12px + env(safe-area-inset-right)); top: calc(56px + env(safe-area-inset-top)); font-size: 1.3rem; }
+    #sound[aria-pressed="false"] { color: #a9b0a4; background: linear-gradient(135deg, #1d2b1f 47%, #ff6a55 47% 53%, #1d2b1f 53%); }
+    #sound[hidden], .teaching #sound { display: none; }
     #guide {
       position: fixed; z-index: 1; left: max(76px, calc(50% - 230px)); top: calc(60px + env(safe-area-inset-top)); width: min(460px, calc(100% - 88px));
       padding: 10px 14px; border-radius: 10px; background: #ffd24a; color: #1d2b1f; line-height: 1.35; pointer-events: none;
@@ -201,6 +205,7 @@
     <button id="buy" type="button">Buy</button>
   </div>
   <div id="guide" role="status" hidden><b id="guide-step"></b><span id="guide-text"></span></div>
+  <button id="sound" type="button" aria-label="Sound" hidden>♪</button>
   <button id="quit" type="button" aria-label="Leave the match" hidden>✕</button>
   <div id="menu" hidden>
     <div id="card">
@@ -231,6 +236,7 @@
         <button id="items" type="button">Unlock maps and troops</button>
         <button id="skins" type="button">Skins</button>
         <button id="how" type="button">How to play</button>
+        <button id="sound-menu" type="button"></button>
         <button id="log" type="button"></button>
       </section>
       <section id="s-level" hidden>
@@ -266,7 +272,8 @@
           <li>The digger can also build an <b>outpost</b>, a tower that shoots by itself.</li>
           <li>To move many squads at once, tap <b>Select more</b> and then all the squads you want. On a computer, hold <b>Shift</b> and click them.</li>
           <li>Tap a squad's picture at the bottom to go there.</li>
-          <li>Soldiers can go into <b>houses</b>. Choose a floor. <b>R</b> is the roof.</li>
+          <li>Soldiers can go into <b>houses</b>. Choose a floor. <b>R</b> is the roof. They go to the windows and shoot from there.</li>
+          <li>Nobody can shoot <b>through houses</b>. Hide behind them, or go around.</li>
           <li>Tap a <b>rock</b> to take cover behind it.</li>
           <li>Everyone shoots by themselves when they see an enemy. Every shot takes <b>ammo</b>, the yellow bar on the picture.</li>
           <li>Out of ammo? Go to one of your FOBs or outposts, or buy an <b>ammo truck</b> and drive it to your troops.</li>
@@ -320,7 +327,7 @@
 
   <script type="module">
     // Increase this number on every upload.
-    const VERSION = 6;
+    const VERSION = 7;
     const $ = (id) => document.getElementById(id);
     const number = (n) => n.toLocaleString("en-US"), dollars = (n) => `$${number(n)}`;
     $("version").textContent = `Version ${VERSION}`;
@@ -389,7 +396,7 @@
       const house = (x, z, floors, side, color) => [1, -1].map((k) => ({ x, z: z * k, nx: 5, nz: 4, floors, broken: [side, -k], color }));
       return {
         zones: [[-88, 0], ...both([[-28, 22], [38, 22], [-66, 40]])],
-        look: { ground: "#b3b078", spots: ["rgba(126,140,82,0.35)", "rgba(206,192,140,0.35)", "rgba(148,152,98,0.3)"], dust: ["rgba(190,182,128,0.35)", "rgba(170,176,120,0.3)"], roof: "#b9b4a8", sky: "#bcd3dc", side: "#8a7657", palms: true },
+        look: { grass: "#7f8f45", weather: "gulls", ground: "#b3b078", spots: ["rgba(126,140,82,0.35)", "rgba(206,192,140,0.35)", "rgba(148,152,98,0.3)"], dust: ["rgba(190,182,128,0.35)", "rgba(170,176,120,0.3)"], roof: "#b9b4a8", sky: "#bcd3dc", side: "#8a7657", palms: true },
         // How many meters into the water a place is. Below 0 is land.
         water: [
           (x, z) => x - 62 - 4 * Math.cos(z / 11),
@@ -408,10 +415,10 @@
     const TOWN_ZONES = [[0, 0], [-85, -3], [85, -3], [-50, -34.5], [50, -34.5], [-50, 25.5], [50, 25.5]];
     const MAPS = {
       city: town([[-50, -30, 1, 0], [50, -30, -1, 1], [-50, 30, 1, -1], [50, 30, -1, 0]], TOWN_ZONES,
-        { ground: "#c2b08c", spots: ["rgba(150,146,136,0.3)", "rgba(214,194,150,0.35)", "rgba(168,150,118,0.3)"], dust: ["rgba(200,180,138,0.35)", "rgba(196,184,158,0.3)"], roof: "#b9b4a8", sky: "#d3cab6", side: "#8a7657" }),
+        { grass: "#8c8a4c", weather: "sand", ground: "#c2b08c", spots: ["rgba(150,146,136,0.3)", "rgba(214,194,150,0.35)", "rgba(168,150,118,0.3)"], dust: ["rgba(200,180,138,0.35)", "rgba(196,184,158,0.3)"], roof: "#b9b4a8", sky: "#d3cab6", side: "#8a7657" }),
       sea: coast(),
       winter: town([[-50, -30, -1, 1], [50, -30, 1, -1], [-50, 30, -1, 0], [50, 30, 1, 1]], TOWN_ZONES,
-        { ground: "#dfe6ea", spots: ["rgba(255,255,255,0.5)", "rgba(190,204,214,0.35)", "rgba(240,246,250,0.5)"], dust: ["rgba(244,248,251,0.6)", "rgba(228,236,241,0.5)"], roof: "#f2f6f8", sky: "#c4d0d8", side: "#8d9aa3" }),
+        { grass: "#8f8a6a", weather: "snow", ground: "#dfe6ea", spots: ["rgba(255,255,255,0.5)", "rgba(190,204,214,0.35)", "rgba(240,246,250,0.5)"], dust: ["rgba(244,248,251,0.6)", "rgba(228,236,241,0.5)"], roof: "#f2f6f8", sky: "#c4d0d8", side: "#8d9aa3" }),
     };
     const MAP_NAMES = { city: "Desert town", sea: "Sea and lakes", winter: "Winter town" };
     // What is on the map right now. useMap fills them again.
@@ -470,7 +477,7 @@
     }
 
     function buildHouse(house, index) {
-      const rand = seeded(500 + index * 91);
+      const rand = seeded(500 + index * 91), deco = seeded(7100 + index * 37), cloth = ["#a8503c", "#3f7078", "#b98a3a", "#6d7a4a"][index % 4];
       const { nx, nz, floors, color, broken: [bx, bz] } = house;
       const left = house.x - (nx * CELL) / 2, back = house.z - (nz * CELL) / 2;
       const concrete = "#9b978e", roofColor = MAP.look.roof;
@@ -488,7 +495,7 @@
       const doorAt = Math.floor(nx / 2);
       const ladderAt = bx > 0 ? 0 : nx - 1; // on the front, far from the broken corner
       const levels = Array.from({ length: floors + 1 }, () => []); // the last one is the roof
-      Object.assign(house, { level, doorAt, ladderAt, levels, shown: floors });
+      Object.assign(house, { level, doorAt, ladderAt, levels, shown: floors, spots: [] });
 
       // One wall piece, 2 meters wide. The windows and the door are real holes.
       function wall(x, z, alongX, y, kind) {
@@ -527,6 +534,15 @@
             const kind = ladder || (front && i === doorAt && f === 0) ? "door" : rand() < 0.05 && f > 0 ? "ruin" : "window";
             parts = levels[f];
             wall(wx, wz, alongX, f * FLOOR, kind);
+            // Some windows have an awning or a fan box on the outside. The door always has an awning.
+            const ox = alongX ? 0 : Math.sign(wx - x), oz = alongX ? Math.sign(wz - z) : 0, luck = deco(), door = kind === "door" && !ladder;
+            if (door || (kind === "window" && luck < 0.16)) {
+              const wide = door ? 1.7 : 1.4, sheet = new THREE.BoxGeometry(wide, 0.06, 0.75).rotateX(0.45).rotateY(Math.atan2(ox, oz));
+              add(sheet, shade(cloth, 0.85 + deco() * 0.3), wx + ox * 0.45, f * FLOOR + 2.2, wz + oz * 0.45);
+            } else if (kind === "window" && luck > 0.86) {
+              box(alongX ? 0.8 : 0.4, 0.5, alongX ? 0.4 : 0.8, "#c9ccc8", wx + ox * 0.3, f * FLOOR + 0.45, wz + oz * 0.3);
+              box(alongX ? 0.4 : 0.06, 0.34, alongX ? 0.06 : 0.4, "#565c5e", wx + ox * 0.5, f * FLOOR + 0.45, wz + oz * 0.5);
+            }
           }
           parts = levels[h];
           if (!whole) wall(wx, wz, alongX, h * FLOOR, "ruin");
@@ -727,6 +743,20 @@
       return texture;
     }
 
+    // Pebbles and dry grass, only to look at
+    function buildLitter() {
+      const rand = seeded(4242), { grass, ground } = MAP.look;
+      for (let k = 0; k < 420; k++) {
+        const x = (rand() - 0.5) * (WIDTH - 3), z = (rand() - 0.5) * (DEPTH - 3);
+        if (wet(x, z) > -1.5 || HOUSES.some((h) => Math.abs(x - h.x) < h.nx + 0.5 && Math.abs(z - h.z) < h.nz + 0.5)) continue;
+        if (k % 3 === 0) { chunk(rand, 0.16 + rand() * 0.22, shade(ground, 0.72), x, 0.05, z); continue; }
+        for (let b = 0; b < 4; b++) {
+          const tall = 0.35 + rand() * 0.45;
+          add(new THREE.ConeGeometry(0.06, tall, 3).translate(0, tall / 2, 0).rotateX((rand() - 0.5) * 0.9).rotateZ((rand() - 0.5) * 0.9), shade(grass, 0.8 + rand() * 0.4), x + (rand() - 0.5) * 0.4, 0, z + (rand() - 0.5) * 0.4);
+        }
+      }
+    }
+
     // ---------- Scene ----------
     let renderer;
     try {
@@ -774,6 +804,7 @@
       ROCKS.forEach(buildRock);
       DEAD_TREES.forEach(MAP.look.palms ? buildPalm : buildDeadTree);
       CRATERS.forEach(buildCrater);
+      buildLitter();
       MAP.bridges?.forEach(buildBridge);
       if (MAP.harbor) buildHarbor(MAP.harbor);
       addMesh(mapParts);
@@ -1000,7 +1031,7 @@
       ];
       circles.forEach((c) => remember("circles", c, c[0], c[1], c[2] + 2, c[2] + 2));
       HOUSES.forEach((h) => remember("houses", h, h.x, h.z, (h.nx * CELL) / 2 + 3, (h.nz * CELL) / 2 + 3));
-      for (const pad of [0, TANK_PAD, SEA]) OPEN[pad] = Array.from({ length: WIDTH * DEPTH }, (_, i) => !blocked(squareAt(i).x, squareAt(i).z, pad));
+      for (const pad of [0, TANK_PAD, BIG_PAD, SEA]) OPEN[pad] = Array.from({ length: WIDTH * DEPTH }, (_, i) => !blocked(squareAt(i).x, squareAt(i).z, pad));
     }
     // "pad" is extra room, because tanks are wider than soldiers. SEA is for boats, which can only be in the water.
     const SEA = "sea";
@@ -1020,8 +1051,8 @@
 
     // The ground as squares of 1 meter, one map for soldiers, one for tanks and one for boats.
     const squareAt = (i) => ({ x: (i % WIDTH) + 0.5 - WIDTH / 2, z: Math.floor(i / WIDTH) + 0.5 - DEPTH / 2 });
-    const TANK_PAD = 1.2;
-    const padOf = (u) => (u.type.kind === "tank" ? TANK_PAD : u.type.kind === "sea" ? SEA : 0);
+    const TANK_PAD = 1.2, BIG_PAD = 1.9;
+    const padOf = (u) => (u.type.kind === "tank" ? (u.type.size > 2 ? BIG_PAD : TANK_PAD) : u.type.kind === "sea" ? SEA : 0);
     const OPEN = {};
     buildPaths();
     function nearestOpen(p, pad) {
@@ -1373,6 +1404,20 @@
     const ring = new THREE.RingGeometry(0.75, 1, 24).rotateX(-Math.PI / 2);
     const disc = new THREE.CircleGeometry(1, 20).rotateX(-Math.PI / 2);
     const yellow = new THREE.MeshBasicMaterial({ color: "#ffe45c" }), shade2 = new THREE.MeshBasicMaterial({ color: "#000", transparent: true, opacity: 0.3 });
+    // A soft round spot, for shadows, burn marks and snowflakes
+    const spotPicture = (() => {
+      const c = document.createElement("canvas"), g = c.getContext("2d");
+      c.width = c.height = 64;
+      const soft = g.createRadialGradient(32, 32, 4, 32, 32, 32);
+      soft.addColorStop(0, "rgba(255,255,255,1)");
+      soft.addColorStop(0.55, "rgba(255,255,255,0.75)");
+      soft.addColorStop(1, "rgba(255,255,255,0)");
+      g.fillStyle = soft;
+      g.fillRect(0, 0, 64, 64);
+      return new THREE.CanvasTexture(c);
+    })();
+    const softDisc = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), softShade = new THREE.MeshBasicMaterial({ map: spotPicture, color: "#000", transparent: true, opacity: 0.42, depthWrite: false });
+    const burnt = new THREE.MeshLambertMaterial({ vertexColors: true, color: "#3b3733" });
     const plate = new THREE.PlaneGeometry(1, 1);
     const barBack = onTop("#1b1b1b"), barFront = { good: onTop("#7be07b"), bad: onTop("#ffb03a") };
     // The sign over troops that need ammo: a red bullet
@@ -1658,7 +1703,7 @@
       scene.add(group.arrow);
       for (let i = 0; i < type.count; i++) {
         const { model, ...extra } = makeModel(team, id);
-        const circle = new THREE.Mesh(ring, team.plate), shadow = type.kind === "air" ? new THREE.Mesh(disc, shade2) : null;
+        const circle = new THREE.Mesh(ring, team.plate), shadow = type.kind === "air" ? new THREE.Mesh(disc, shade2) : type.kind === "sea" ? null : new THREE.Mesh(softDisc, softShade);
         circle.scale.setScalar(type.size);
         const bar = new THREE.Group(), back = new THREE.Mesh(plate, barBack), life = new THREE.Mesh(plate, barFront.good);
         back.renderOrder = 6;
@@ -1667,7 +1712,7 @@
         back.scale.set(long, 0.28, 1);
         bar.add(back, life);
         scene.add(model, circle, bar);
-        if (shadow) { shadow.scale.setScalar(type.size); scene.add(shadow); }
+        if (shadow) { shadow.scale.setScalar(type.size * (type.kind === "air" ? 1 : 1.35)); scene.add(shadow); }
         const reach = (type.supply || type.heals) && team === player ? new THREE.Mesh(reachRing, type.heals ? healPaint : reachPaint) : null;
         if (reach) scene.add(reach);
         if (type.heals) reach?.scale.setScalar(HEAL / SUPPLY);
@@ -1798,27 +1843,60 @@
       goToGround(rest, { x: rock[0] + Math.cos(back) * (rock[2] + 3), z: rock[1] + Math.sin(back) * (rock[2] + 3) });
     }
 
-    // Free squares closest to the ladder. The fan box stands in one of them on the roof.
-    function roomSpots(h, level, men) {
-      const spots = [];
-      const taken = ALL.flatMap(alive).filter((u) => !men.includes(u) && u.type.kind === "man").map(goalOf);
+    // Every place to stand on a floor: one at each window, looking out, and the squares in the middle.
+    // The fan box stands in one of the squares on the roof.
+    function standing(h, level) {
+      if (h.spots[level]) return h.spots[level];
+      const list = [];
       for (let i = 0; i < h.nx; i++) for (let j = 0; j < h.nz; j++) {
         const whole = level === h.floors ? h.level[i][j] === h.floors && !(i === h.ladderAt && j === 0) : h.level[i][j] > level;
         const d = Math.hypot(i - h.ladderAt, j - (h.nz - 1)), x = cellX(h, i), z = cellZ(h, j);
-        const free = !taken.some((p) => Math.hypot(p.x - x, p.z - z) < 1 && Math.abs(p.y - roomY(level)) < 1);
-        if (whole && d > 0 && free) spots.push({ x, z, d });
+        if (!whole || !d) continue;
+        const out = [[0, 1, j === h.nz - 1], [0, -1, j === 0], [1, 0, i === h.nx - 1], [-1, 0, i === 0]].filter((side) => side[2]);
+        for (const [ox, oz] of out) list.push({ x: x + ox * 0.3, z: z + oz * 0.3, d, ox, oz, face: Math.atan2(ox, oz) });
+        if (!out.length) list.push({ x, z, d });
       }
-      return spots.sort((a, b) => a.d - b.d);
+      return (h.spots[level] = list);
+    }
+    // Free places on a floor, at most one per soldier-sized spot. Windows towards the danger come first, then the ones closest to the ladder.
+    function roomSpots(h, level, men, danger) {
+      const taken = ALL.flatMap(alive).filter((u) => !men.includes(u) && u.type.kind === "man").map(goalOf).filter((p) => Math.abs(p.y - roomY(level)) < 1);
+      const far = danger ? Math.hypot(danger.x - h.x, danger.z - h.z) || 1 : 1;
+      const rank = (p) => p.d + (p.ox === undefined ? 20 : danger ? -6 * ((danger.x - h.x) * p.ox + (danger.z - h.z) * p.oz) / far : 0);
+      const spots = [];
+      for (const p of [...standing(h, level)].sort((a, b) => rank(a) - rank(b))) {
+        if (![...taken, ...spots].some((q) => Math.hypot(p.x - q.x, p.z - q.z) < 1)) spots.push(p);
+      }
+      return spots;
+    }
+    // Is there floor all the way between two places in the same house? Some corners are gone.
+    function floorBetween(h, level, a, b) {
+      for (let k = 1; k < 8; k++) {
+        const i = Math.floor((a.x + ((b.x - a.x) * k) / 8 - h.x) / CELL + h.nx / 2), j = Math.floor((a.z + ((b.z - a.z) * k) / 8 - h.z) / CELL + h.nz / 2);
+        if (!(h.level[i]?.[j] > level || (level === h.floors && h.level[i]?.[j] === level))) return false;
+      }
+      return true;
+    }
+    // Nobody to shoot at from here? Then go to a window on the same floor where there is.
+    function toWindow(s, me, foes) {
+      const { house: h, level } = s.place, prey = foes.filter((f) => power(s.type, f.type.kind) > 0).map(postOf).filter((p) => gap(me, p) < rangeOf(me) + 6);
+      if (!prey.length) return;
+      for (const p of roomSpots(h, level, [s], prey.reduce((a, b) => (gap(me, a) < gap(me, b) ? a : b)))) {
+        if (p.ox === undefined || !prey.some((q) => canSee({ ...me, x: p.x, z: p.z }, q)) || !floorBetween(h, level, me, p)) continue;
+        s.route = [step(p.x, roomY(level), p.z, s.place, { face: p.face })];
+        return;
+      }
     }
 
     // Returns how many did not fit.
     function goToFloor(men, h, level) {
-      const spots = roomSpots(h, level, men), y = roomY(level), room = { type: "room", house: h, level };
+      const foes = alive(men[0].team.other).map((u) => u.model.position);
+      const spots = roomSpots(h, level, men, foes.length ? closest(foes, h) : null), y = roomY(level), room = { type: "room", house: h, level };
       const landing = step(cellX(h, h.ladderAt), y, cellZ(h, h.nz - 1), room);
       const squad = men.slice(0, spots.length);
       squad.forEach((s, i) => {
         const { type, house, level: now } = s.place, p = s.model.position;
-        const last = step(spots[i].x, y, spots[i].z, room);
+        const last = step(spots[i].x, y, spots[i].z, room, { face: spots[i].face });
         if (house === h && type === "room" && now === level) s.route = [last];
         else if (house === h && type === "ladder") s.route = [...ladderSteps(h, p.y, y), landing, last];
         else if (house === h && type === "door" && level === 0) s.route = [doorSteps(h, true)[1], last];
@@ -1850,8 +1928,74 @@
       return now + Math.max(-most, Math.min(most, d));
     };
 
+    // How much room a unit takes, and who can bump into whom. Soldiers in houses and on ladders are not counted.
+    const bulk = ({ type }) => (type.kind === "man" ? 0.45 : type.size * 0.78);
+    const layerOf = (u) => (u.place.type === "air" ? "air" : u.place.type !== "ground" ? "" : u.type.kind === "sea" ? "sea" : "ground");
+    // How easy it is to push away: buildings never move, those who stand still only a little, and soldiers are lighter than tanks.
+    const lightness = (u) => (!u.type.speed ? 0 : (u.route.length ? 1 : 0.15) * (u.type.kind === "man" ? 5 : 2 / u.type.size));
+
+    function shove(u, dx, dz) {
+      const p = u.model.position, pad = padOf(u), flying = u.type.kind === "air", stuck = !flying && blocked(p.x, p.z, pad);
+      for (const [x, z] of [[p.x + dx, p.z + dz], [p.x + dx, p.z], [p.x, p.z + dz]]) {
+        if (flying ? Math.abs(x) > WIDTH / 2 || Math.abs(z) > DEPTH / 2 : !stuck && blocked(x, z, pad)) continue;
+        p.x = x;
+        p.z = z;
+        break;
+      }
+      u.shoved = clock;
+    }
+    // Pushes apart everyone who stands in each other. Those who are on their way also slide to the side, so they get around.
+    function keepApart(dt) {
+      const list = ALL.flatMap(alive).filter((u) => layerOf(u) && !(u.ghost > clock)).sort((a, b) => a.model.position.x - b.model.position.x);
+      list.forEach((a, i) => {
+        const p = a.model.position;
+        for (let k = i + 1; k < list.length; k++) {
+          const b = list[k], q = b.model.position, room = bulk(a) + bulk(b);
+          if (q.x - p.x > 5.5) break;
+          let nx = p.x - q.x, nz = p.z - q.z, d = Math.hypot(nx, nz);
+          if (d >= room || layerOf(a) !== layerOf(b)) continue;
+          if (d < 0.01) { nx = Math.sin(a.group.key + a.n); nz = Math.cos(a.group.key + a.n); d = 1; } else { nx /= d; nz /= d; }
+          const over = room - Math.hypot(p.x - q.x, p.z - q.z), la = lightness(a), lb = lightness(b);
+          if (!(la + lb)) continue;
+          for (const [u, x, z, part] of [[a, nx, nz, la / (la + lb)], [b, -nx, -nz, lb / (la + lb)]]) {
+            if (!part) continue;
+            let sx = 0, sz = 0;
+            const next = u.route[0];
+            if (next) {
+              const wx = next.x - u.model.position.x, wz = next.z - u.model.position.z, w = Math.hypot(wx, wz) || 1;
+              if (wx * x + wz * z < 0) { // the other one is in the way
+                const side = (wz * x - wx * z) / w, way = Math.abs(side) < 0.25 ? 1 : Math.sign(side); // straight ahead: everyone keeps to the same side
+                const slide = Math.min(over, u.type.speed * dt);
+                sx = (wz / w) * way * slide;
+                sz = (-wx / w) * way * slide;
+              }
+            }
+            shove(u, x * over * part + sx, z * over * part + sz);
+          }
+        }
+      });
+    }
+    // After a push the way may be blocked, or someone may stand on the goal.
+    function findWayAgain(s) {
+      const p = s.model.position, next = s.route[0], flying = s.type.kind === "air", pad = padOf(s);
+      if (!next || (next.place.type !== "ground" && !flying)) return;
+      const d = Math.hypot(next.x - p.x, next.z - p.z);
+      if (s.trying !== next || d < s.nearest - 0.3) { s.trying = next; s.nearest = d; s.since = clock; }
+      if (clock - (s.shoved ?? -9) > 0.5) return;
+      const waited = clock - s.since;
+      if (d < 0.8 || (waited > 0.7 && d < 1.5 + s.type.size)) { s.route.shift(); return; } // close enough
+      if (flying) return;
+      if (waited > 6) { s.ghost = clock + 1; s.since = clock; } // really stuck: let it through this once
+      if (clock < (s.checked || 0)) return;
+      s.checked = clock + 0.4;
+      if (clearWalk(p, next, pad)) return;
+      const way = findPath(p, next, pad);
+      if (way.length) s.route.splice(0, 1, ...way.slice(0, -1).map((q) => step(q.x, 0, q.z, ground)), next);
+    }
+
     function moveUnit(s, dt) {
       const p = s.model.position;
+      findWayAgain(s);
       let moving = false, left = dt;
       while (left > 0.0001 && s.route.length) {
         const next = s.route[0];
@@ -1874,7 +2018,10 @@
         left -= go / speed;
         s.walked += go;
         moving = true;
-        if (go >= d) s.route.shift();
+        if (go >= d) {
+          s.route.shift();
+          if (next.face !== undefined) s.model.rotation.y = next.face;
+        }
       }
       animate(s, moving, dt);
     }
@@ -1885,7 +2032,20 @@
         s.legs[0].rotation.x = swing;
         s.legs[1].rotation.x = -swing;
       }
-      if (s.turret) s.turret.rotation.y = turnTo(s.turret.rotation.y, clock - s.shotAt < 4 ? s.aim - s.model.rotation.y : 0, dt * 5);
+      if (s.turret) {
+        s.turret.rotation.y = turnTo(s.turret.rotation.y, clock - s.shotAt < 4 ? s.aim - s.model.rotation.y : 0, dt * 5);
+        if (s.type.weapon.shot === "shell") { // the gun kicks back
+          const kick = Math.max(0, 1 - (clock - (s.shotAt ?? -9)) / 0.3) * 0.4, a = s.turret.rotation.y;
+          s.turret.position.x = -Math.sin(a) * kick;
+          s.turret.position.z = -Math.cos(a) * kick;
+        }
+      }
+      // Dust behind vehicles, and white water behind boats
+      if (moving && (s.type.kind === "tank" || s.type.kind === "sea") && (s.dusty = (s.dusty || 0) - dt) <= 0) {
+        const p = s.model.position, a = s.model.rotation.y, back = s.type.size * 0.8, boat = s.type.kind === "sea";
+        s.dusty = 0.16 + Math.random() * 0.08;
+        puff(p.x - Math.sin(a) * back + (Math.random() - 0.5) * 0.8, boat ? 0.1 : 0.3, p.z - Math.cos(a) * back + (Math.random() - 0.5) * 0.8, s.type.size * 0.42, boat ? "#eaf6fa" : MAP.look.ground, 0.75, { up: boat ? 0 : 0.8 });
+      }
     }
 
     // Lift off the floors above the troops, so you can see them inside. The chosen ones count first.
@@ -1910,31 +2070,33 @@
     // Height counts less for helicopters, or nobody on the ground could reach them.
     const gap = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) * (a.kind === "air" || b.kind === "air" ? 0.3 : 1), a.z - b.z);
 
-    // Does the line from a to b go through this house?
-    function throughHouse(a, b, h) {
+    // How many meters of the line from a to b are inside this house?
+    function insideHouse(a, b, h) {
       const w = (h.nx * CELL) / 2, d = (h.nz * CELL) / 2;
       // Most houses are nowhere near the line
-      if ((a.x < h.x - w && b.x < h.x - w) || (a.x > h.x + w && b.x > h.x + w) || (a.z < h.z - d && b.z < h.z - d) || (a.z > h.z + d && b.z > h.z + d)) return false;
+      if ((a.x < h.x - w && b.x < h.x - w) || (a.x > h.x + w && b.x > h.x + w) || (a.z < h.z - d && b.z < h.z - d) || (a.z > h.z + d && b.z > h.z + d)) return 0;
       let t0 = 0, t1 = 1;
       for (const [p, q, lo, hi] of [[a.x, b.x, h.x - w, h.x + w], [a.y + 1.4, b.y + 1.4, 0, h.floors * FLOOR], [a.z, b.z, h.z - d, h.z + d]]) {
         const move = q - p;
         if (Math.abs(move) < 1e-6) {
-          if (p < lo || p > hi) return false;
+          if (p < lo || p > hi) return 0;
           continue;
         }
         const m = (lo - p) / move, n = (hi - p) / move;
         t0 = Math.max(t0, Math.min(m, n));
         t1 = Math.min(t1, Math.max(m, n));
-        if (t0 > t1) return false;
+        if (t0 > t1) return 0;
       }
-      return true;
+      return (t1 - t0) * Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z);
     }
+    // Someone in a house only shoots, and is only hit, through the window right beside. WINDOW = the longest way through a room.
+    const WINDOW = 2.2;
 
     function canSee(a, b) {
       const far = gap(a, b);
       if (far > rangeOf(a) || (b.deep && far > SPOT_SUB)) return false;
       if (a.house && a.house === b.house) return a.level === b.level;
-      return !HOUSES.some((h) => h !== a.house && h !== b.house && throughHouse(a, b, h));
+      return !HOUSES.some((h) => insideHouse(a, b, h) > (h === a.house || h === b.house ? WINDOW : 0.05));
     }
 
     // The chance that something stops a shot from a to b.
@@ -1962,15 +2124,41 @@
     const puffShape = new THREE.IcosahedronGeometry(1, 0);
     let shots = [], puffs = [], fallen = [];
 
-    function puff(x, y, z, size, color, life = 0.5) {
-      const mesh = new THREE.Mesh(puffShape, new THREE.MeshBasicMaterial({ color, transparent: true }));
+    // more: up = how fast it rises, vx, vy and vz = how it flies (then it also falls down), look = another picture than a ball
+    const MOST_PUFFS = 260;
+    function puff(x, y, z, size, color, life = 0.5, more = {}) {
+      if (puffs.length > MOST_PUFFS) return;
+      const mesh = more.look || new THREE.Mesh(more.shape || puffShape, new THREE.MeshBasicMaterial({ color, transparent: true, side: more.shape ? THREE.DoubleSide : THREE.FrontSide }));
       mesh.position.set(x, y, z);
       scene.add(mesh);
-      puffs.push({ mesh, size, life, age: 0 });
+      puffs.push({ mesh, size, life, age: 0, ...more });
     }
+    const bitShape = new THREE.TetrahedronGeometry(1), waveShape = new THREE.RingGeometry(0.8, 1, 28).rotateX(-Math.PI / 2);
     function explosion(x, y, z, size) {
+      sound("boom", { x, z }, size / 3);
+      puff(x, y, z, size, "#fff3c4", 0.12);
       puff(x, y, z, size, "#ffcf5a", 0.25);
-      for (let k = 0; k < 4; k++) puff(x + (Math.random() - 0.5) * size, y + Math.random() * size * 0.7, z + (Math.random() - 0.5) * size, size * 0.7, k % 2 ? "#e8803a" : "#6b645a", 0.5 + Math.random() * 0.4);
+      for (let k = 0; k < 4; k++) puff(x + (Math.random() - 0.5) * size, y + Math.random() * size * 0.7, z + (Math.random() - 0.5) * size, size * 0.7, k % 2 ? "#e8803a" : "#6b645a", 0.5 + Math.random() * 0.4, { up: 1.5 });
+      for (let k = 0; k < 5; k++) puff(x, y + 0.3, z, 0.12 + Math.random() * 0.16, k % 2 ? "#3a352e" : "#ffb347", 0.9, { shape: bitShape, vx: (Math.random() - 0.5) * 11, vy: 4 + Math.random() * 6, vz: (Math.random() - 0.5) * 11 });
+      if (y < 2.2 && wet(x, z) < -0.5) {
+        puff(x, 0.15, z, size * 1.9, "#fff1cf", 0.3, { shape: waveShape });
+        burnMark(x, z, size * 0.95);
+      }
+    }
+    // Black marks on the ground. The oldest one is used again.
+    const marks = Array.from({ length: 40 }, () => {
+      const mesh = new THREE.Mesh(softDisc, new THREE.MeshBasicMaterial({ map: spotPicture, color: "#1c1712", transparent: true, opacity: 0, depthWrite: false }));
+      mesh.visible = false;
+      scene.add(mesh);
+      return mesh;
+    });
+    let nextMark = 0;
+    function burnMark(x, z, size) {
+      const mark = marks[nextMark++ % marks.length];
+      mark.position.set(x, 0.03 + (nextMark % 10) * 0.001, z);
+      mark.scale.setScalar(size);
+      mark.material.opacity = 0.55;
+      mark.visible = true;
     }
 
     // Health taken per second, on average. "worth" is what that health costs in the shop.
@@ -1981,6 +2169,7 @@
       const { weapon } = s.type, a = postOf(s), b = postOf(foe), look = SHOTS[weapon.shot];
       const hit = sure ?? Math.random() < hitChance(s.team, a, b) * (s.moving ? (s.type.kind === "man" ? 0.5 : 0.8) : 1);
       if (mode === "host") shotLog.push([`${s.group.key}:${s.n}`, `${foe.group.key}:${foe.n}`, hit ? 1 : 0]);
+      sound(weapon.shot, a);
       s.aim = Math.atan2(b.x - a.x, b.z - a.z);
       s.shotAt = clock;
       if (!s.moving && !s.turret) s.model.rotation.y = s.aim;
@@ -2014,7 +2203,13 @@
       if (foe) {
         s.ammo -= 1;
         shoot(s, foe);
-      } else s.reload = 0.15;
+      } else {
+        s.reload = 0.15;
+        if (s.place.type === "room" && !s.route.length && clock > (s.lookAgain || 0)) {
+          s.lookAgain = clock + 1 + Math.random();
+          toWindow(s, me, foes);
+        }
+      }
     }
 
     // ---------- Healing ----------
@@ -2094,11 +2289,19 @@
       for (const p of puffs) {
         p.age += dt;
         const k = Math.min(1, p.age / p.life);
-        p.mesh.scale.setScalar(p.size * (0.4 + k * 0.6));
+        if (p.up) p.mesh.position.y += p.up * dt;
+        if (p.vy !== undefined) {
+          p.vy -= 16 * dt;
+          p.mesh.position.set(p.mesh.position.x + p.vx * dt, Math.max(0.1, p.mesh.position.y + p.vy * dt), p.mesh.position.z + p.vz * dt);
+          p.mesh.rotation.x += dt * 9;
+        }
+        if (p.wide) p.mesh.scale.set(p.size, p.size * p.wide, 1);
+        else p.mesh.scale.setScalar(p.vy !== undefined ? p.size : p.size * (0.4 + k * 0.6));
         p.mesh.material.opacity = 1 - k;
         if (k === 1) { scene.remove(p.mesh); p.mesh.material.dispose(); }
       }
       puffs = puffs.filter((p) => p.age < p.life);
+      for (const mark of marks) if (mark.visible && (mark.material.opacity -= dt * 0.02) <= 0) mark.visible = false;
     }
 
     // ---------- The enemy's brain ----------
@@ -2172,7 +2375,7 @@
         }
         for (const h of HOUSES) for (const level of [h.floors, Math.ceil(h.floors / 2), 1]) {
           if (!useful(h.x, h.z)) continue;
-          const spots = roomSpots(h, level, units);
+          const spots = roomSpots(h, level, units, close);
           if (spots.length >= units.length) options.push({ post: { ...base, x: spots[0].x, y: roomY(level), z: spots[0].z, house: h, level }, go: () => goToFloor(units, h, level) });
         }
       }
@@ -2329,6 +2532,7 @@
         const [mine, theirs] = zone.points, before = zone.owner;
         if (zone.fob && !zone.fob.units.length) zone.fob = null;
         zone.owner = zone.fob ? zone.fob.team : null;
+        if (running && zone.owner !== before) sound((zone.owner || before.other) === player ? "good" : "bad");
         if (zone.owner && zone.owner !== before) toast(zone.owner === player ? "You took a zone!" : "The enemy took a zone!");
         else if (before && !zone.owner) toast(before === player ? "Your FOB was destroyed!" : "You destroyed a FOB!");
         const now = `${mine} ${theirs} ${zone.owner?.color}`;
@@ -2480,15 +2684,53 @@
       else goToGround(group.units, spotIn(guard));
     }
 
+    // ---------- Weather ----------
+    // Snow falls in the winter town, sand blows in the desert town and seagulls fly over the sea.
+    const flakes = { snow: 1300, sand: 220 };
+    const flakePlaces = new Float32Array(1300 * 3).map((_, i) => (Math.random() - 0.5) * [WIDTH, 0, DEPTH][i % 3] + (i % 3 === 1 ? Math.random() * 34 : 0));
+    const sky = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ map: spotPicture, transparent: true, depthWrite: false, size: 0.9 }));
+    sky.geometry.setAttribute("position", new THREE.BufferAttribute(flakePlaces, 3));
+    sky.frustumCulled = false;
+    const gullShape = new THREE.BufferGeometry();
+    gullShape.setAttribute("position", new THREE.Float32BufferAttribute([0, 0, 0.35, 0, 0, -0.35, 0.7, 0.3, 0, 0, 0, 0.35, -0.7, 0.3, 0, 0, 0, -0.35, 0.7, 0.3, 0.2, 0.7, 0.3, -0.2, 1.5, 0.1, -0.35, -0.7, 0.3, 0.2, -1.5, 0.1, -0.35, -0.7, 0.3, -0.2], 3));
+    const gullPaint = new THREE.MeshBasicMaterial({ color: "#ffffff", side: THREE.DoubleSide });
+    const gulls = Array.from({ length: 7 }, (_, i) => Object.assign(new THREE.Mesh(gullShape, gullPaint), { turn: i * 0.9, far: 8 + i * 3, fast: 0.25 + (i % 3) * 0.08 }));
+    scene.add(sky, ...gulls);
+    function weather(dt) {
+      const kind = MAP.look.weather, snow = kind === "snow";
+      sky.visible = !!flakes[kind];
+      for (const gull of gulls) {
+        gull.visible = kind === "gulls";
+        if (!gull.visible) continue;
+        gull.turn += dt * gull.fast;
+        gull.position.set(66 + Math.cos(gull.turn) * gull.far, 21 + (gull.far % 5), Math.sin(gull.turn) * gull.far * 1.7);
+        gull.rotation.y = -gull.turn;
+        gull.rotation.z = Math.sin(gull.turn * 9) * 0.25;
+      }
+      if (!sky.visible) return;
+      sky.geometry.setDrawRange(0, flakes[kind]);
+      sky.material.color.set(snow ? "#ffffff" : "#e9d9b4");
+      sky.material.opacity = snow ? 0.95 : 0.55;
+      for (let i = 0; i < flakes[kind] * 3; i += 3) {
+        flakePlaces[i] += dt * (snow ? 1.2 : 9 + (i % 7));
+        flakePlaces[i + 1] -= dt * (snow ? 3 + (i % 5) * 0.4 : 0.15);
+        if (flakePlaces[i] > WIDTH / 2) flakePlaces[i] -= WIDTH;
+        if (flakePlaces[i + 1] < 0.2) flakePlaces[i + 1] += snow ? 34 : 7;
+      }
+      sky.geometry.attributes.position.needsUpdate = true;
+    }
+
     // ---------- One step of the game ----------
     // enemyPurse = the enemy's money, beaten = enemies you beat, lost = your own, rounds = how many times points have been given
     let mode = null, running = false, money = START_MONEY, paydays = 0, enemyPurse = 0, beaten = 0, lost = 0, rounds = 0;
 
+    const WRECK_TIME = 9; // how long a broken vehicle stays
     function showUnit(s, dt) {
       const { type, house, level = 0 } = s.place, p = s.model.position, { kind, size } = s.type, dead = s.health <= 0;
       const hidden = house && type !== "ladder" && level > house.shown;
       s.rotors?.forEach((rotor, i) => { rotor.rotation.y += dt * (dead ? 6 : 24) * (i ? -1 : 1); });
       if (dead) {
+        if (!s.fallen && kind !== "man") s.model.traverse((part) => { if (part.isMesh) part.material = burnt; });
         s.fallen += dt;
         if (kind === "man") s.model.rotation.x = -Math.min(1, s.fallen * 3) * 1.5;
         else if (kind === "air" && p.y > 0.5) { // spins down
@@ -2496,7 +2738,10 @@
           s.model.rotation.y += dt * 7;
           if (p.y === 0.5) explosion(p.x, 0.5, p.z, 3.4);
         } else if (kind === "sea") p.y -= dt * 0.9; // sinks
-        else if (Math.random() < dt * 9) puff(p.x + Math.random() - 0.5, p.y + 1.5, p.z + Math.random() - 0.5, 1.1, "#4a4640", 0.9);
+        else {
+          if (kind === "tank" && s.fallen > WRECK_TIME - 1.5) p.y -= dt * 1.6; // the wreck sinks into the sand
+          if (Math.random() < dt * 6) puff(p.x + Math.random() - 0.5, p.y + 1.5, p.z + Math.random() - 0.5, 1.1, "#4a4640", 1.3, { up: 2 });
+        }
       }
       // Boats go down a bit to get under the bridges.
       if (kind === "sea" && !dead) {
@@ -2511,7 +2756,10 @@
         s.reach.visible = !dead && (s.type.heals ? selected.has(s.group) : s.type.speed > 0 || [...selected].some((g) => ammoOf(g) < 0.5));
         s.reach.position.set(p.x, 0.07, p.z);
       }
-      if (s.shadow) { s.shadow.position.set(p.x, 0.1, p.z); s.shadow.visible = p.y > 1; }
+      if (s.shadow) {
+        s.shadow.position.set(p.x, kind === "air" ? 0.1 : p.y + 0.07, p.z);
+        s.shadow.visible = kind === "air" ? p.y > 1 : !hidden && type !== "ladder";
+      }
       s.bar.visible = !hidden && !dead && s.health < s.type.health;
       if (!s.bar.visible) return;
       const k = Math.max(0, s.health / s.type.health), long = s.long - 0.1;
@@ -2535,15 +2783,17 @@
         for (const team of auto) for (const g of [...team.groups]) think(g, dt);
         work(dt);
         for (const s of ALL.flatMap(alive)) moveUnit(s, dt);
+        keepApart(dt);
         supply(dt);
         heal(dt);
         const armies = ALL.map(alive);
         armies.forEach((army, i) => { for (const s of army) if (s.health > 0) fight(s, dt, armies[1 - i]); });
       }
       moveShots(dt);
+      weather(dt);
       openHouses();
       [...ALL.flatMap(alive), ...fallen].forEach((s) => showUnit(s, dt));
-      fallen = fallen.filter((s) => s.fallen < (s.type.kind === "man" ? 1.6 : 3.2) || removeUnit(s));
+      fallen = fallen.filter((s) => s.fallen < (s.type.kind === "man" ? 1.6 : s.type.kind === "tank" ? WRECK_TIME : 3.2) || removeUnit(s));
       for (const g of ALL.flatMap((team) => team.groups)) {
         g.arrow.visible = g.type.speed > 0;
         g.sign.visible = ammoOf(g) < 0.15;
@@ -2574,6 +2824,7 @@
       shots = [];
       puffs = [];
       fallen = [];
+      marks.forEach((mark) => { mark.visible = false; });
       target.visible = false;
     }
     function clearTeam(team) {
@@ -2586,6 +2837,7 @@
       money += nextMoney();
       enemyPurse += INCOME + ZONE_MONEY * zonesOf(enemy);
       if (mode === "robot") enemyBuys();
+      sound("money");
       toast(`You got ${dollars(nextMoney())}!`);
     }
     function enemyBuys() {
@@ -2743,6 +2995,75 @@
       for (const button of $("shop-list").querySelectorAll("button")) button.firstChild.src = TYPES[button.dataset.id].picture;
       if (!mode) newGame();
     }
+
+    // ---------- Sound ----------
+    // All sounds are made here, there are no sound files. The browser only allows sound after the first press.
+    let speaker = null, soundOn = store.get("commandArmySound") !== "off";
+    const soundAt = {};
+    function wake() {
+      if (!soundOn) return;
+      if (!speaker) {
+        const Sound = window.AudioContext || window.webkitAudioContext;
+        if (!Sound) return;
+        const audio = new Sound(), out = audio.createGain(), press = audio.createDynamicsCompressor(), noise = audio.createBuffer(1, audio.sampleRate, audio.sampleRate), data = noise.getChannelData(0);
+        for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+        out.gain.value = 0.3;
+        out.connect(press).connect(audio.destination);
+        speaker = { audio, out, noise };
+      }
+      if (speaker.audio.state !== "running") speaker.audio.resume();
+    }
+    for (const type of ["pointerup", "keydown"]) addEventListener(type, wake, true);
+    document.addEventListener("visibilitychange", () => { if (speaker) document.hidden ? speaker.audio.suspend() : wake(); });
+
+    // [noise or tone, from pitch, to pitch, seconds, how loud, shortest time between two]
+    const SOUNDS = {
+      bullet: ["noise", 3200, 900, 0.07, 0.35, 0.07], shell: ["noise", 900, 120, 0.3, 0.9, 0.09], rocket: ["noise", 600, 2200, 0.35, 0.4, 0.12],
+      flame: ["noise", 700, 400, 0.25, 0.25, 0.15], laser: ["sawtooth", 1500, 250, 0.16, 0.2, 0.08], boom: ["noise", 480, 50, 0.6, 1.1, 0.1],
+      buy: ["triangle", 520, 780, 0.12, 0.4, 0.05], money: ["triangle", 780, 1170, 0.22, 0.4, 0.5], good: ["triangle", 440, 880, 0.4, 0.5, 0.3], bad: ["triangle", 440, 190, 0.45, 0.5, 0.3],
+    };
+    // Things far away from the middle of the picture are more quiet.
+    function sound(id, at = null, loud = 1) {
+      if (!soundOn || !speaker || speaker.audio.state !== "running") return;
+      const { audio, out, noise } = speaker, now = audio.currentTime, [kind, from, to, long, volume, rest] = SOUNDS[id];
+      if (now - (soundAt[id] ?? -9) < rest) return;
+      const far = at ? Math.hypot(at.x - controls.target.x, at.z - controls.target.z) + controls.getDistance() * 0.4 : 0, power = volume * Math.min(1.2, loud) / (1 + (far / 35) ** 2);
+      if (power < 0.02) return;
+      soundAt[id] = now;
+      const gain = audio.createGain();
+      gain.gain.setValueAtTime(power, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + long);
+      gain.connect(out);
+      let source, pitch;
+      if (kind === "noise") {
+        source = audio.createBufferSource();
+        source.buffer = noise;
+        source.loop = true;
+        const filter = audio.createBiquadFilter();
+        pitch = filter.frequency;
+        source.connect(filter).connect(gain);
+      } else {
+        source = audio.createOscillator();
+        source.type = kind;
+        pitch = source.frequency;
+        source.connect(gain);
+      }
+      pitch.setValueAtTime(from * (0.92 + Math.random() * 0.16), now);
+      pitch.exponentialRampToValueAtTime(to, now + long);
+      source.start(now, kind === "noise" ? Math.random() * 0.4 : 0);
+      source.stop(now + long);
+    }
+    function showSound() {
+      for (const id of ["sound", "sound-menu"]) $(id).setAttribute("aria-pressed", soundOn);
+      $("sound-menu").textContent = soundOn ? "Sound: on" : "Sound: off";
+    }
+    for (const id of ["sound", "sound-menu"]) $(id).addEventListener("click", () => {
+      soundOn = !soundOn;
+      store.set("commandArmySound", soundOn ? "on" : "off");
+      showSound();
+      if (soundOn) { wake(); sound("buy"); } else speaker?.audio.suspend();
+    });
+    showSound();
 
     // ---------- The menu ----------
     const SCREENS = ["welcome", "login", "main", "search", "dare", "help", "skins", "items", "level", "leave"];
@@ -3005,7 +3326,7 @@
       screen(null);
       home();
       lookAt({ x: 0, z: player.z * 0.75 });
-      $("quit").hidden = false;
+      $("sound").hidden = $("quit").hidden = false;
       if (kind === "tutorial") return startTeaching();
       if (kind !== "robot") {
         running = true;
@@ -3019,12 +3340,13 @@
       if (mode === "host") send({ type: "end", won: !won, scores: [enemy.score, player.score] });
       const whole = Math.floor(clock / 60), seconds = Math.floor(clock % 60);
       const time = `${whole ? `${whole} min and ` : ""}${seconds} seconds`;
+      sound(won ? "good" : "bad");
       running = false;
       mode = null;
       hangUp();
       closeMenu();
       $("shop").hidden = true;
-      $("quit").hidden = true;
+      $("sound").hidden = $("quit").hidden = true;
       const xp = won ? winXp(player.score, enemy.score) : left || clock < LOSS_TIME ? 0 : lossXp(player.score), before = levelOf(save.xp);
       if (xp) changeSave((s) => {
         s.xp += xp;
@@ -3034,11 +3356,40 @@
       result(won ? "You won!" : "You lost!", `${news}${why}The score was ${player.score} – ${enemy.score}. ${won ? `You got ${WIN_COINS} coins and ${xp} XP. ` : xp ? `You got ${xp} XP. ` : ""}The match took ${time} and you beat ${beaten} enemies.`);
     }
 
+    // A "+1" flies up from every zone that gives a point.
+    const plusPaint = new Map();
+    function showPoints() {
+      for (const zone of ZONES) {
+        if (!zone.owner) continue;
+        const { color } = zone.owner;
+        if (!plusPaint.has(color)) {
+          const c = document.createElement("canvas"), g = c.getContext("2d");
+          c.width = 128;
+          c.height = 64;
+          g.font = "bold 54px system-ui, sans-serif";
+          g.textAlign = "center";
+          g.textBaseline = "middle";
+          g.lineWidth = 10;
+          g.strokeStyle = "#1d2b1f";
+          g.strokeText("+1", 64, 34);
+          g.fillStyle = color;
+          g.fillText("+1", 64, 34);
+          const map = new THREE.CanvasTexture(c);
+          map.colorSpace = THREE.SRGBColorSpace;
+          plusPaint.set(color, map);
+        }
+        const look = new THREE.Sprite(new THREE.SpriteMaterial({ map: plusPaint.get(color), transparent: true, depthTest: false }));
+        look.renderOrder = 7;
+        puff(zone.x, 5, zone.z, camera.position.distanceTo(look.position.set(zone.x, 5, zone.z)) / 22, color, 1.4, { look, up: 3, wide: 0.5 });
+      }
+    }
+
     // Gives points for the zones. Losing all your troops is not the end, you can buy new ones.
     function judge() {
       if (clock >= (rounds + 1) * POINT_TIME) {
         rounds += 1;
         for (const team of ALL) team.score += zonesOf(team);
+        showPoints();
         // If both reach 100 at the same time the one with most points wins. If that is even too, the game goes on.
         if (Math.max(player.score, enemy.score) >= WIN_POINTS && player.score !== enemy.score) return finish(player.score > enemy.score);
       }
@@ -3145,7 +3496,7 @@
       blink(null);
       closeMenu();
       pointer.visible = false;
-      $("guide").hidden = $("quit").hidden = $("shop").hidden = true;
+      $("guide").hidden = $("sound").hidden = $("quit").hidden = $("shop").hidden = true;
       document.body.classList.remove("teaching");
       newGame();
       if (!done) return plain();
@@ -3467,7 +3818,10 @@
       clock = num(state.clock) / 10;
       money = num(state.money);
       beaten = num(state.beaten);
+      const points = player.score + enemy.score;
       takeScores(state);
+      if (player.score + enemy.score > points) showPoints();
+      if (state.paydays > paydays) sound("money");
       if (state.paydays > paydays) toast(`You got ${dollars(nextMoney())}!`);
       paydays = num(state.paydays);
       const known = new Map(ALL.flatMap((team) => team.groups).map((g) => [g.key, g]));
@@ -3626,6 +3980,7 @@
     function buy(id) {
       if (!canBuy(id)) return;
       order({ does: "buy", id });
+      sound("buy");
       if (mode !== "guest") {
         selected.clear();
         selected.add(player.groups.at(-1));
@@ -3901,7 +4256,7 @@
     else screen("welcome");
 
     // For testing from the browser console.
-    window.game = { camera, moveShots, heal, showShop, winXp, lossXp, robotFor, line: () => line, invite: () => invite, ammoOf, SUPPLY, ITEMS, showItems, screen, levelOf, loadMap, wet, MAPS, home, LEVELS, skinsOfTheDay, SKINS, RARITY, photos, showSkins, startMatch, finish, order, search, checkAccount, enemyBuys, net: () => net, set topics([a, b]) { ACCOUNTS = a; ARMY = b; }, set hurry(s) { if (net) net.until = Date.now() + s * 1000; }, get save() { return save; }, think, updateZones, openHouses, fight, build, BUILDS, troops, findPath, controls, ZONES, player, enemy, alive, auto, TYPES, HOUSES, ROCKS, OPEN, blocked, selected, goToGround, goToCover, goToFloor, addGroup, buy, closeShop, enemyShopping, newGame, updateGame, redraw,
+    window.game = { canSee, postOf, insideHouse, keepApart, layerOf, bulk, roomSpots, standing, weather, explosion, get puffs() { return puffs.length; }, camera, moveShots, heal, showShop, winXp, lossXp, robotFor, line: () => line, invite: () => invite, ammoOf, SUPPLY, ITEMS, showItems, screen, levelOf, loadMap, wet, MAPS, home, LEVELS, skinsOfTheDay, SKINS, RARITY, photos, showSkins, startMatch, finish, order, search, checkAccount, enemyBuys, net: () => net, set topics([a, b]) { ACCOUNTS = a; ARMY = b; }, set hurry(s) { if (net) net.until = Date.now() + s * 1000; }, get save() { return save; }, think, updateZones, openHouses, fight, build, BUILDS, troops, findPath, controls, ZONES, player, enemy, alive, auto, TYPES, HOUSES, ROCKS, OPEN, blocked, selected, goToGround, goToCover, goToFloor, addGroup, buy, closeShop, enemyShopping, newGame, updateGame, redraw,
       get state() { return { mode, running, clock, paydays, money, enemyPurse, jobs, beaten, lost, foeName }; }, set running(value) { running = value; }, set money(value) { money = value; } };
   </script>
 </body>
