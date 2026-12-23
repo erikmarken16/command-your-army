@@ -313,6 +313,7 @@
         <p id="skin-coins"></p>
         <h2 id="skin-next"></h2>
         <div id="skin-list" class="skins"></div>
+        <button id="skin-roll" type="button"></button>
         <h2>Your skins</h2>
         <div id="skin-own" class="skins"></div>
         <button id="skins-back" type="button">Back</button>
@@ -350,7 +351,7 @@
 
   <script type="module">
     // Increase this number on every upload.
-    const VERSION = 9;
+    const VERSION = 10;
     const $ = (id) => document.getElementById(id);
     const number = (n) => n.toLocaleString("en-US"), dollars = (n) => `$${number(n)}`;
     $("version").textContent = `Version ${VERSION}`;
@@ -1374,16 +1375,20 @@
     skin("pink", "Pink", "uncommon", 250, "#e667a8", "#a83e78", "#ff9fcf");
     skin("camo", "Camo", "uncommon", 300, "#56703c", "#36482a", "#7f8f55", "#2f3a22", "camo");
     skin("sandcamo", "Desert camo", "uncommon", 300, "#c9a86c", "#8a6f42", "#e3cb97", "#8f6f45", "camo");
-    skin("bee", "Bee", "rare", 600, "#f2c01e", "#3a3012", "#ffdd66", "#1f1c14", "stripes");
-    skin("zebra", "Zebra", "rare", 600, "#f2f2ee", "#3a3a3a", "#ffffff", "#1b1b1b", "stripes");
-    skin("candy", "Candy", "rare", 700, "#ffffff", "#b03a5a", "#ffd0dc", "#ff5a8a", "stripes");
-    skin("ladybug", "Dots", "rare", 700, "#ffffff", "#2c6e63", "#d8fff4", "#23a88f", "dots");
-    skin("gold", "Gold", "epic", 1500, "#e3b023", "#a67a0f", "#ffe27a", "#fff6c8", "shine");
-    skin("ice", "Ice", "epic", 1500, "#7fd4f2", "#3f86a8", "#d0f4ff", "#ffffff", "shine");
-    skin("neon", "Neon", "epic", 1800, "#14181c", "#0b0d10", "#39ff9a", "#39ff9a", "stripes");
-    skin("lava", "Lava", "legendary", 4000, "#2a1512", "#170b09", "#ff7a2a", "#ff6a1a", "lava");
-    skin("galaxy", "Galaxy", "legendary", 4500, "#231a52", "#130e30", "#8a6cff", "#ffffff", "stars");
-    skin("rainbow", "Rainbow", "legendary", 5000, "#ff5a5a", "#3a3a48", "#ffffff", "#ffffff", "rainbow");
+    skin("bee", "Bee", "rare", 2000, "#f2c01e", "#3a3012", "#ffdd66", "#1f1c14", "stripes");
+    skin("zebra", "Zebra", "rare", 2000, "#f2f2ee", "#3a3a3a", "#ffffff", "#1b1b1b", "stripes");
+    skin("candy", "Candy", "rare", 2500, "#ffffff", "#b03a5a", "#ffd0dc", "#ff5a8a", "stripes");
+    skin("ladybug", "Dots", "rare", 2500, "#ffffff", "#2c6e63", "#d8fff4", "#23a88f", "dots");
+    skin("gold", "Gold", "epic", 6000, "#e3b023", "#a67a0f", "#ffe27a", "#fff6c8", "shine");
+    skin("ice", "Ice", "epic", 6000, "#7fd4f2", "#3f86a8", "#d0f4ff", "#ffffff", "shine");
+    skin("neon", "Neon", "epic", 7000, "#14181c", "#0b0d10", "#39ff9a", "#39ff9a", "stripes");
+    skin("lava", "Lava", "legendary", 25000, "#2a1512", "#170b09", "#ff7a2a", "#ff6a1a", "lava");
+    skin("galaxy", "Galaxy", "legendary", 30000, "#231a52", "#130e30", "#8a6cff", "#ffffff", "stars");
+    skin("rainbow", "Rainbow", "legendary", 35000, "#ff5a5a", "#3a3a48", "#ffffff", "#ffffff", "rainbow");
+
+    // What they cost before version 10. If you bought one then, that is what you paid.
+    const OLD_PRICES = { bee: 600, zebra: 600, candy: 700, ladybug: 700, gold: 1500, ice: 1500, neon: 1800, lava: 4000, galaxy: 4500, rainbow: 5000 };
+    const oldPrice = (id) => OLD_PRICES[id] ?? SKINS[id].price;
 
     // Patterns are painted where the model has the color "cloth" or "light". p = place on the model, a and b = the two colors, t = seconds.
     const PATTERNS = {
@@ -1396,18 +1401,74 @@
       rainbow: "c = pow(0.55 + 0.45 * cos(6.283 * (p.z * 0.22 + p.y * 0.18 - t * 0.25 + vec3(0.0, 0.33, 0.67))), vec3(1.6));",
     };
     const skinTime = { value: 0 };
-    function paintOf(clothes) {
-      if (!clothes.pattern) return paint;
-      if (clothes.paint) return clothes.paint;
-      const special = (clothes.paint = new THREE.MeshLambertMaterial({ vertexColors: true }));
+    // Texture on top of the colors, made in the graphics card so there are no pictures to load.
+    // p = place on the model, n = which way the surface points, k = the color so far. Lines get soft when they are far away, so they don't flicker.
+    const TEXTURE_TOOLS = `
+      float hash3(vec3 q) { q = fract(q * 0.3183 + 0.1); q *= 17.0; return fract(q.x * q.y * q.z * (q.x + q.y + q.z)); }
+      float noise3(vec3 q) {
+        vec3 i = floor(q), f = fract(q); f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(mix(hash3(i), hash3(i + vec3(1, 0, 0)), f.x), mix(hash3(i + vec3(0, 1, 0)), hash3(i + vec3(1, 1, 0)), f.x), f.y),
+          mix(mix(hash3(i + vec3(0, 0, 1)), hash3(i + vec3(1, 0, 1)), f.x), mix(hash3(i + vec3(0, 1, 1)), hash3(i + vec3(1, 1, 1)), f.x), f.y), f.z);
+      }
+      float seam(float x, float wide) { float d = abs(fract(x + 0.5) - 0.5), w = fwidth(x); return (1.0 - smoothstep(wide, wide + w * 1.2, d)) * (1.0 - smoothstep(0.15, 0.5, w)); }
+      vec2 flatOn(vec3 p, vec3 n) { vec3 a = abs(n); return a.y > a.x && a.y > a.z ? p.xz : a.x > a.z ? p.zy : p.xy; }`;
+    const TEXTURES = {
+      // Clothes: spots like on a uniform, woven cloth, a net on the helmet and pockets on the vest
+      man: `
+        if (cloth > 0.5) {
+          if (plainSkin) { float s = noise3(p * 4.3 + 3.0); k *= s > 0.6 ? 0.62 : s < 0.36 ? 1.38 : 1.0; }
+          k *= 0.86 + 0.28 * noise3(p * vec3(15.0, 11.0, 15.0));
+        }
+        if (isLight) k *= 1.0 - 0.4 * max(seam((p.x + p.z) * 5.5, 0.09), seam((p.x - p.z) * 5.5, 0.09));
+        if (isDark && p.y > 0.9) k *= 1.0 - 0.5 * max(seam(p.x * 4.4 + 0.5, 0.07), seam(p.y * 4.4 + 0.2, 0.07));
+        if (p.y < -0.3) k = mix(k, vec3(0.30, 0.22, 0.13), 0.55 * noise3(p * 9.0)); // mud on the boots`,
+      // Metal: plates with seams and rivets, worn paint, and dirt from the ground
+      metal: `
+        vec2 q = flatOn(p, n) * vec2(0.8, 0.95) + 0.27;
+        q.x += 0.37 * mod(floor(q.y), 3.0);
+        if (bright > 0.05 || cloth > 0.5) {
+          vec2 cell = floor(q), r = fract(q) - 0.5;
+          k *= 0.88 + 0.24 * hash3(vec3(cell, 3.0)); // every plate has its own shade
+          k *= 0.82 + 0.36 * noise3(p * 2.6);
+          float line = max(seam(q.x, 0.014), seam(q.y, 0.016));
+          k *= 1.0 - 0.6 * line;
+          vec2 c = (0.4 - abs(r)) / vec2(0.8, 0.95);
+          float d = length(c), w = max(fwidth(q.x), 0.001);
+          k *= 1.0 + 0.55 * (1.0 - smoothstep(0.035, 0.035 + w, d)) * (1.0 - smoothstep(0.1, 0.3, w)); // rivets
+          float worn = noise3(p * vec3(8.0, 6.0, 8.0)) * 0.65 + noise3(p * 19.0) * 0.35;
+          k = mix(k, k * 0.35 + vec3(0.30, 0.30, 0.29), smoothstep(0.74, 0.8, worn) * 0.6);
+          k *= 1.0 - 0.35 * smoothstep(0.6, 0.8, noise3(vec3(p.x * 7.0, p.y * 1.1, p.z * 7.0))) * (1.0 - abs(n.y)); // streaks from rain
+        } else {
+          k *= 0.8 + 0.5 * noise3(p * 6.0);
+          if (isTrack) k *= 0.55 + 1.1 * (1.0 - seam(p.z * 3.6, 0.2)); // the links of the tracks
+        }
+        float low = dirt * (1.0 - smoothstep(0.15, 0.95, p.y + noise3(p * 3.0) * 0.6));
+        k = mix(k, vec3(0.27, 0.2, 0.12), low * 0.38);`,
+    };
+    const paints = {};
+    function paintOf(clothes, kind) {
+      const texture = kind === "man" ? "man" : "metal", dirt = kind === "tank" ? 1 : 0, key = [clothes.cloth, clothes.dark, clothes.light, clothes.pattern, texture, dirt].join();
+      if (paints[key]) return paints[key];
+      const special = (paints[key] = new THREE.MeshLambertMaterial({ vertexColors: true }));
       special.onBeforeCompile = (shader) => {
-        Object.assign(shader.uniforms, { skinA: { value: new THREE.Color(clothes.cloth) }, skinB: { value: new THREE.Color(clothes.second) }, skinL: { value: new THREE.Color(clothes.light) }, skinTime });
-        shader.vertexShader = shader.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vSkin;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvSkin = position;");
-        shader.fragmentShader = shader.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vSkin; uniform vec3 skinA; uniform vec3 skinB; uniform vec3 skinL; uniform float skinTime;")
+        Object.assign(shader.uniforms, { skinA: { value: new THREE.Color(clothes.cloth) }, skinB: { value: new THREE.Color(clothes.second || clothes.cloth) }, skinL: { value: new THREE.Color(clothes.light) }, skinD: { value: new THREE.Color(clothes.dark) }, trackColor: { value: new THREE.Color("#34332f") }, dirt: { value: dirt }, skinTime });
+        shader.vertexShader = shader.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vSkin; varying vec3 vFace;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvSkin = position; vFace = normal;");
+        shader.fragmentShader = shader.fragmentShader.replace("#include <common>", `#include <common>
+            varying vec3 vSkin; varying vec3 vFace; uniform vec3 skinA; uniform vec3 skinB; uniform vec3 skinL; uniform vec3 skinD; uniform vec3 trackColor; uniform float dirt; uniform float skinTime;
+            ${TEXTURE_TOOLS}`)
           .replace("#include <color_fragment>", `#include <color_fragment>
-            if (distance(vColor.rgb, skinA) < 0.01 || distance(vColor.rgb, skinL) < 0.01) { vec3 p = vSkin, a = skinA, b = skinB, c = skinA; float t = skinTime; ${PATTERNS[clothes.pattern]} diffuseColor.rgb = c; }`);
+            {
+              vec3 p = vSkin, n = normalize(vFace);
+              bool isCloth = distance(vColor.rgb, skinA) < 0.01, isLight = distance(vColor.rgb, skinL) < 0.01, isDark = distance(vColor.rgb, skinD) < 0.01, isTrack = distance(vColor.rgb, trackColor) < 0.004;
+              const bool plainSkin = ${!clothes.pattern};
+              ${clothes.pattern ? `if (isCloth || isLight) { vec3 a = skinA, b = skinB, c = skinA; float t = skinTime; ${PATTERNS[clothes.pattern]} diffuseColor.rgb = c; }` : ""}
+              float cloth = isCloth || isLight || isDark ? 1.0 : 0.0, bright = dot(vColor.rgb, vec3(0.3, 0.6, 0.1));
+              vec3 k = diffuseColor.rgb;
+              ${TEXTURES[texture]}
+              diffuseColor.rgb = k;
+            }`);
       };
-      special.customProgramCacheKey = () => clothes.pattern;
+      special.customProgramCacheKey = () => `${texture} ${clothes.pattern}`;
       return special;
     }
     const RED = { cloth: "#b23a2c", dark: "#7a271e", light: "#e0604c" };
@@ -1680,7 +1741,7 @@
       const type = TYPES[id] || BUILDS[id], big = id === "heavy" || id === "attack";
       const shapes = (team.shapes[id] ??= id === "digger" ? diggerShapes(team.clothes) : MORE_SHAPES[id] ? MORE_SHAPES[id](team.clothes) : type.kind === "base" ? buildingShapes(team.clothes, id) : type.kind === "man" ? manShapes(team.clothes, id === "bazooka")
         : type.kind === "tank" ? tankShapes(team.clothes, big) : helicopterShapes(team.clothes, big));
-      const model = new THREE.Group(), extra = {}, paint = paintOf(team.clothes);
+      const model = new THREE.Group(), extra = {}, paint = paintOf(team.clothes, type.kind);
       model.add(new THREE.Mesh(shapes.body, paint));
       if (type.kind === "man") {
         extra.legs = [-0.17, 0.17].map((x) => {
@@ -2918,15 +2979,35 @@
     // Coins left = coins won minus the price of everything bought. That makes it easy to join saves from two devices.
     const cleanItems = (list) => Object.keys(ITEMS).filter((id) => Array.isArray(list) && list.includes(id));
     const mapFor = (map, items) => (map === "city" || (ITEMS[map]?.map && items.includes(map)) ? map : "city");
-    const cleanSave = (s) => ({
-      wins: Math.max(0, Math.floor(Number(s?.wins)) || 0),
-      earned: Math.max(0, Math.floor(Number(s?.earned)) || 0),
-      owned: [...new Set(["blue", ...(Array.isArray(s?.owned) ? s.owned : [])])].filter((id) => Object.hasOwn(SKINS, id)),
-      skin: Object.hasOwn(SKINS, s?.skin) ? s.skin : "blue",
-      xp: Math.max(0, Math.floor(Number(s?.xp ?? s?.wins * WIN_XP)) || 0), // wins from before there were levels count too
-      items: cleanItems(s?.items),
-      map: mapFor(s?.map, cleanItems(s?.items)),
-    });
+    // by = what was won on each device, and "old" is from before version 10. Your wins, coins and XP are the sum of them,
+    // so you can play on a computer and a phone at the same time and everything counts, once.
+    // spent = coins used for new skins in the shop.
+    const COUNTS = ["wins", "earned", "xp", "spent"];
+    const cleanCounts = (c) => Object.fromEntries(COUNTS.map((k) => [k, Math.max(0, Math.floor(Number(c?.[k])) || 0)]));
+    function cleanSave(s) {
+      const by = {};
+      if (s?.by && typeof s.by === "object") for (const id of Object.keys(s.by).sort()) { if (id === "old" || /^[0-9a-f]{16}$/.test(id)) by[id] = cleanCounts(s.by[id]); }
+      else by.old = cleanCounts({ ...s, xp: s?.xp ?? s?.wins * WIN_XP }); // wins from before there were levels count too
+      const items = cleanItems(s?.items), owned = [...new Set(["blue", ...(Array.isArray(s?.owned) ? s.owned : [])])].filter((id) => Object.hasOwn(SKINS, id));
+      return {
+        ...sumOf(by), by, items, owned,
+        paid: Object.fromEntries(owned.map((id) => [id, s?.paid?.[id] === SKINS[id].price ? SKINS[id].price : oldPrice(id)])),
+        rolls: { day: /^\d{4}-\d{1,2}-\d{1,2}$/.test(s?.rolls?.day) ? s.rolls.day : "", n: Math.min(9999, Math.max(0, Math.floor(Number(s?.rolls?.n)) || 0)) }, // how many times you changed the skins of that day
+        skin: Object.hasOwn(SKINS, s?.skin) ? s.skin : "blue",
+        map: mapFor(s?.map, items),
+      };
+    }
+    function sumOf(by) {
+      return Object.fromEntries(COUNTS.map((k) => [k, Object.values(by).reduce((sum, c) => sum + c[k], 0)]));
+    }
+    let device = store.get("commandArmyDevice");
+    if (!/^[0-9a-f]{16}$/.test(device ?? "")) store.set("commandArmyDevice", (device = randomId()));
+    // Adds something you won on this device
+    function addWon(to, won) {
+      const mine = (to.by[device] ??= cleanCounts(null));
+      for (const k of COUNTS) mine[k] += won[k];
+      Object.assign(to, sumOf(to.by));
+    }
     const loadSave = (name) => { try { return cleanSave(JSON.parse(store.get(SAVE_KEY + nameKey(name)))); } catch { return cleanSave(null); } };
     // Remembers you. The first time it also looks for a login from Knight Fight, which lives on the same address.
     let username = store.get(LOGIN_KEY) ?? store.get("knightFightLogin") ?? "";
@@ -2935,7 +3016,7 @@
     const lastName = username; // you are only logged in when the key has been found too, see start()
     username = "";
     let save = loadSave("");
-    const coins = () => save.earned - save.owned.reduce((sum, id) => sum + SKINS[id].price, 0) - save.items.reduce((sum, id) => sum + ITEMS[id].price, 0);
+    const coins = () => save.earned - save.spent - save.owned.reduce((sum, id) => sum + save.paid[id], 0) - save.items.reduce((sum, id) => sum + ITEMS[id].price, 0);
 
     let mqttLoading = null;
     function loadMqtt() {
@@ -3086,8 +3167,21 @@
       } catch { /* no internet */ }
     }
 
-    const joinSaves = (a, b) => cleanSave({ wins: Math.max(a.wins, b.wins), earned: Math.max(a.earned, b.earned), owned: [...a.owned, ...b.owned], skin: a.skin !== "blue" ? a.skin : b.skin,
-      xp: Math.max(a.xp, b.xp), items: [...a.items, ...b.items], map: a.map !== "city" ? a.map : b.map });
+    function joinSaves(a, b) {
+      const by = {};
+      for (const id of new Set([...Object.keys(a.by), ...Object.keys(b.by)])) by[id] = Object.fromEntries(COUNTS.map((k) => [k, Math.max(a.by[id]?.[k] ?? 0, b.by[id]?.[k] ?? 0)]));
+      const paid = { ...a.paid, ...b.paid };
+      for (const id of a.owned) if (b.owned.includes(id)) paid[id] = Math.min(a.paid[id], b.paid[id]);
+      const when = ({ rolls }) => Date.parse(rolls.day.replaceAll("-", "/")) || 0, rolls = when(a) === when(b) ? { day: a.rolls.day, n: Math.max(a.rolls.n, b.rolls.n) } : when(a) > when(b) ? a.rolls : b.rolls;
+      return cleanSave({ by, paid, rolls, owned: [...a.owned, ...b.owned], skin: a.skin !== "blue" ? a.skin : b.skin, items: [...a.items, ...b.items], map: a.map !== "city" ? a.map : b.map });
+    }
+    // A save written by version 9 has only sums. What it got from newer devices is taken away, so that nothing counts twice.
+    const SENT_KEY = "commandArmySent:"; // set when wins counted by device have been on the server
+    function readSave(raw) {
+      const theirs = cleanSave(raw);
+      if (!raw?.by && store.get(SENT_KEY + nameKey(username))) for (const k of COUNTS) theirs.by.old[k] = Math.max(0, theirs[k] - (save[k] - (save.by.old?.[k] ?? 0)));
+      return theirs;
+    }
     const keepSave = () => store.set(SAVE_KEY + nameKey(username), JSON.stringify(save));
     // Your wins and skins also go to the server, so they follow you to other devices. They are signed, and a save with the wrong signature is thrown away.
     async function syncSave() {
@@ -3097,21 +3191,25 @@
       try {
         await ask(`${ARMY}signed/${nameKey(who)}`, async (kept, send) => {
           let theirs = null;
-          if (typeof kept?.data === "string" && (await isSigned(mine.record, label(kept.data), kept.sign))) { try { theirs = cleanSave(JSON.parse(kept.data)); } catch { /* broken */ } }
+          if (typeof kept?.data === "string" && (await isSigned(mine.record, label(kept.data), kept.sign))) { try { theirs = JSON.parse(kept.data); } catch { /* broken */ } }
           if (mine !== account) return;
-          if (theirs) save = joinSaves(save, theirs);
+          if (theirs) save = joinSaves(save, readSave(theirs));
           keepSave();
           wearSkin();
           showMain();
           const data = JSON.stringify(save);
-          if (JSON.stringify(theirs) !== data) await send({ data, sign: await sign(mine, label(data)) });
+          if (kept?.data !== data) await send({ data, sign: await sign(mine, label(data)) });
+          store.set(SENT_KEY + nameKey(who), "yes");
         });
       } catch { /* no internet: the browser still has it */ }
     }
     // The save of an old account is not signed. It is only read once, the first time you log in here.
     const oldSave = (name) => ask(`${ARMY}save/${nameKey(name)}`, (kept) => cleanSave(kept)).catch(() => cleanSave(null));
     function changeSave(change) {
+      const before = cleanCounts(save);
       change(save);
+      const won = Object.fromEntries(COUNTS.map((k) => [k, save[k] - before[k]]));
+      if (COUNTS.some((k) => won[k])) addWon(save, won);
       keepSave();
       syncSave();
     }
@@ -3381,8 +3479,8 @@
       navigator.storage?.persist?.().catch(() => {}); // asks the browser not to forget you
       save = loadSave(username);
       if (old) save = joinSaves(save, old);
-      save = cleanSave({ wins: save.wins + before.wins, earned: save.earned + before.earned, owned: [...save.owned, ...before.owned], skin: before.skin !== "blue" ? before.skin : save.skin,
-        xp: save.xp + before.xp, items: [...save.items, ...before.items], map: before.map !== "city" ? before.map : save.map });
+      save = cleanSave({ ...save, paid: { ...before.paid, ...save.paid }, owned: [...save.owned, ...before.owned], skin: before.skin !== "blue" ? before.skin : save.skin, items: [...save.items, ...before.items], map: before.map !== "city" ? before.map : save.map });
+      if (COUNTS.some((k) => before[k])) addWon(save, before);
       store.set(SAVE_KEY, "null");
       keepSave();
       wearSkin();
@@ -3391,6 +3489,8 @@
       openLine();
       plain();
     }
+    // Back in the game after playing on another device: get what you won there.
+    document.addEventListener("visibilitychange", () => { if (!document.hidden && !mode) syncSave(); });
     // When the page opens: you are still logged in if the key is here.
     async function start() {
       if (!lastName) return screen("welcome");
@@ -3445,7 +3545,8 @@
       screen("welcome");
     });
     $("robot").addEventListener("click", () => { screen("level"); showItems(); });
-    for (const level of Object.keys(LEVELS)) $(`level-${level}`).addEventListener("click", () => {
+    for (const level of Object.keys(LEVELS)) $(`level-${level}`).addEventListener("click", async () => {
+      if (mode || !(await freeToPlay()) || mode) return;
       if (MAP === MAPS[save.map]) return startMatch("robot", { level });
       // Another map takes a moment to build
       $("message").textContent = "Loading the map …";
@@ -3493,13 +3594,23 @@
       if (!store.get("commandArmyGuest")) store.set("commandArmyGuest", randomId());
       return store.get("commandArmyGuest") || "guest";
     }
-    const offersNow = () => skinsOfTheDay(shopName(), today());
+    const REROLL = 50; // coins for six other skins the same day
+    const rollsNow = () => (save.rolls.day === today() ? save.rolls.n : 0);
+    const offersNow = () => skinsOfTheDay(shopName(), rollsNow() ? `${today()}#${rollsNow()}` : today());
+    $("skin-roll").addEventListener("click", () => {
+      if (coins() < REROLL) return showSkins();
+      changeSave((s) => { s.spent += REROLL; s.rolls = { day: today(), n: rollsNow() + 1 }; });
+      showSkins();
+      showMain();
+    });
 
     function showSkins() {
       const offers = offersNow(), midnight = new Date();
       midnight.setHours(24, 0, 0, 0);
       const minutes = Math.ceil((midnight - Date.now()) / 60000);
       $("skin-coins").textContent = `You have ${number(coins())} coins. Every win gives you ${WIN_COINS}.`;
+      $("skin-roll").textContent = `Pay ${REROLL} coins for ${SHOP_PLACES} new skins today`;
+      $("skin-roll").disabled = coins() < REROLL;
       $("skin-next").textContent = `Today's skins · new ones in ${minutes >= 60 ? `${Math.floor(minutes / 60)} h` : `${minutes} min`}`;
       const need = [...new Set([...offers, ...save.owned])].filter((id) => !SKINS[id].picture);
       photos(need.map((id) => [{ clothes: SKINS[id], shapes: {} }, "heavy"]), 0.72).forEach((picture, i) => { SKINS[need[i]].picture = picture; });
@@ -3523,7 +3634,7 @@
       button.append(image, title, rare, state);
       button.addEventListener("click", () => {
         if (!save.owned.includes(id) && (coins() < price || !offersNow().includes(id))) return showSkins(); // too expensive, or a new day
-        changeSave((s) => { if (!s.owned.includes(id)) s.owned.push(id); s.skin = id; });
+        changeSave((s) => { if (!s.owned.includes(id)) { s.owned.push(id); s.paid[id] = price; } s.skin = id; });
         wearSkin();
         showMain();
       });
@@ -3788,8 +3899,10 @@
 
     // Three ways in: search() looks for anyone, dare = you wait for the one you challenged, invite = you said yes to a challenge.
     async function search({ dare = null, invite = null } = {}) {
-      if (!username || net) return;
+      if (!username || net || checking) return;
       dropInvite();
+      if (!(await freeToPlay())) return invite?.no("busy");
+      if (net || mode || !username) return;
       const closed = !!(dare || invite);
       const me = (net = { id: randomId(), state: invite ? "ask" : "search", foe: invite?.id || null, map: invite?.map, dare, client: null, heard: 0, until: Date.now() + (closed ? DARE_TIME : WAIT_TIME) * 1000 });
       $("search-title").textContent = dare ? `Waiting for ${dare}` : invite ? `Starting the match against ${invite.name}` : "Looking for an opponent";
@@ -3932,11 +4045,86 @@
       showInvite(null);
       old?.client?.end();
     }
-    const busyNow = () => !!(mode || net || invite || loggingIn);
+    const busyNow = () => !!(mode || net || invite || loggingIn || checking);
+
+    // ---------- One device at a time ----------
+    // You can be logged in on many devices, but only play on one. Before a match this page asks your other devices if they are playing.
+    // The answers are signed with the key of your account, so nobody else can stop your matches.
+    const PAGE = randomId(), questions = new Map();
+    let checking = false, started = 0, stopKey = null, taking = null; // taking = the other device you were told about
+    const isPlaying = () => !!((mode && mode !== "tutorial") || net);
+    const playText = (m) => ["play", nameKey(username), m.nonce, m.page, m.since, m.stop].join(":"), stopText = (key) => ["stop", nameKey(username), key].join(":");
+    const pause = (ms) => new Promise((next) => setTimeout(next, ms));
+    async function heardDevice(m) {
+      const mine = account;
+      if (!mine) return;
+      if (m.type === "playing?" && goodId(m.nonce) && m.page !== PAGE && isPlaying()) {
+        const reply = { type: "playing!", nonce: m.nonce, page: PAGE, since: started, stop: (stopKey ??= randomId()) };
+        reply.sign = await sign(mine, playText(reply));
+        if (mine === account) callUp(username, reply);
+      }
+      if (m.type === "playing!" && m.page !== PAGE && questions.has(m.nonce) && Number.isFinite(m.since) && (await isSigned(mine.record, playText(m), m.sign))) questions.get(m.nonce)?.(m);
+      if (m.type === "stop" && stopKey && m.stop === stopKey && (await isSigned(mine.record, stopText(m.stop), m.sign))) stopHere();
+    }
+    // Returns the other device that is playing, or null.
+    async function otherDevice(ms) {
+      const nonce = randomId();
+      const heard = new Promise((found) => questions.set(nonce, found));
+      callUp(username, { type: "playing?", nonce, page: PAGE });
+      const other = await Promise.race([heard, pause(ms).then(() => null)]);
+      questions.delete(nonce);
+      return other;
+    }
+    async function freeToPlay() {
+      if (checking) return false;
+      if (account && navigator.onLine) {
+        checking = true;
+        $("message").textContent = "Getting ready …";
+        $("message").hidden = false;
+        try {
+          for (let i = 0; i < 20 && !line?.client?.connected; i++) await pause(100);
+          const other = await otherDevice(1300);
+          if (other && !(taking?.page === other.page && Date.now() < taking.until)) {
+            taking = { page: other.page, until: Date.now() + 60000 };
+            result("Already playing", "You are playing on another device. Finish that match first. Or start a match here again, and the match on the other device stops.");
+            return false;
+          }
+          if (other) callUp(username, { type: "stop", stop: other.stop, sign: await sign(account, stopText(other.stop)) });
+        } finally {
+          checking = false;
+          $("message").hidden = true;
+        }
+      }
+      taking = stopKey = null;
+      started = Date.now();
+      setTimeout(checkDevices, 3000); // if you pressed on both at the same time
+      return true;
+    }
+    function stopHere() {
+      stopKey = null;
+      const why = "You started playing on another device. ";
+      if (mode) {
+        send({ type: "leave" });
+        return finish(false, why, true);
+      }
+      if (!net) return;
+      if (net.dare) callUp(net.dare, { type: "cancel", id: net.id });
+      hangUp();
+      result("Command your army", why);
+    }
+    // A phone that was asleep in a match may have missed that you started on another device. The latest match goes on.
+    async function checkDevices() {
+      if (!account || !isPlaying() || checking || !line?.client?.connected) return;
+      const mine = started, other = await otherDevice(2000);
+      if (other && mine === started && isPlaying() && (other.since > started || (other.since === started && other.page > PAGE))) stopHere();
+    }
+    setInterval(checkDevices, 20000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(checkDevices, 1500); });
 
     // Somebody asks something of you.
     function called(message) {
       const { type, id, back } = message;
+      if (type === "playing?" || type === "playing!" || type === "stop") return heardDevice(message);
       if (type === "who" && goodId(back)) return answer(back, { type: "here", name: username, level: myLevel(), busy: busyNow(), version: VERSION });
       if (type === "cancel" && invite && id === invite.id) return showInvite(null);
       if (type !== "dare" || !goodId(id) || message.version !== VERSION) return;
@@ -4481,7 +4669,7 @@
     start();
 
     // For testing from the browser console.
-    window.game = { lookUp, changeLock, guardAccount, makeAccount, openAccount, get account() { return account; }, canSee, postOf, insideHouse, keepApart, layerOf, bulk, roomSpots, standing, weather, explosion, get puffs() { return puffs.length; }, camera, moveShots, heal, showShop, winXp, lossXp, robotFor, line: () => line, invite: () => invite, ammoOf, SUPPLY, ITEMS, showItems, screen, levelOf, loadMap, wet, MAPS, home, LEVELS, skinsOfTheDay, SKINS, RARITY, photos, showSkins, startMatch, finish, order, search, checkAccount, enemyBuys, net: () => net, set topics([a, b]) { ACCOUNTS = a; ARMY = b; }, set hurry(s) { if (net) net.until = Date.now() + s * 1000; }, get save() { return save; }, think, updateZones, openHouses, fight, build, BUILDS, troops, findPath, controls, ZONES, player, enemy, alive, auto, TYPES, HOUSES, ROCKS, OPEN, blocked, selected, goToGround, goToCover, goToFloor, addGroup, buy, closeShop, enemyShopping, newGame, updateGame, redraw,
+    window.game = { cleanSave, joinSaves, coins, offersNow, addWon, otherDevice, checkDevices, isPlaying, changeSave, syncSave, lookUp, changeLock, guardAccount, makeAccount, openAccount, get account() { return account; }, canSee, postOf, insideHouse, keepApart, layerOf, bulk, roomSpots, standing, weather, explosion, get puffs() { return puffs.length; }, camera, moveShots, heal, showShop, winXp, lossXp, robotFor, line: () => line, invite: () => invite, ammoOf, SUPPLY, ITEMS, showItems, screen, levelOf, loadMap, wet, MAPS, home, LEVELS, skinsOfTheDay, SKINS, RARITY, photos, showSkins, startMatch, finish, order, search, checkAccount, enemyBuys, net: () => net, set topics([a, b]) { ACCOUNTS = a; ARMY = b; }, set hurry(s) { if (net) net.until = Date.now() + s * 1000; }, get save() { return save; }, think, updateZones, openHouses, fight, build, BUILDS, troops, findPath, controls, ZONES, player, enemy, alive, auto, TYPES, HOUSES, ROCKS, OPEN, blocked, selected, goToGround, goToCover, goToFloor, addGroup, buy, closeShop, enemyShopping, newGame, updateGame, redraw,
       get state() { return { mode, running, clock, paydays, money, enemyPurse, jobs, beaten, lost, foeName }; }, set running(value) { running = value; }, set money(value) { money = value; } };
   </script>
 </body>
