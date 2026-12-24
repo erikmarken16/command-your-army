@@ -260,8 +260,8 @@
         <p id="login-note" role="status"></p>
       </section>
       <section id="s-secret" hidden>
-        <h1>Go back to a code?</h1>
-        <p>You are logged in with a password. If you want, you can have an easy 6 digit code instead, like before. Your coins and troops stay.</p>
+        <h1 id="secret-title">Go back to a code?</h1>
+        <p id="secret-text">You are logged in with a password. If you want, you can have an easy 6 digit code instead, like before. Your coins and troops stay.</p>
         <input id="secret-one" type="password" inputmode="numeric" maxlength="6" placeholder="6 digit code" aria-label="6 digit code" autocomplete="new-password">
         <button id="secret-go" class="yes" type="button">Use this code</button>
         <button id="secret-back" type="button">Keep my password</button>
@@ -283,6 +283,7 @@
         <button id="top" type="button">Leaderboard</button>
         <button id="how" type="button">How to play</button>
         <button id="sound-menu" type="button"></button>
+        <button id="new-code" type="button">New code for my account</button>
         <button id="log" type="button"></button>
       </section>
       <section id="s-level" hidden>
@@ -409,7 +410,7 @@
 
   <script type="module">
     // Increase this number on every upload.
-    const VERSION = 12;
+    const VERSION = 13;
     const $ = (id) => document.getElementById(id);
     const number = (n) => n.toLocaleString("en-US"), dollars = (n) => `$${number(n)}`;
     $("version").textContent = `Version ${VERSION}`;
@@ -3422,23 +3423,92 @@
         document.head.append(script);
       }));
     }
-    const connect = async (more = {}) => (await loadMqtt()).connect(BROKER, { clientId: `cya-${randomId()}`, connectTimeout: 8000, reconnectPeriod: 2000, ...more });
-
-    // Connects for a moment, reads what is kept under a topic, and lets "then" answer (and send something back).
-    async function ask(topic, then) {
-      const client = await connect({ reconnectPeriod: 0 });
+    // The server answers at once if you connect one time, but takes about 6 seconds if you connect twice at the same moment.
+    // So every connection waits for its turn.
+    let lastTurn = Promise.resolve();
+    async function connect(more = {}) {
+      const mqtt = await loadMqtt(), before = lastTurn;
+      let next;
+      lastTurn = new Promise((ready) => { next = ready; });
+      await before;
       try {
-        return await new Promise((resolve, reject) => {
-          setTimeout(() => reject(new Error("too slow")), 12000);
-          client.on("error", reject);
-          let kept = null;
-          client.on("message", (_, data) => { try { kept = JSON.parse(data.toString()); } catch { /* not ours */ } });
-          client.on("connect", () => client.subscribe(topic, () => setTimeout(() => {
-            const send = (value) => new Promise((sent) => client.publish(topic, JSON.stringify(value), { retain: true, qos: 1 }, sent));
-            Promise.resolve(then(kept, send)).then(resolve, reject);
-          }, 1200)));
-        });
-      } finally { client.end(); }
+        const client = mqtt.connect(BROKER, { clientId: `cya-${randomId()}`, connectTimeout: 9000, reconnectPeriod: 2000, ...more });
+        for (const event of ["connect", "error", "close"]) client.once(event, next);
+        setTimeout(next, 9000);
+        return client;
+      } catch (error) { next(); throw error; }
+    }
+
+    // The server doesn't always answer the first time, so this tries again.
+    async function reach() {
+      for (let i = 1; ; i++) {
+        const client = await connect({ reconnectPeriod: 0, connectTimeout: 7000 });
+        try {
+          await new Promise((ok, no) => { client.on("connect", ok); client.on("error", no); client.on("close", () => no(new Error("no answer"))); });
+          return client;
+        } catch (error) {
+          client.end(true);
+          if (i === 3) throw error;
+        }
+      }
+    }
+    // Reads what is kept under a topic, and lets "then" answer (and send something back).
+    // The server gets slow if you connect often, so all questions share one connection, one at a time. It closes when nobody has asked for a while.
+    let shared = null, sharedTimer = 0, lastAsk = Promise.resolve();
+    const ask = (topic, then) => askAll([topic], ([kept], send) => then(kept, send));
+    // kept = what is there for each topic, or null. send writes to the first one.
+    async function askAll(topics, then) {
+      const before = lastAsk;
+      let next;
+      lastAsk = new Promise((ready) => { next = ready; });
+      await before;
+      clearTimeout(sharedTimer);
+      try {
+        let kept;
+        try { kept = await readKept((shared = shared?.connected ? shared : await reach()), topics); } catch {
+          shared?.end(true); // the connection can die while a phone sleeps
+          kept = await readKept((shared = await reach()), topics);
+        }
+        const client = shared;
+        return await then(kept, (value) => new Promise((sent, no) => {
+          setTimeout(() => no(new Error("too slow")), 10000);
+          client.publish(topics[0], JSON.stringify(value), { retain: true, qos: 1 }, (error) => (error ? no(error) : sent()));
+        }));
+      } catch (error) {
+        shared?.end(true);
+        shared = null;
+        throw error;
+      } finally {
+        sharedTimer = setTimeout(() => { shared?.end(); shared = null; }, 20000);
+        next();
+      }
+    }
+    // "Nothing there" must be right, or somebody could lose an account, so it asks three times before it believes it.
+    async function readKept(client, topics) {
+      const kept = topics.map(() => null), missing = () => topics.filter((_, i) => kept[i] === null);
+      let heard = null, lost = null;
+      const listen = (topic, data) => {
+        const i = topics.indexOf(topic);
+        if (i < 0) return;
+        try { kept[i] = JSON.parse(data.toString()); } catch { /* not ours */ }
+        if (!missing().length) heard?.();
+      };
+      const drop = () => lost?.(new Error("lost the server"));
+      const done = (act) => new Promise((ok, no) => { lost = no; setTimeout(() => no(new Error("too slow")), 6000); act((error) => (error ? no(error) : ok())); });
+      client.on("message", listen);
+      client.on("close", drop);
+      try {
+        for (let i = 0; i < 3 && missing().length; i++) {
+          if (i) await done((ready) => client.unsubscribe(missing(), ready)); // or the server doesn't send it again
+          await done((ready) => client.subscribe(missing(), (error, granted) => ready(error || (granted?.some((g) => g.qos > 2) ? new Error("not allowed") : null))));
+          if (missing().length) await Promise.race([new Promise((now) => { heard = now; }), pause(1000)]);
+        }
+        client.unsubscribe(topics);
+        return kept;
+      } finally {
+        client.off("message", listen);
+        client.off("close", drop);
+      }
     }
 
     // ---- Codes and keys ----
@@ -3457,28 +3527,48 @@
       const base = await crypto.subtle.importKey("raw", bytes(password.normalize("NFKC")), "PBKDF2", false, ["deriveKey"]);
       return crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt, iterations: ROUNDS }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
     }
-    const goodRecord = (r) => r?.v === 2 && NAME_PATTERN.test(r.name) && ["salt", "iv", "locked", "pub"].every((part) => typeof r[part] === "string" && r[part].length < 400);
+    const OLDER_KEYS = 20; // how many earlier keys a record remembers
+    const goodRecord = (r) => r?.v === 2 && NAME_PATTERN.test(r.name) && ["salt", "iv", "locked", "pub"].every((part) => typeof r[part] === "string" && r[part].length < 400) && (r.older === undefined || (Array.isArray(r.older) && r.older.length <= OLDER_KEYS));
     // The record is signed too, so that nobody can change the lock on it.
     const sealText = (r) => ["account", nameKey(r.name), r.time, r.salt, r.iv, r.locked].join(":");
     const isSealed = (r) => isSigned(r, sealText(r), r.sign);
     async function seal(key, record) {
-      const next = { ...record, time: Date.now() };
+      const next = { ...record, time: Math.max(Date.now(), (record.time || 0) + 1) };
       next.sign = await sign({ key }, sealText(next));
       return { key, record: next };
     }
-    async function lockKey(name, password, open, pub) {
+    async function lockKey(name, password, open, pub, { time, older } = {}) {
       const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
       const locked = await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: bytes(nameKey(name)) }, await lockFrom(password, salt), open);
       const key = await crypto.subtle.importKey("pkcs8", open, CURVE, false, ["sign"]);
-      return seal(key, { v: 2, name, salt: pack(salt), iv: pack(iv), locked: pack(locked), pub });
+      return seal(key, { v: 2, name, salt: pack(salt), iv: pack(iv), locked: pack(locked), pub, time, older });
     }
-    async function makeAccount(name, password) {
+    async function makeAccount(name, password, before) {
       const pair = await crypto.subtle.generateKey(CURVE, true, ["sign", "verify"]);
-      return lockKey(name, password, await crypto.subtle.exportKey("pkcs8", pair.privateKey), pack(await crypto.subtle.exportKey("raw", pair.publicKey)));
+      return lockKey(name, password, await crypto.subtle.exportKey("pkcs8", pair.privateKey), pack(await crypto.subtle.exportKey("raw", pair.publicKey)), before);
     }
+    // A logged in browser can use its key but not copy it, so it can't put a new code on it. Instead the account gets a new key,
+    // and the old key signs that the new one takes over. "older" is the list of earlier keys, the newest last.
+    const heirText = (name, pub) => ["heir", nameKey(name), pub].join(":");
+    async function replaceAccount(mine, code) {
+      const { name, time, older = [] } = mine.record, next = await makeAccount(name, code, { time });
+      const record = { ...next.record, older: [...older, { pub: mine.record.pub, sign: await sign(mine, heirText(name, next.record.pub)) }].slice(-OLDER_KEYS) };
+      return { key: next.key, record };
+    }
+    // All keys the account has had, as far as the signatures are right
+    async function accountKeys(record) {
+      const keys = [record.pub];
+      for (const old of [...(record.older || [])].reverse()) {
+        if (typeof old?.pub !== "string" || !(await isSigned(old, heirText(record.name, keys.at(-1)), old.sign))) break;
+        keys.push(old.pub);
+      }
+      return keys;
+    }
+    // Has the account in this browser got a new key on another device?
+    const isReplaced = async (kept, mine) => goodRecord(kept) && kept.pub !== mine.pub && nameKey(kept.name) === nameKey(mine.name) && (await isSealed(kept)) && (await accountKeys(kept)).includes(mine.pub);
     const unlock = async (record, name, password) => crypto.subtle.decrypt({ name: "AES-GCM", iv: unpack(record.iv), additionalData: bytes(nameKey(name)) }, await lockFrom(password, unpack(record.salt)), unpack(record.locked));
     // The same account and key, with another code
-    const changeLock = async ({ record }, from, to) => lockKey(record.name, to, await unlock(record, record.name, from), record.pub);
+    const changeLock = async ({ record }, from, to) => lockKey(record.name, to, await unlock(record, record.name, from), record.pub, record);
     // Returns { key, record }, or null if the password is wrong. The key can be used but not copied out of the browser.
     async function openAccount(record, name, password) {
       try {
@@ -3513,7 +3603,7 @@
 
     // Is there an account with this name? record = in this game, old = from Knight Fight or an earlier version
     async function lookUp(name) {
-      const [record, old] = await Promise.all([ask(accountTopic(name), (kept) => kept), ask(`${ACCOUNTS}user/${nameKey(name)}`, (kept) => kept)]);
+      const [record, old] = await askAll([accountTopic(name), `${ACCOUNTS}user/${nameKey(name)}`], (kept) => kept);
       return { record: goodRecord(record) ? record : null, old: typeof old?.hash === "string" ? old : null };
     }
     // Puts a new account on the server. Returns false if somebody has the name.
@@ -3522,13 +3612,13 @@
     async function checkAccount(name, code, create = false) {
       try {
         const { record, old } = await lookUp(name), known = knownRecord(name);
-        const newest = record && known && record.pub === known.pub && record.time >= (known.time || 0) && (await isSealed(record));
+        const newest = record && known && ((record.pub === known.pub && record.time >= (known.time || 0) && (await isSealed(record))) || (await isReplaced(record, known)));
         for (const r of newest ? [record] : [record, known]) {
           const mine = r && (await openAccount(r, name, code));
           if (mine) return { mine };
         }
         const oldRight = !!old && (await scramble(name, code, old.salt)) === old.hash;
-        if (record || known) return { error: oldRight ? "You chose a password for this account. Write it one time, and then you can go back to your code." : "Wrong code. If it isn't your name, someone else already has it.", wrong: !oldRight, letters: oldRight };
+        if (record || known) return { error: oldRight ? "You chose a password for this account. Write it one time, and then you can go back to your code. Did you forget it? Press \"New code for my account\" on a device where you are logged in." : "Wrong code. If it isn't your name, someone else already has it.", wrong: !oldRight, letters: oldRight };
         if (old && !oldRight) return { error: "Wrong code. If it isn't your name, someone else already has it.", wrong: true };
         if (!old && !create) return { fresh: true };
         const mine = await makeAccount(old && NAME_PATTERN.test(old.name) && nameKey(old.name) === nameKey(name) ? old.name : name, code), saved = old ? await oldSave(name) : null;
@@ -3550,6 +3640,10 @@
           if (mine !== account) return;
           if (goodRecord(kept) && kept.pub === mine.record.pub && kept.time >= (mine.record.time || 0) && (await isSealed(kept))) {
             if (kept.time !== mine.record.time) keepAccount({ key: mine.key, record: kept }); // you changed the code on another device
+            return;
+          }
+          if (await isReplaced(kept, mine.record)) {
+            if (mine === account && !mode) askNewCode(kept);
             return;
           }
           const right = mine.record.sign ? mine : await seal(mine.key, mine.record); // accounts from version 8 were not signed
@@ -3582,8 +3676,9 @@
       const label = (data) => `save:${nameKey(who)}:${data}`;
       try {
         await ask(`${ARMY}signed/${nameKey(who)}`, async (kept, send) => {
-          let theirs = null;
-          if (typeof kept?.data === "string" && (await isSigned(mine.record, label(kept.data), kept.sign))) { try { theirs = JSON.parse(kept.data); } catch { /* broken */ } }
+          let theirs = null, real = false;
+          if (typeof kept?.data === "string") for (const pub of await accountKeys(mine.record)) real ||= await isSigned({ pub }, label(kept.data), kept.sign);
+          if (real) { try { theirs = JSON.parse(kept.data); } catch { /* broken */ } }
           if (mine !== account) return;
           if (theirs) save = joinSaves(save, readSave(theirs));
           keepSave();
@@ -3705,6 +3800,7 @@
       $("online").textContent = username ? "Play online" : "Play online (log in first)";
       $("dare").disabled = !username;
       $("dare").textContent = username ? "Challenge a player" : "Challenge a player (log in first)";
+      $("new-code").hidden = !username;
       $("log").textContent = username ? "Log out" : "Log in";
       $("teach").className = store.get("commandArmyTaught") ? "" : "yes"; // easy to find the first time
       const level = levelOf(save.xp), from = xpFor(level), to = xpFor(level + 1);
@@ -3843,27 +3939,55 @@
       enter(answer.mine, answer.old);
       if (/^\d{6}$/.test(code)) return;
       typed = code;
+      openSecret();
+    }
+    // Choose a code: after you logged in with a password, or because you want a new one
+    function openSecret() {
+      $("secret-title").textContent = typed ? "Go back to a code?" : "Choose a new code";
+      $("secret-text").textContent = typed ? "You are logged in with a password. If you want, you can have an easy 6 digit code instead, like before. Your coins and troops stay."
+        : `Then log in as ${username} with this code on your phone or another computer. You don't need your old code or password. Your coins and troops stay.`;
+      $("secret-back").textContent = typed ? "Keep my password" : "Back";
       $("secret-one").value = $("secret-note").textContent = "";
       screen("secret");
     }
     // From a password to a code
     async function saveSecret() {
-      if (loggingIn || !typed || !account) return;
+      if (loggingIn || !account) return;
       const code = $("secret-one").value, say = (text) => { $("secret-note").textContent = text; };
       if (!/^\d{6}$/.test(code)) return say("The code must be 6 numbers.");
       if (easyCode(code)) return say("That code is too easy to guess. Mix the numbers more.");
       loggingIn = true;
       say("Saving …");
       try {
-        const next = await changeLock(account, typed, code);
-        await ask(accountTopic(username), (_, send) => send(next.record));
+        const mine = account, next = typed ? await changeLock(mine, typed, code) : await replaceAccount(mine, code), topic = accountTopic(username);
+        let newer = null;
+        await ask(topic, async (kept, send) => { if (await isReplaced(kept, mine.record)) newer = kept; else await send(next.record); });
+        if (newer) return askNewCode(newer);
+        if ((await ask(topic, (kept) => kept))?.sign !== next.record.sign) throw new Error("not saved");
         await keepAccount(next);
+        topSent = "";
         leaveSecret();
+        syncSave();
+        if (!typed) $("result").hidden = !($("result").textContent = "Your new code works now. Use it on your other devices.");
       } catch { say("Couldn't reach the server. Try again."); } finally { loggingIn = false; }
     }
     function leaveSecret() {
       typed = $("secret-one").value = "";
       plain();
+    }
+    // The code was changed on another device, so this one needs it too.
+    function askNewCode(record) {
+      const name = username;
+      dropKey(name);
+      store.set(RECORD_KEY + nameKey(name), JSON.stringify(record));
+      username = "";
+      account = null;
+      closeLine();
+      save = loadSave("");
+      wearSkin();
+      openLogin();
+      $("login-name").value = name;
+      $("login-note").textContent = "You chose a new code on another device. Write it one time here too.";
     }
     // You are in.
     function enter(mine, old = null) {
@@ -3913,6 +4037,7 @@
       screen("login");
       $("login-name").focus();
     }
+    $("new-code").addEventListener("click", () => { typed = ""; if (account) openSecret(); });
     $("secret-go").addEventListener("click", saveSecret);
     $("secret-back").addEventListener("click", () => { if (!loggingIn) leaveSecret(); });
     $("secret-one").addEventListener("keydown", (e) => { if (e.key === "Enter") saveSecret(); });
@@ -5494,7 +5619,7 @@
     start();
 
     // For testing from the browser console.
-    window.game = { cleanSave, joinSaves, coins, offersNow, addWon, otherDevice, checkDevices, isPlaying, changeSave, syncSave, lookUp, changeLock, guardAccount, makeAccount, openAccount, get account() { return account; }, canSee, postOf, insideHouse, keepApart, layerOf, bulk, roomSpots, standing, weather, explosion, get puffs() { return puffs.length; }, camera, moveShots, heal, showShop, winXp, lossXp, robotFor, line: () => line, invite: () => invite, ammoOf, SUPPLY, ITEMS, showItems, screen, levelOf, loadMap, wet, MAPS, home, LEVELS, skinsOfTheDay, SKINS, RARITY, photos, showSkins, startMatch, finish, order, search, checkAccount, robotsBuy, ME, MATE, FOE, FOE2, BOSSES, bossesOn, groupsOf, hurt, hurtHouse, fallDown, giveStars, goToWreck, missionsNow, missionCount, missionDone, count, MISSIONS, yearMissions, yearCount, yearDone, payYear, showMissions, readTop, searchDuo, startDuo, joinDays, prizeCoins, get seat() { return seat; }, net: () => net, set topics([a, b]) { ACCOUNTS = a; ARMY = b; }, set hurry(s) { if (net) net.until = Date.now() + s * 1000; }, get save() { return save; }, think, updateZones, openHouses, fight, build, BUILDS, troops, findPath, controls, ZONES, player, enemy, alive, TYPES, HOUSES, ROCKS, OPEN, blocked, selected, goToGround, goToCover, goToFloor, addGroup, buy, closeShop, robotShopping, newGame, updateGame, redraw,
+    window.game = { cleanSave, joinSaves, coins, offersNow, addWon, otherDevice, checkDevices, isPlaying, changeSave, syncSave, lookUp, changeLock, guardAccount, makeAccount, openAccount, replaceAccount, accountKeys, isReplaced, goodRecord, get account() { return account; }, canSee, postOf, insideHouse, keepApart, layerOf, bulk, roomSpots, standing, weather, explosion, get puffs() { return puffs.length; }, camera, moveShots, heal, showShop, winXp, lossXp, robotFor, line: () => line, invite: () => invite, ammoOf, SUPPLY, ITEMS, showItems, screen, levelOf, loadMap, wet, MAPS, home, LEVELS, skinsOfTheDay, SKINS, RARITY, photos, showSkins, startMatch, finish, order, search, checkAccount, robotsBuy, ME, MATE, FOE, FOE2, BOSSES, bossesOn, groupsOf, hurt, hurtHouse, fallDown, giveStars, goToWreck, missionsNow, missionCount, missionDone, count, MISSIONS, yearMissions, yearCount, yearDone, payYear, showMissions, readTop, searchDuo, startDuo, joinDays, prizeCoins, get seat() { return seat; }, net: () => net, set topics([a, b]) { ACCOUNTS = a; ARMY = b; }, set hurry(s) { if (net) net.until = Date.now() + s * 1000; }, get save() { return save; }, think, updateZones, openHouses, fight, build, BUILDS, troops, findPath, controls, ZONES, player, enemy, alive, TYPES, HOUSES, ROCKS, OPEN, blocked, selected, goToGround, goToCover, goToFloor, addGroup, buy, closeShop, robotShopping, newGame, updateGame, redraw,
       get state() { return { mode, running, clock, paydays, money: ME.purse, enemyPurse: FOE.purse, jobs, duo, seat, foeName }; }, set running(value) { running = value; }, set money(value) { ME.purse = value; } };
   </script>
 </body>
