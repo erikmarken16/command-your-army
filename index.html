@@ -163,11 +163,33 @@
     .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .pair button[aria-pressed="true"] { box-shadow: 0 0 0 3px #ffe45c; }
     #card input[hidden] { display: none; }
-    #upgrade-list, #campaign-list { display: grid; gap: 8px; }
-    #campaign-list button { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; padding: 9px 12px; text-align: left; }
-    #campaign-list small { grid-column: 1 / 3; font-weight: normal; }
-    #campaign-list i { font-style: normal; font-size: 0.9rem; }
-    #card #campaign-list .done { background: #35573a; }
+    #upgrade-list { display: grid; gap: 8px; }
+    #campaign-map { position: relative; justify-self: center; width: min(100%, max(300px, 52vh)); aspect-ratio: 440 / 620; border-radius: 14px; background-size: 100% 100%; }
+    #card #campaign-map button { position: absolute; transform: translate(-50%, -50%); width: 50px; height: 50px; min-width: 0; padding: 0; border-radius: 50%; border: 3px solid #1d2b1f; background: #77786f; color: #1d2b1f; }
+    #card #campaign-map .done { background: #7be07b; }
+    #card #campaign-map .now { background: #ffd24a; border-color: #fff; animation: press 0.9s infinite alternate; }
+    #campaign-map small { position: absolute; left: 50%; top: 100%; transform: translate(-50%, -4px); padding: 0 5px; border-radius: 6px; background: #1d2b1f; color: #ffd24a; font-size: 0.8rem; line-height: 1.25; }
+    #campaign-map small:empty { display: none; }
+    #brief-chapter { color: #ffd24a; }
+    #brief-face { justify-self: center; width: 150px; aspect-ratio: 3 / 2; object-fit: contain; border-radius: 14px; background: #1d2b1f; }
+    #card #brief-goals { display: grid; gap: 6px; padding: 0; list-style: none; }
+    #brief-goals li { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 8px; background: #1d2b1f; }
+    #brief-goals b { color: #ffd24a; font-size: 1.3rem; line-height: 1; }
+    #brief-goals i { margin-left: auto; color: #ffd24a; font-style: normal; font-size: 0.9rem; white-space: nowrap; }
+    #brief-goals .new { box-shadow: 0 0 0 2px #ffe45c; }
+    #speech {
+      position: fixed; z-index: 6; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(560px, calc(100% - 24px));
+      display: grid; grid-template-columns: 96px 1fr; align-items: center; gap: 8px 12px; padding: 12px; border: 3px solid #5cb4ff; border-radius: 14px; background: #1d2b1f; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+    }
+    #speech[hidden] { display: none; }
+    #speech.fist { border-color: #ff6a55; }
+    #speech.nova { border-color: #b79af0; }
+    #speech img { width: 96px; aspect-ratio: 1; object-fit: cover; border-radius: 10px; background: #435046; }
+    #speech p { margin: 3px 0 0; font-size: 1.05rem; line-height: 1.35; }
+    #speech-name { color: #ffd24a; }
+    #speech-go { grid-column: 1 / 3; background: #ffd24a; color: #1d2b1f; }
+    .told #guide { pointer-events: auto; cursor: pointer; width: auto; max-width: min(460px, calc(100% - 152px)); left: 50%; transform: translateX(-50%); }
+    .told #toast { top: calc(136px + env(safe-area-inset-top)); }
     .up { display: grid; grid-template-columns: 84px 1fr 1fr; align-items: center; gap: 6px 8px; padding: 8px; border-radius: 8px; background: #1d2b1f; }
     .up img { grid-row: 1 / 3; width: 84px; aspect-ratio: 3 / 2; object-fit: contain; }
     .up b { grid-column: 2 / 4; text-align: left; }
@@ -392,7 +414,7 @@
           <li>In 2 vs 2 you can tap <b>Say …</b> to send a quick message to your friend. A robot friend listens too!</li>
           <li>A plane drops a <b>crate</b> in the middle of the map every minute. The first soldier or vehicle there gets money or free troops.</li>
           <li><b>Defend your base</b>: tap Wall, Wire, Mine or Tower, and then the ground where you want it. Wire slows soldiers down, and mines blow up. Your own troops can walk through your walls. Everything gets repaired after each wave.</li>
-          <li>The <b>campaign</b> has 10 missions. At the end you meet the Giant!</li>
+          <li>The <b>campaign</b> is a story with 12 missions. Every mission has three stars. The yellow lights show where to go, and you can tap the yellow box at the top to look there.</li>
           <li><b>Upgrade troops</b> with coins for better shots or more health. Upgrades don't count against other players, so it's fair.</li>
           <li>Do the <b>daily missions</b> to get extra coins. The <b>yearly missions</b> are super hard, but each one gives you 20,000 coins.</li>
           <li><b>Medics</b> heal soldiers and <b>repair trucks</b> fix vehicles close to them.</li>
@@ -422,8 +444,17 @@
       <section id="s-campaign" hidden>
         <h1>Campaign</h1>
         <p id="campaign-note" role="status"></p>
-        <div id="campaign-list"></div>
+        <div id="campaign-map"></div>
         <button id="campaign-back" type="button">Back</button>
+      </section>
+      <section id="s-brief" hidden>
+        <p id="brief-chapter"></p>
+        <h1 id="brief-name"></h1>
+        <img id="brief-face" alt="">
+        <p id="brief-text" role="status"></p>
+        <ul id="brief-goals"></ul>
+        <button id="brief-go" class="yes" type="button"></button>
+        <button id="brief-back" type="button">To the map</button>
       </section>
       <section id="s-waves" hidden>
         <h1>Defend your base</h1>
@@ -459,6 +490,11 @@
       <button id="shop-go" type="button"></button>
     </div>
   </div>
+  <div id="speech" role="alertdialog" aria-labelledby="speech-name" hidden>
+    <img id="speech-face" alt="">
+    <div><b id="speech-name"></b><p id="speech-text"></p></div>
+    <button id="speech-go" type="button">Next</button>
+  </div>
   <div id="invite" role="alertdialog" aria-labelledby="invite-text" hidden>
     <p id="invite-text"></p>
     <button id="invite-yes" type="button">Play</button>
@@ -468,7 +504,7 @@
 
   <script type="module">
     // Increase this number on every upload.
-    const VERSION = 14;
+    const VERSION = 15;
     const $ = (id) => document.getElementById(id);
     const number = (n) => n.toLocaleString("en-US"), dollars = (n) => `$${number(n)}`;
     $("version").textContent = `Version ${VERSION}`;
@@ -1123,12 +1159,12 @@
       atHome = false;
     });
 
-    // What decides the match. kind: "points" = first to goal zone points, "waves" = defend your base (last = how many waves, 0 = no end),
-    // boss = how strong the Giant is in the last wave.
-    // "base" = destroy the enemy's base before the enemy gets all the points.
+    // What decides the match. kind: "points" = first to goal zone points, "waves" = defend your base (last = how many waves, 0 = no end,
+    // boss = how strong the Giant is in the last wave), "story" = a mission in the campaign (zones = are there zones to take?).
     const POINT_RULES = { kind: "points", goal: 100 };
     let rules = POINT_RULES, walls = []; // walls = where the walls stand right now
-    const inWaves = () => rules.kind === "waves";
+    const inWaves = () => rules.kind === "waves", noZones = () => inWaves() || (rules.kind === "story" && !rules.zones);
+    let story = null; // the mission in the campaign that you play now, see setStory
     let menuHouse = null, mode = null, running = false, duo = false, clock = 0; // about the match, see startMatch
 
     // ---------- What you can buy ----------
@@ -1212,6 +1248,11 @@
     // The boss. It drives straight over everything, houses too.
     BUILDS.boss = { name: "THE GIANT", price: 6000, points: 0, count: 1, kind: "tank", health: 12000, speed: 1.7, size: 5, range: 38, crusher: true,
       weapon: { shot: "shell", damage: 170, reload: 1, splash: 80, vs: { man: 0.9, tank: 1, air: 0.6, base: 0.8, sea: 1 } } };
+    // What you destroy in the campaign
+    const goalBuilding = (name, price, health, size) => ({ name, price, points: 0, count: 1, kind: "base", health, speed: 0, size, range: 1, weapon: UNARMED });
+    BUILDS.radar = goalBuilding("Radar", 500, 900, 2);
+    BUILDS.camp = goalBuilding("Camp", 500, 1100, 3);
+    BUILDS.factory = goalBuilding("Factory", 1200, 2600, 4.2);
     const PARTS = ["wall", "wire", "mine", "tower"], GRID = 3, MOST_PARTS = 40, MOST_TOWERS = 8;
     const maxParts = () => (duo ? 24 : MOST_PARTS);
     const START_MONEY = 2000, INCOME = 1000, ZONE_MONEY = 200, INCOME_TIME = 30, MAX_GROUPS = 16, MAX_OUTPOSTS = 6;
@@ -1244,7 +1285,7 @@
     const cleanUpgrades = (list) => Object.fromEntries(Object.keys(TYPES).map((id) => [id, [0, 1].map((i) => (i || TYPES[id].weapon.damage ? Math.min(MOST_UPGRADES, Math.max(0, Math.floor(Number(list?.[id]?.[i])) || 0)) : 0))]).filter(([, [a, b]]) => a || b));
     const upgradeCoins = (list) => Object.values(list).flat().reduce((sum, steps) => { for (let k = 0; k < steps; k++) sum += upgradePrice(k); return sum; }, 0);
     // Can this boss buy it in the match? Boats need water.
-    const forSale = (boss, id) => Object.hasOwn(TYPES, id) && (!ITEMS[id] || boss.items.includes(id)) && !(inWaves() && id === "digger") && (TYPES[id].kind !== "sea" || !!MAP.water);
+    const forSale = (boss, id) => Object.hasOwn(TYPES, id) && (!ITEMS[id] || boss.items.includes(id)) && !(noZones() && id === "digger") && (TYPES[id].kind !== "sea" || !!MAP.water);
 
     const roomY = (level) => (level ? level * FLOOR + 0.1 : 0.2);
     const cellX = (h, i) => h.x + (i + 0.5 - h.nx / 2) * CELL;
@@ -1586,6 +1627,42 @@
           box(1.7, 1, 1.8, c.cloth, 0, 5.05, -0.1);
           box(1.2, 0.3, 1.2, c.dark, 0, 5.65, -0.2);
           add(new THREE.CylinderGeometry(0.2, 0.24, 2.8, 8).rotateX(Math.PI / 2), DARK, 0, 5.05, 2);
+        }),
+      };
+      if (id === "radar") return {
+        body: make(() => {
+          box(3, 1.8, 3, "#8b877c", 0, 0.9, 0);
+          box(3.2, 0.25, 3.2, c.dark, 0, 1.9, 0);
+          box(0.8, 1.2, 0.1, "#3d3a34", 0, 0.7, 1.52);
+          add(new THREE.CylinderGeometry(0.25, 0.4, 3, 8), "#6f7376", 0, 3.4, 0);
+        }),
+        turret: make(() => {
+          add(new THREE.SphereGeometry(2.1, 12, 5, 0, 6.3, 0, 1.1).rotateX(-1.15).translate(0, 5.6, 1.6), c.light);
+          add(new THREE.CylinderGeometry(0.09, 0.09, 2.2, 6).rotateX(1.2), DARK, 0, 5.7, 0.6);
+          add(new THREE.SphereGeometry(0.26, 8, 6), RED_CROSS, 0, 6.1, 1.7);
+        }),
+      };
+      if (id === "camp") return {
+        body: make(() => {
+          for (const [x, z, s] of [[-2, -1, 1], [1.9, -1.4, 0.9], [0, 2, 0.8]]) {
+            add(new THREE.CylinderGeometry(1.6 * s, 1.6 * s, 3.4 * s, 3).rotateX(Math.PI / 2).rotateZ(Math.PI), c.cloth, x, 0.85 * s, z);
+            box(0.6 * s, 1 * s, 0.1, "#2b2622", x, 0.5 * s, z + 1.7 * s);
+          }
+          box(1, 0.8, 1, "#7d6238", 3, 0.4, 1.6);
+          box(0.8, 0.7, 0.8, "#8d7044", 3, 1.15, 1.6);
+          add(new THREE.CylinderGeometry(0.4, 0.4, 0.9, 8), RED_CROSS, -3, 0.45, 2);
+          box(0.12, 6.4, 0.12, "#d8d8d2", -0.2, 3.2, -2.6);
+          box(2.4, 1.4, 0.08, c.light, 1, 5.6, -2.6);
+        }),
+      };
+      if (id === "factory") return {
+        body: make(() => {
+          box(7.6, 3.6, 6, "#8f7f76", 0, 1.8, 0);
+          for (let k = 0; k < 3; k++) add(new THREE.CylinderGeometry(1.45, 1.45, 6, 3).rotateX(Math.PI / 2).rotateZ(Math.PI), c.dark, (k - 1) * 2.5, 4.2, 0);
+          for (const x of [-2.4, -0.2]) { add(new THREE.CylinderGeometry(0.5, 0.65, 5.4, 10), "#a9a59a", x, 6, -2.2); add(new THREE.CylinderGeometry(0.56, 0.56, 0.7, 10), c.light, x, 8, -2.2); }
+          box(2.6, 2.6, 0.12, "#3d3a34", 1.7, 1.3, 3.02);
+          for (const x of [-2.8, -1.4]) box(0.9, 0.8, 0.1, "#ffd24a", x, 2.2, 3.02);
+          box(3.4, 1, 0.12, c.cloth, 0, 4.3, 3.1);
         }),
       };
       if (id === "hq") return {
@@ -2139,7 +2216,7 @@
         const bar = new THREE.Group(), back = new THREE.Mesh(plate, barBack), life = new THREE.Mesh(plate, barFront.good);
         back.renderOrder = 6;
         life.renderOrder = 7;
-        const long = type.kind === "man" ? 1.5 : type.crusher ? 10 : id === "hq" ? 6 : 3;
+        const long = type.kind === "man" ? 1.5 : id === "factory" ? 6 : type.crusher ? 10 : id === "hq" ? 6 : 3;
         back.scale.set(long, 0.28, 1);
         bar.add(back, life);
         scene.add(model, circle, bar);
@@ -2809,6 +2886,7 @@
     function hurt(u, damage, by = null) {
       if (u.health <= 0) return;
       damage *= 1 - STAR_TOUGH * u.group.stars;
+      if (story && u.group === story.vip) damage *= 0.2; // the one you protect can take more
       if (by) by.fame += (Math.min(damage, u.health) * worth(u.type)) / (by.type.worth || by.type.price);
       u.health -= damage;
       u.team.other.lastHurt = clock;
@@ -2825,6 +2903,7 @@
       if (!u.group.units.length) {
         scene.remove(u.group.arrow);
         u.team.groups = u.team.groups.filter((g) => g !== u.group);
+        if (story && u.group.boss === ME && u.type.speed) story.lost += 1;
         selected.delete(u.group);
       }
     }
@@ -2928,7 +3007,7 @@
     function zoneGain(group, post) {
       const crate = group.type.kind !== "air" && crates.find((c) => Math.hypot(c.x - post.x, c.z - post.z) < 1.5);
       if (crate && !group.team.groups.some((g) => g !== group && g.crate === crate)) return 8 * group.boss.level.zones;
-      const zone = !inWaves() && ZONES.find((zone) => inZone(zone, post));
+      const zone = !noZones() && ZONES.find((zone) => inZone(zone, post));
       if (!zone) return 0;
       const taken = group.team.groups.some((g) => g !== group && g.zone === zone);
       return (zone.owner === group.team ? 1.5 : taken ? 4 : 9) * group.boss.level.zones;
@@ -2961,7 +3040,7 @@
         options.push({ post: { ...base, ...spot, y: flying ? ALT : 0 }, go: () => goToGround(units, spot) });
       }
       if (type.kind === "man" || type.kind === "tank") for (const crate of crates) options.push({ crate, post: { ...base, x: crate.x, z: crate.z }, go: () => goToGround(units, crate) });
-      if (!inWaves()) for (const zone of ZONES) for (let k = 0; k < 3; k++) {
+      if (!noZones()) for (const zone of ZONES) for (let k = 0; k < 3; k++) {
         const a = Math.random() * 6.283, d = Math.random() * zone.r * 0.5;
         const spot = { x: zone.x + Math.cos(a) * d, z: zone.z + Math.sin(a) * d };
         if (flying || !blocked(spot.x, spot.z, pad)) options.push({ zone, post: { ...base, ...spot, y: flying ? ALT : 0 }, go: () => goToGround(units, spot) });
@@ -2975,6 +3054,7 @@
       if (inWaves() && team === enemy) return attackBase(group, dt);
       if (!type.speed || group.wait > 0) return;
       group.wait = (1.3 + Math.random() * 0.5) * boss.level.slow;
+      if (group.guard) return standGuard(group, foes);
       if (group.id === "digger") return thinkDigger(group, foes);
       if (group.id === "truck" || group.id === "repair") return thinkTruck(group);
       if (!foes.length || getAmmo(group)) return;
@@ -3009,7 +3089,7 @@
     // The enemy looks at what you have and buys what beats it.
     function robotShopping(boss, money) {
       const { team, level } = boss, mine = groupsOf(boss);
-      const diggers = mine.filter((g) => g.id === "digger").length, free = inWaves() ? 0 : ZONES.filter((zone) => zone.owner !== team).length;
+      const diggers = mine.filter((g) => g.id === "digger").length, free = noZones() ? 0 : ZONES.filter((zone) => zone.owner !== team).length;
       if (money >= TYPES.digger.price && free && diggers < (free > 3 && mine.length > 3 ? level.diggers : 1)) {
         addGroup(boss, "digger");
         money -= TYPES.digger.price;
@@ -3104,7 +3184,7 @@
     }
 
     function updateZones() {
-      if (inWaves()) return;
+      if (noZones()) return;
       for (const zone of ZONES) {
         zone.points = ALL.map((team) => alive(team).reduce((sum, u) => sum + (inZone(zone, u.model.position) ? u.type.points : 0), 0));
         const [mine, theirs] = zone.points, before = zone.owner;
@@ -3176,7 +3256,7 @@
       opened = null;
     }
     // Who can open a crate: everyone on the ground, but not the attackers in the waves.
-    const canOpen = (u) => u.health > 0 && u.type.speed > 0 && (u.type.kind === "man" || u.type.kind === "tank") && !u.type.crusher && u.place.type === "ground" && !(inWaves() && u.team === enemy);
+    const canOpen = (u) => u.health > 0 && u.type.speed > 0 && (u.type.kind === "man" || u.type.kind === "tank") && !u.type.crusher && u.place.type === "ground" && !(noZones() && u.team === enemy);
     function updateCrates(dt) {
       for (const crate of crates) { crate.age += dt; showCrate(crate); }
       if (mode === "guest" || mode === "tutorial") return;
@@ -3230,7 +3310,7 @@
     // Returns what is wrong (see WRONG), or nothing if the digger starts building.
     function build(group, id) {
       const { team, boss } = group, u = group.units[0], p = u.model.position, type = BUILDS[id];
-      if (inWaves()) return "noZone";
+      if (noZones()) return "noZone";
       if (jobOf(group)) return "busy";
       let place = null, zone = null, route = null;
       if (id === "fob") {
@@ -3471,9 +3551,10 @@
     }
     function waveOver() {
       const money = waveMoney(wave.n);
+      if (story) story.base = Math.ceil((baseOf(player).health / baseOf(player).type.health) * 100);
       for (const boss of bossesOn()) if (boss.team === player) boss.purse += money;
       for (const g of player.groups) if (g.type.part || g.id === "hq") for (const u of g.units) u.health = Math.min(g.type.health, u.health + g.type.health * (g.type.part ? 1 : 0.25));
-      if (rules.last && wave.n >= rules.last) return finish(true);
+      if (rules.last && wave.n >= rules.last) return story ? nextStep() : finish(true);
       wave.rest = REST;
       sound("good");
       toast(`Wave ${wave.n} beaten! +${dollars(money)}`);
@@ -3623,7 +3704,7 @@
       s.bar.visible = !hidden && !dead && s.health < s.type.health;
       if (!s.bar.visible) return;
       const k = Math.max(0, s.health / s.type.health), long = s.long - 0.1;
-      s.bar.position.set(p.x, p.y + (kind === "man" ? 2.9 : s.type.crusher ? 11 : s.group.id === "hq" ? 5.6 : 2.2 + size * 0.5), p.z);
+      s.bar.position.set(p.x, p.y + (kind === "man" ? 2.9 : s.type.crusher ? 11 : ["hq", "factory"].includes(s.group.id) ? 5.6 : 2.2 + size * 0.5), p.z);
       s.bar.quaternion.copy(camera.quaternion);
       s.life.scale.set(long * k, 0.18, 1);
       s.life.position.x = (-long / 2) * (1 - k);
@@ -3642,7 +3723,8 @@
         updateZones();
         useParts(dt);
         if (inWaves()) updateWaves(dt);
-        if (!running) return true; // the last wave was beaten
+        if (story && running) updateStory();
+        if (!running) return true; // the last wave was beaten, or somebody talks
         if (mode !== "tutorial" && !inWaves() && clock >= (paydays + 1) * INCOME_TIME) payday();
         updateCrates(dt);
         for (const boss of robots()) for (const g of groupsOf(boss)) think(g, dt);
@@ -3712,9 +3794,9 @@
     const robots = () => BOSSES.filter((boss) => boss.on && boss.robot);
     function robotsBuy() {
       for (const boss of robots()) {
-        if (inWaves() && boss.team === enemy) continue; // they come in waves
+        if (noZones() && boss.team === enemy) continue; // they come in waves, or are already there
         // Save some money for building
-        const save = wantsOutpost(boss) ? BUILDS.outpost.price : !inWaves() && ZONES.some((zone) => !zone.fob) ? BUILDS.fob.price : 0;
+        const save = wantsOutpost(boss) ? BUILDS.outpost.price : !noZones() && ZONES.some((zone) => !zone.fob) ? BUILDS.fob.price : 0;
         boss.purse = robotShopping(boss, boss.purse - save) + save;
         boss.team.lastHurt = clock; // careful again, now that help has come
       }
@@ -3722,6 +3804,7 @@
 
     function newGame() {
       clearShots();
+      clearStory();
       clearCrates();
       jobs.forEach((job) => scene.remove(job.model));
       jobs = [];
@@ -3740,15 +3823,14 @@
       counted = newTally();
       if (mode && mode !== "guest") {
         if (inWaves()) { const home = homeSpot(player); putBuilding(ME, "hq", home.x, home.z); }
-        if (rules.kind === "base") buildFort(FOE);
-        if (rules.rich) FOE.purse += rules.rich;
+        if (rules.kind === "story") setStory(task);
       }
-      if (mode !== "guest") for (const boss of bossesOn()) { // the host sends the guest its troops
+      if (mode !== "guest" && !story) for (const boss of bossesOn()) { // the host sends the guest its troops
         if (inWaves() && boss.team === enemy) continue;
         const group = addGroup(boss, "soldiers");
         if (boss === ME) selected.add(group);
       }
-      ZONES.forEach((zone) => { zone.owner = zone.fob = null; zone.show(!inWaves()); });
+      ZONES.forEach((zone) => { zone.owner = zone.fob = null; zone.show(!noZones()); });
       updateZones();
     }
 
@@ -3818,6 +3900,7 @@
         map: mapFor(s?.map, items),
         upgrades: cleanUpgrades(s?.upgrades),
         campaign: Math.min(99, Math.max(0, Math.floor(Number(s?.campaign)) || 0)), // how many missions in the campaign are done
+        story: cleanStory(s?.story),
         waves: Math.min(9999, Math.max(0, Math.floor(Number(s?.waves)) || 0)), // the most waves you have survived
       };
     }
@@ -3859,6 +3942,12 @@
     }
     // The coins for each mission in the campaign. You get them the first time you finish it.
     const CAMPAIGN_PRIZES = [300, 400, 400, 500, 500, 600, 700, 800, 1000, 5000];
+    // That was the campaign in version 14. Now the campaign has stars: story = the stars of each mission, 1 = the first, 2 = the second and 4 = the third.
+    const STORY_PRIZES = [300, 300, 400, 500, 500, 600, 600, 700, 800, 800, 1000, 5000], BONUS_COINS = 150;
+    const starCoins = (i, k) => (k ? BONUS_COINS : STORY_PRIZES[i]);
+    const cleanStory = (list) => Object.fromEntries(STORY_PRIZES.map((_, i) => [i, list?.[i] & 7]).filter(([, stars]) => stars & 1));
+    const joinStory = (a, b) => cleanStory(STORY_PRIZES.map((_, i) => a[i] | b[i]));
+    const storyCoins = (list) => Object.entries(list).reduce((sum, [i, stars]) => sum + [0, 1, 2].reduce((a, k) => a + (stars & (1 << k) ? starCoins(i, k) : 0), 0), 0);
     const campaignCoins = (n) => CAMPAIGN_PRIZES.slice(0, n).reduce((a, b) => a + b, 0);
     const payFor = (list, pays) => Object.values(list).reduce((sum, done) => sum + pays.reduce((a, coins, i) => a + (done & (1 << i) ? coins : 0), 0), 0);
     const prizeCoins = ({ prizes, yearPrizes }) => payFor(prizes, PRIZES) + payFor(yearPrizes, [YEAR_PRIZE, YEAR_PRIZE, YEAR_PRIZE]);
@@ -3881,7 +3970,7 @@
     const lastName = username; // you are only logged in when the key has been found too, see start()
     username = "";
     let save = loadSave("");
-    const coins = () => save.earned + prizeCoins(save) + campaignCoins(save.campaign) - upgradeCoins(save.upgrades) - save.spent - save.owned.reduce((sum, id) => sum + save.paid[id], 0) - save.items.reduce((sum, id) => sum + ITEMS[id].price, 0);
+    const coins = () => save.earned + prizeCoins(save) + campaignCoins(save.campaign) + storyCoins(save.story) - upgradeCoins(save.upgrades) - save.spent - save.owned.reduce((sum, id) => sum + save.paid[id], 0) - save.items.reduce((sum, id) => sum + ITEMS[id].price, 0);
 
     let mqttLoading = null;
     function loadMqtt() {
@@ -4132,7 +4221,7 @@
       const paid = { ...a.paid, ...b.paid };
       for (const id of a.owned) if (b.owned.includes(id)) paid[id] = Math.min(a.paid[id], b.paid[id]);
       const when = ({ rolls }) => Date.parse(rolls.day.replaceAll("-", "/")) || 0, rolls = when(a) === when(b) ? { day: a.rolls.day, n: Math.max(a.rolls.n, b.rolls.n) } : when(a) > when(b) ? a.rolls : b.rolls;
-      return cleanSave({ ...joinDays(a, b), upgrades: joinUpgrades(a.upgrades, b.upgrades), campaign: Math.max(a.campaign, b.campaign), waves: Math.max(a.waves, b.waves), top: a.top.time > b.top.time ? a.top : b.top, by, paid, rolls, owned: [...a.owned, ...b.owned], skin: a.skin !== "blue" ? a.skin : b.skin, items: [...a.items, ...b.items], map: a.map !== "city" ? a.map : b.map });
+      return cleanSave({ ...joinDays(a, b), upgrades: joinUpgrades(a.upgrades, b.upgrades), campaign: Math.max(a.campaign, b.campaign), story: joinStory(a.story, b.story), waves: Math.max(a.waves, b.waves), top: a.top.time > b.top.time ? a.top : b.top, by, paid, rolls, owned: [...a.owned, ...b.owned], skin: a.skin !== "blue" ? a.skin : b.skin, items: [...a.items, ...b.items], map: a.map !== "city" ? a.map : b.map });
     }
     // A save written by version 9 has only sums. What it got from newer devices is taken away, so that nothing counts twice.
     const SENT_KEY = "commandArmySent:"; // set when wins counted by device have been on the server
@@ -4261,7 +4350,7 @@
     showSound();
 
     // ---------- The menu ----------
-    const SCREENS = ["welcome", "login", "secret", "main", "search", "dare", "help", "skins", "items", "level", "leave", "duo", "missions", "top", "upgrade", "waves", "campaign"];
+    const SCREENS = ["welcome", "login", "secret", "main", "search", "dare", "help", "skins", "items", "level", "leave", "duo", "missions", "top", "upgrade", "waves", "campaign", "brief"];
     function screen(name) {
       for (const id of SCREENS) $(`s-${id}`).hidden = id !== name;
       $("menu").hidden = !name;
@@ -4281,7 +4370,7 @@
       $("xp").lastChild.textContent = `Level ${level} · ${number(save.xp - from)} of ${number(to - from)} XP`;
       // The button lights up when there is something you can unlock right now.
       $("items").className = Object.keys(ITEMS).some((id) => lockOf(id) === "") ? "yes" : "";
-      $("campaign").textContent = `Campaign (${Math.min(save.campaign, CAMPAIGN.length)} of ${CAMPAIGN.length} done)`;
+      $("campaign").textContent = `Campaign (${missionsDone()} of ${CAMPAIGN.length} done)`;
       $("missions").textContent = `Missions (${PRIZES.filter((_, i) => missionDone(i)).length} of ${PRIZES.length} done today)`;
       if (!$("s-missions").hidden) showMissions();
       if (!$("s-skins").hidden) showSkins();
@@ -4505,7 +4594,7 @@
       navigator.storage?.persist?.().catch(() => {}); // asks the browser not to forget you
       save = loadSave(username);
       if (old) save = joinSaves(save, old);
-      save = cleanSave({ ...save, ...joinDays(save, before), upgrades: joinUpgrades(save.upgrades, before.upgrades), campaign: Math.max(save.campaign, before.campaign), waves: Math.max(save.waves, before.waves), paid: { ...before.paid, ...save.paid }, owned: [...save.owned, ...before.owned], skin: before.skin !== "blue" ? before.skin : save.skin, items: [...save.items, ...before.items], map: before.map !== "city" ? before.map : save.map });
+      save = cleanSave({ ...save, ...joinDays(save, before), upgrades: joinUpgrades(save.upgrades, before.upgrades), campaign: Math.max(save.campaign, before.campaign), story: joinStory(save.story, before.story), waves: Math.max(save.waves, before.waves), paid: { ...before.paid, ...save.paid }, owned: [...save.owned, ...before.owned], skin: before.skin !== "blue" ? before.skin : save.skin, items: [...save.items, ...before.items], map: before.map !== "city" ? before.map : save.map });
       if (COUNTS.some((k) => before[k])) addWon(save, before);
       store.set(SAVE_KEY, "null");
       keepSave();
@@ -4792,6 +4881,10 @@
         toast(inWaves() ? `You and ${MATE.name} defend the base together!` : duo ? `You and ${MATE.name} against ${foeName}!` : `You're up against ${foeName}, level ${foe.foeLevel}!`);
         robotsBuy();
       }
+      if (story) {
+        if (rules.zones) robotsBuy();
+        return nextStep();
+      }
       openShop(foe.text ? foe.text : inWaves() ? `Defend your base with ${MATE.name}! Buy troops here, and build walls, wire, mines and towers with the buttons on the map.` : duo ? `You and ${MATE.name} against ${foeName}. Your friend's troops have green rings. You share zones and points, but not money. First to ${WIN_POINTS} points wins!` : kind === "robot" && foeName ? `Nobody else is online right now. You're up against the robot ${foeName}. Take many zones! First to ${WIN_POINTS} points wins.` : kind === "robot" ? `${FOE.level.name} robot. Take many zones! First to ${WIN_POINTS} points wins. You already have four soldiers. Buy more!` : `You're up against ${foeName}, level ${foe.foeLevel}. Take many zones! First to ${WIN_POINTS} points wins. Hurry!`);
     }
 
@@ -4835,17 +4928,20 @@
     const WAVE_COINS = 100, WAVE_XP = 10, AGAIN_COINS = 100;
     function finishMission(won, why, left, was, time) {
       const waves = !inWaves() ? 0 : won ? wave.n : survived(), before = levelOf(save.xp), played = clock >= LOSS_TIME;
-      let xp = 0, paid = 0, text;
+      let xp = 0, paid = 0, got = 0, text;
       if (task) {
-        const { number: at, name } = task, first = won && save.campaign === at;
-        xp = won ? 60 + at * 10 : left || !played ? 0 : 10;
-        paid = won ? (first ? CAMPAIGN_PRIZES[at] : AGAIN_COINS) : 0;
+        const { number: at } = task, first = won && !starOf(at, 0), had = save.story[at] || 0;
+        got = won ? (1 | (gotBonus(task.bonus[0]) ? 2 : 0) | (gotBonus(task.bonus[1]) ? 4 : 0)) & ~had : 0; // the new stars
+        xp = won ? (first ? 80 + at * 10 : 40) : left || !played ? 0 : 10;
+        paid = won && !got ? AGAIN_COINS : 0;
+        const stars = [0, 1, 2].reduce((sum, k) => sum + (got & (1 << k) ? starCoins(at, k) : 0), 0);
         changeSave((s) => {
           s.xp += xp;
-          if (first) s.campaign = at + 1; // that pays the prize, see campaignCoins
-          else s.earned += paid;
+          s.earned += paid;
+          if (got) s.story = { ...s.story, [at]: had | got }; // that pays, see storyCoins
         });
-        text = won ? `Mission ${at + 1}, ${name}, is done! ${first && at + 1 === CAMPAIGN.length ? "You finished the whole campaign! " : ""}` : `${why}Try mission ${at + 1} again! `;
+        paid += stars;
+        text = why;
       } else {
         xp = waves * WAVE_XP;
         paid = waves * WAVE_COINS;
@@ -4857,44 +4953,392 @@
       const level = levelOf(save.xp);
       result(won ? "You won!" : task ? "You lost!" : "Your base fell!", `${level > before ? `You reached level ${level}! ` : ""}${text}${paid ? `You got ${number(paid)} coins and ${xp} XP. ` : xp ? `You got ${xp} XP. ` : ""}It took ${time} and you beat ${beatenBy(ME)} enemies.${newPrizes ? ` Missions gave you ${number(newPrizes)} coins!` : ""}`);
       newPrizes = 0;
-      if (task) { showCampaign(); screen("campaign"); $("campaign-note").textContent = `${won ? "You won!" : "You lost!"} ${$("result").textContent}`; }
+      if (!task) return;
+      const { number: at, end } = task;
       task = null;
+      clearStory();
+      showBrief(at, { won, got, text: $("result").textContent });
+      $("result").hidden = true;
+      if (won) talk(end);
     }
 
     // ---------- The campaign ----------
-    // Ten missions in order, against harder and harder robots. The last one is the Giant. Every map can be used here, also those you have not unlocked.
+    // A story in twelve missions and four chapters. A mission has steps, one after the other:
+    //   visit = go to all the spots. A spot is [x, z] or [x, z, what is there], where that is "plans" or troops in a cage that join you.
+    //            You have to beat the guards next to it first.
+    //   bring = everyone you freed, or who carries plans, has to come to the spot. If they all die, you lose.
+    //   destroy = destroy everything in the list, [id, x, z]. late = it comes when the step starts. fort = the big red base.
+    //   escort = bring "vip" to the spot alive. "rescued" is the last group you freed.
+    //   take = own that many zones. hold = survive that many waves at your base (boss = how strong the Giant in the last one is).
+    // send = enemies who come for you when the step starts. say = what people say first: [who, text].
+    // guards = [x, z, troops ...] who stay at their place until you come close. tough = how strong the enemies are.
+    // bonus = two extra stars: time = done within so many seconds, lose = lose that many groups at most, base = percent left of your base.
+    const HOME = [0, 45];
     const CAMPAIGN = [
-      { name: "First fight", map: "city", level: "easy", rules: { kind: "points", goal: 40 }, goal: "Be the first to 40 zone points." },
-      { name: "Hold the line", map: "city", level: "easy", rules: { kind: "waves", last: 4 }, goal: "Defend your base. Survive 4 waves." },
-      { name: "Into the jungle", map: "jungle", level: "easy", rules: { kind: "points", goal: 80 }, goal: "Be the first to 80 zone points." },
-      { name: "Smash the base", map: "city", level: "medium", rules: { kind: "base", goal: 100 }, goal: "Destroy the red base before the enemy gets 100 points." },
-      { name: "Cold front", map: "winter", level: "medium", rules: { kind: "points", goal: 100 }, goal: "Be the first to 100 zone points." },
-      { name: "Night watch", map: "night", level: "medium", rules: { kind: "waves", last: 7 }, goal: "Defend your base in the dark. Survive 7 waves." },
-      { name: "Battle at sea", map: "sea", level: "medium", rules: { kind: "points", goal: 120, rich: 1000 }, goal: "Be the first to 120 zone points. The enemy starts with more money." },
-      { name: "The fortress", map: "jungle", level: "hard", rules: { kind: "base", goal: 100 }, goal: "A pro defends the red base. Destroy it before the enemy gets 100 points." },
-      { name: "No mercy", map: "night", level: "hard", rules: { kind: "points", goal: 100, rich: 2000 }, goal: "Beat a pro who starts with more money. First to 100 zone points." },
-      { name: "The Giant", map: "city", level: "hard", rules: { kind: "waves", last: 6, boss: 0.7 }, goal: "Survive 5 waves. Then a gigantic tank comes for your base!" },
-    ].map((m, number) => ({ ...m, number }));
-    let task = null; // the one you play now
+      { chapter: "The desert", name: "First orders", map: "city", tough: 0.8, start: ["soldiers", "light"], bonus: [{ time: 150 }, { lose: 0 }],
+        brief: "Iron Fist and the red army have taken the desert town. You are our new commander. Show us what you can do!",
+        guards: [[0, -24, "soldiers"], [12, -34, "soldiers"]],
+        steps: [
+          { visit: [[0, 12]], text: "Move your troops to the yellow light", say: [["stone", "Welcome, Commander! I'm Captain Stone. Tap your troops, and then tap where they should go."]] },
+          { destroy: [["radar", 0, -32]], text: "Destroy the red radar", say: [["stone", "Good! See the red radar in the north? It tells Iron Fist where we are. Blow it up!"]] },
+          { destroy: [["light", -12, -50], ["soldiers", 12, -50]], late: true, text: "Beat the red army", say: [["fist", "Hey! Who is playing with my radar?"], ["stone", "They are coming! Tap the Buy button if you need more troops."]] },
+        ], end: [["fist", "Who dares to touch MY radar? You will be sorry, little commander!"]] },
+      { chapter: "The desert", name: "Locked up", map: "city", tough: 0.8, start: ["soldiers", "soldiers", "light"], bonus: [{ time: 240 }, { lose: 1 }],
+        brief: "Iron Fist has locked up our friends in two cages. Get them out and bring everyone home.",
+        guards: [[-50, -9, "soldiers", "mg"], [50, 4, "soldiers", "bike"], [0, -4, "soldiers"]],
+        steps: [
+          { visit: [[-50, 0, "bazooka"], [50, -6, "commando"]], text: "Open the cages", say: [["stone", "Two cages, two groups of friends. Go up to a cage to open it. Then they fight for you!"]] },
+          { bring: HOME, text: "Bring our friends home", send: ["soldiers", "light", "bike"], say: [["fist", "They are escaping! Get them!"], ["stone", "Our friends have a yellow arrow above them. Bring them home alive!"]] },
+        ], end: [["stone", "Everyone is home. They will never forget this."]] },
+      { chapter: "The desert", name: "Eyes in the sky", map: "city", tough: 0.9, start: ["heavy", "bazooka", "soldiers"], bonus: [{ time: 270 }, { lose: 1 }],
+        brief: "Three radars guide the red helicopters. Without them Iron Fist is blind. Towers guard them, so be careful.",
+        guards: [[-52, -12, "soldiers"], [52, -10, "light"], [6, -40, "soldiers", "bazooka"]],
+        extra: [["outpost", -44, -6], ["outpost", 45, -8], ["outpost", -6, -36]],
+        steps: [
+          { destroy: [["radar", -50, -5], ["radar", 51, -3], ["radar", 0, -44]], text: "Destroy the three radars", say: [["stone", "Choose the order yourself. Tanks can shoot at the towers from far away."]] },
+          { destroy: [["scout", -20, -50], ["scout", 20, -50]], late: true, text: "Shoot down the helicopters", say: [["fist", "My beautiful radars! Helicopters, ATTACK!"], ["stone", "Bazookas are good against helicopters. You can buy more with the Buy button."]] },
+        ], end: [["stone", "The sky is ours! But Iron Fist will want revenge."]] },
+      { chapter: "The desert", name: "Hold the line", map: "city", start: ["soldiers", "light"], bonus: [{ base: 90 }, { lose: 3 }],
+        brief: "The red army is on its way to our base. Build walls and towers, and don't let them through!",
+        steps: [
+          { hold: 4, text: "Survive 4 waves", say: [["stone", "You have 40 seconds before they come. Tap Wall, Wire, Mine or Tower, and then the ground."], ["stone", "Buy troops too. If they destroy our base, it's over."]] },
+          { destroy: [["heavy", 0, -45]], late: true, text: "Beat the red officer's tank", say: [["fist", "Useless! I'm sending my best officer!"]] },
+        ], end: [["stone", "We found a note in the officer's tank. It says: \"The GIANT is almost ready.\" What does that mean?"]] },
+      { chapter: "The jungle", name: "Secret plans", map: "jungle", tough: 0.9, start: ["bike", "soldiers", "scout"], bonus: [{ time: 240 }, { lose: 1 }],
+        brief: "What is the Giant? The answer is in three red cases, hidden in the jungle. Take them before Iron Fist moves them.",
+        guards: [[-78, 1, "soldiers", "sniper"], [44, 23, "soldiers", "bike"], [30, -36, "light", "soldiers"], [0, 0, "mg"]],
+        steps: [
+          { visit: [[-78, 9, "plans"], [44, 31, "plans"], [30, -28, "plans"]], text: "Take the secret cases", say: [["stone", "Three cases. Small and fast troops are perfect here."]] },
+          { bring: HOME, text: "Bring the plans home", send: ["jeep", "soldiers", "scout"], say: [["fist", "THIEVES! Bring back my plans!"], ["stone", "The troops with a yellow arrow carry the plans. Bring them home. Run, Commander!"]] },
+        ], end: [["stone", "These drawings show a tank as big as a house. Only one engineer can build it: Nova. We have to find Nova."]] },
+      { chapter: "The jungle", name: "Smash the base", map: "jungle", start: ["heavy", "light", "bazooka", "soldiers"], bonus: [{ time: 330 }, { lose: 2 }],
+        brief: "The red jungle base stands between us and the mountains. Break through the walls and take it down.",
+        guards: [[-22, -36, "soldiers", "bazooka"], [22, -36, "light", "soldiers"], [0, -28, "mg"]],
+        steps: [
+          { destroy: [["camp", -44, -30], ["camp", 30, -28]], text: "Destroy the two camps", say: [["stone", "The camps send help to the base. Take them out first."]] },
+          { fort: true, destroy: [], text: "Destroy the red base", send: ["light", "soldiers"], say: [["stone", "Now the base! Your troops shoot their way through walls by themselves."]] },
+        ], end: [["fist", "You are starting to annoy me. Nova is far away in the snow. You will never get there!"]] },
+      { chapter: "The snow", name: "The convoy", map: "winter", start: ["light", "soldiers", "jeep"], bonus: [{ time: 270 }, { lose: 1 }],
+        brief: "Our friends in the mountains have no food and no ammo. Bring them a truck. Iron Fist's men wait along the road.",
+        guards: [[0, 6, "soldiers"], [-46, -4, "soldiers", "bazooka"], [-84, -14, "light", "soldiers"]],
+        steps: [
+          { escort: [-88, -44], vip: "truck", text: "Bring the truck to the yellow light", say: [["stone", "The truck has no gun. Send your troops first, and the truck after them. Don't lose it!"]] },
+          { destroy: [["light", -30, -50], ["soldiers", -40, -50], ["soldiers", -50, -52]], late: true, text: "Protect our friends", say: [["stone", "They followed us! Stop them!"]] },
+        ], end: [["stone", "Our friends say that they saw Nova, locked up in the Night city."]] },
+      { chapter: "The snow", name: "Frozen money", map: "winter", zones: true, level: "medium", start: ["soldiers", "light", "digger"], bonus: [{ time: 270 }, { lose: 3 }],
+        brief: "The Giant costs a lot of money, and Iron Fist gets it from the zones here. Take them from him!",
+        steps: [
+          { take: 2, text: "Own 2 zones", say: [["stone", "Drive the digger to a zone and build a FOB. Then the zone is ours."]] },
+          { take: 4, text: "Own 4 zones at the same time", say: [["stone", "Great! Now we need four. Buy more diggers, and destroy the red FOBs."]] },
+        ], end: [["fist", "My money! But you are too late. The Giant's guns are already on a ship."]] },
+      { chapter: "The coast", name: "Storm at sea", map: "sea", items: ["boat", "sub", "speed"], start: ["boat", "boat", "sub", "heavy", "soldiers"], bonus: [{ time: 330 }, { lose: 2 }],
+        brief: "The guns for the Giant come by sea. Sink the ships, and then blow up the camp where they wait for them.",
+        guards: [[-10, -40, "soldiers", "bazooka"], [38, -24, "light", "soldiers"]],
+        steps: [
+          { destroy: [["boat", 80, -8], ["speed", 86, -20], ["speed", 78, -30], ["boat", 82, -44], ["sub", 88, -50]], text: "Sink the five ships", say: [["stone", "We lent you two gunboats and a submarine. You can buy more if you need them."]] },
+          { destroy: [["camp", 0, -42], ["radar", 36, -36]], text: "Destroy the camp and the radar", send: ["scout"], say: [["stone", "The ships are gone! Now the camp on land. Use the bridges to get across the river."]] },
+        ], end: [["fist", "NO! Never mind. Nova will build new guns. She has no choice."]] },
+      { chapter: "The Night city", name: "In the dark", map: "night", start: ["commando", "commando", "jeep"], bonus: [{ time: 270 }, { lose: 1 }],
+        brief: "Nova is locked up in the Night city. Free Nova and come home together. Without Nova we can't stop the Giant.",
+        guards: [[50, -40, "soldiers", "mg"], [38, -2, "soldiers"], [0, -8, "light"]],
+        extra: [["outpost", 60, -32]],
+        steps: [
+          { visit: [[50, -33, "medic"]], text: "Free Nova", say: [["stone", "Quiet now. The commandos are the best we have. Nova is in the cage in the east."]] },
+          { escort: HOME, vip: "rescued", text: "Bring Nova home alive", send: ["soldiers", "bike"], say: [["nova", "Thank you! I'm Nova. I had to build the Giant, but I know its secret!"], ["fist", "NOVA IS GONE! FIND HER!"]] },
+        ], end: [["nova", "The Giant is slow and can't shoot at everything at once. Attack it from all sides! But first, let's break the factories."]] },
+      { chapter: "The Night city", name: "The factories", map: "night", tough: 1.1, start: ["heavy", "heavy", "bazooka", "commando", "scout"], bonus: [{ time: 390 }, { lose: 3 }],
+        brief: "Three factories make parts for the Giant. Every one we destroy makes it weaker. They are full of guards.",
+        guards: [[-50, -10, "light", "soldiers"], [50, -8, "heavy", "soldiers"], [0, -30, "mg", "bazooka", "light"]],
+        extra: [["tower", -42, -4], ["tower", 43, -6], ["outpost", 8, -36], ["outpost", -8, -36]],
+        steps: [
+          { destroy: [["factory", -50, -2], ["factory", 52, 0]], text: "Destroy the two outer factories", say: [["nova", "The outer factories make the wheels and the armor."]] },
+          { destroy: [["factory", 0, -44]], text: "Destroy the last factory", send: ["attack", "light", "soldiers", "soldiers"], say: [["fist", "STOP THEM! All troops, ATTACK!"], ["nova", "The last one makes the engine. Go, go, go!"]] },
+        ], end: [["fist", "Too late, little commander. The Giant is awake. And it is coming for YOU."]] },
+      { chapter: "The Night city", name: "THE GIANT", map: "city", start: ["heavy", "bazooka", "soldiers"], bonus: [{ base: 50 }, { lose: 5 }],
+        brief: "This is it. The Giant is on its way to our base, with the whole red army in front of it. Everything ends here.",
+        steps: [
+          { hold: 5, boss: 0.6, text: "Stop the red army and the Giant", say: [["stone", "Four waves, and then the Giant. Build everything you can!"], ["nova", "Remember: send ALL your troops at the Giant at the same time!"]] },
+          { destroy: [["giant", 0, -40], ["scout", -14, -44], ["scout", 14, -44]], late: true, text: "Stop Iron Fist!", say: [["fist", "MY GIANT! Then I will do it myself, in my own helicopter!"], ["stone", "That's him! Don't let him get away!"]] },
+        ], end: [["fist", "I give up! I give up! Just don't tell my mom ..."], ["stone", "We did it! The land is free, thanks to you, Commander!"], ["nova", "And I will never build a tank again. Maybe an ice cream car!"]] },
+    ].map((m, number) => ({ ...m, number, rules: { kind: "story", zones: !!m.zones } }));
+    const PEOPLE = { stone: "Captain Stone", nova: "Nova", fist: "Iron Fist" };
+    const faces = {};
+    function faceOf(who) {
+      if (!faces[who]) {
+        const [picture] = photos([[{ clothes: who === "fist" ? RED : who === "nova" ? { cloth: "#e9e4d6", dark: "#8a6fc0", light: "#b79af0" } : SKINS.blue, shapes: {} }, who === "nova" ? "medic" : who === "fist" ? "commando" : "soldiers", true]], 0.45);
+        faces[who] = picture;
+      }
+      return faces[who];
+    }
+    // People talk, one line at a time. The match waits meanwhile.
+    let lines = [], afterTalk = null;
+    function talk(list, then) {
+      lines = [...(list || [])];
+      afterTalk = then;
+      nextLine();
+    }
+    function nextLine() {
+      const line = lines.shift();
+      $("speech").hidden = !line;
+      if (!line) { const then = afterTalk; afterTalk = null; return then?.(); }
+      const [who, text] = line;
+      $("speech").className = who;
+      $("speech-face").src = faceOf(who);
+      $("speech-name").textContent = PEOPLE[who];
+      $("speech-text").textContent = text;
+      $("speech-go").textContent = lines.length ? "Next" : "OK!";
+      sound("buy");
+    }
+    $("speech-go").addEventListener("click", nextLine);
+
+    const cageShape = make(() => {
+      box(5, 0.2, 5, "#4a4640", 0, 0.1, 0);
+      box(5, 0.2, 5, "#4a4640", 0, 3.2, 0);
+      for (let k = 0; k < 7; k++) for (const side of [-1, 1]) { box(0.13, 3, 0.13, "#8f9296", (k - 3) * 0.8, 1.7, side * 2.4); box(0.13, 3, 0.13, "#8f9296", side * 2.4, 1.7, (k - 3) * 0.8); }
+    });
+    const caseShape = make(() => {
+      box(2, 1.4, 0.7, "#b23a2c", 0, 1, 0);
+      box(2.06, 0.16, 0.76, "#7a271e", 0, 1, 0);
+      box(0.7, 0.14, 0.2, "#1f2224", 0, 1.95, 0);
+      for (const x of [-0.6, 0.6]) box(0.26, 0.26, 0.8, "#ffd24a", x, 1.1, 0);
+    });
+    const goalShape = new THREE.CylinderGeometry(0.9, 0.9, 40, 12, 1, true).translate(0, 20, 0), goalPaint = new THREE.MeshBasicMaterial({ color: "#ffe45c", transparent: true, opacity: 0.38, depthWrite: false, side: THREE.DoubleSide });
+    const goalRing = new THREE.RingGeometry(3.4, 4.2, 40).rotateX(-Math.PI / 2), goalRingPaint = new THREE.MeshBasicMaterial({ color: "#ffe45c", transparent: true, opacity: 0.9, depthTest: false });
+    // The yellow lights show where to go.
+    const goalBeams = Array.from({ length: 4 }, () => {
+      const light = new THREE.Group(), ring = new THREE.Mesh(goalRing, goalRingPaint);
+      ring.position.y = 0.13;
+      ring.renderOrder = 3;
+      light.add(new THREE.Mesh(goalShape, goalPaint), ring);
+      light.visible = false;
+      scene.add(light);
+      return light;
+    });
+
+    const arrowShape = new THREE.ConeGeometry(0.8, 1.5, 4).rotateX(Math.PI), arrowPaint = new THREE.MeshBasicMaterial({ color: "#ffe45c" });
+    const goalArrows = Array.from({ length: 4 }, () => {
+      const arrow = new THREE.Mesh(arrowShape, arrowPaint);
+      arrow.visible = false;
+      scene.add(arrow);
+      return arrow;
+    });
+    function showArrows() {
+      const list = story ? [story.vip, ...story.carry].filter((g, i, all) => g?.units.length && all.indexOf(g) === i) : [];
+      goalArrows.forEach((arrow, i) => {
+        arrow.visible = !!list[i];
+        if (!list[i]) return;
+        const p = middle(list[i].units);
+        arrow.position.set(p.x, (list[i].units[0].model.position.y || 0) + 5 + Math.sin(clock * 5) * 0.4, p.z);
+        arrow.rotation.y = clock * 2;
+      });
+    }
+
+    const openSpot = (x, z, pad = BIG_PAD) => squareAt(nearestOpen({ x, z }, pad));
+    // Puts an enemy group or building on the map
+    function placeFoe(id, x, z) {
+      if (BUILDS[id]) { const p = openSpot(x, z); return putBuilding(FOE, id, p.x, p.z); }
+      const group = addGroup(FOE, id), spots = spread(group.units, { x, z });
+      for (const u of group.units) { u.model.position.x = spots.get(u).x; u.model.position.z = spots.get(u).z; u.model.rotation.y = 0; }
+      return group;
+    }
+    function clearStory() {
+      story?.things.forEach((thing) => scene.remove(thing));
+      goalBeams.forEach((light) => { light.visible = false; });
+      story = null;
+      showArrows();
+      lines = [];
+      afterTalk = null;
+      $("speech").hidden = true;
+      if (document.body.classList.contains("told")) { $("guide").hidden = true; document.body.classList.remove("told"); }
+    }
+    // Puts everything for a mission on the map
+    function setStory(m) {
+      story = { m, at: -1, spots: [], targets: [], placed: new Map(), things: [], vip: null, rescued: null, carry: [], lost: 0, forStep: m.steps[0] };
+      FOE.tough = m.tough || 1;
+      FOE.brave = m.zones ? 0 : Infinity;
+      ME.items = [...new Set([...save.items, ...(m.items || [])])];
+      if (m.steps.some((s) => s.hold)) { const p = homeSpot(player); putBuilding(ME, "hq", p.x, p.z); }
+      for (const id of m.start) selected.add(addGroup(ME, id));
+      for (const [id, x, z] of m.extra || []) placeFoe(id, x, z);
+      for (const s of m.steps) {
+        if (s.fort) { buildFort(FOE); story.placed.set(s, [enemy.groups.find((g) => g.id === "hq")]); }
+        else if (s.destroy && !s.late) story.placed.set(s, s.destroy.map(([id, x, z]) => {
+          const group = placeFoe(id, x, z);
+          if (group.type.speed) group.guard = { x, z };
+          return group;
+        }));
+      }
+      for (const [x, z, ...ids] of m.guards || []) for (const id of ids) placeFoe(id, x, z).guard = { x, z };
+      if (m.zones) addGroup(FOE, "soldiers");
+      document.body.classList.add("told");
+      $("guide").hidden = false;
+    }
+    function nextStep() {
+      const { m } = story, s = m.steps[(story.at += 1)];
+      rules = m.rules;
+      story.spots = story.targets = [];
+      story.vip = null;
+      if (!s) return finish(true);
+      running = false;
+      if (s.visit) story.spots = s.visit.map(([x, z, what]) => {
+        const p = openSpot(x, z), things = [];
+        if (what === "plans") things.push(new THREE.Mesh(caseShape, paint));
+        else if (what) {
+          things.push(new THREE.Mesh(cageShape, paint));
+          for (let i = 0; i < TYPES[what].count; i++) { const { model } = makeModel(ME, what); model.userData.side = (i - (TYPES[what].count - 1) / 2) * 1.2; things.push(model); }
+        }
+        for (const thing of things) { thing.position.set(p.x + (thing.userData.side || 0), 0.1, p.z); scene.add(thing); }
+        story.things.push(...things);
+        return { ...p, what, things, done: false };
+      });
+      if (s.bring) story.spots = [openSpot(...s.bring)];
+      if (s.escort) {
+        story.spots = [openSpot(...s.escort)];
+        story.vip = s.vip === "rescued" ? story.rescued : addGroup(ME, s.vip);
+      }
+      if (s.destroy) story.targets = story.placed.get(s) || s.destroy.map((what) => placeFoe(...what));
+      for (const id of s.send || []) sendAttackers(id);
+      if (s.hold) {
+        rules = { kind: "waves", last: s.hold, boss: s.boss };
+        wave = { n: 0, rest: 40, left: 0, since: 0, next: 0, queue: [] };
+      } else if (paydays < Math.floor(clock / INCOME_TIME)) paydays = Math.floor(clock / INCOME_TIME); // no money for the time in the waves
+      if (story.at) sound("good");
+      showStory();
+      talk(s.say, () => { if (story?.m === m && mode) { running = true; if (goals()[0]) lookAt(goals()[0], Infinity); redraw(); } });
+    }
+    // The places the yellow lights show
+    const goals = () => (story.targets.length ? story.targets.filter((g) => g.units.length).map((g) => pick(middle(g.units))) : story.spots.filter((spot) => !spot.done));
+    function showStory() {
+      const { m, at, spots, targets } = story, s = m.steps[at];
+      if (!s) return;
+      const count = s.take ? [zonesOf(player), s.take] : targets.length > 1 ? [targets.filter((g) => !g.units.length).length, targets.length] : s.visit && spots.length > 1 ? [spots.filter((spot) => spot.done).length, spots.length] : null;
+      setText("guide-step", `Goal ${at + 1}/${m.steps.length}`);
+      setText("guide-text", `${s.text}${count ? ` (${count[0]} of ${count[1]})` : ""}`);
+      const list = goals();
+      showArrows();
+      goalBeams.forEach((light, i) => {
+        light.visible = !!list[i];
+        if (!list[i]) return;
+        light.position.set(list[i].x, 0, list[i].z);
+        light.children[1].scale.setScalar(1 + Math.sin(clock * 4) * 0.12);
+      });
+      for (const spot of spots) if (spot.what === "plans") spot.things[0].rotation.y = clock * 1.5;
+    }
+    // Is the step done?
+    function updateStory() {
+      const { m, at, spots, targets, vip } = story, s = m.steps[at], mine = alive(player).filter((u) => u.type.speed && u.health > 0);
+      if (!m.zones) for (const u of alive(enemy)) if (u.type.weapon.ammo) u.ammo = u.type.weapon.ammo; // they have nowhere to get more
+      const close = (u, spot, room) => Math.hypot(u.model.position.x - spot.x, u.model.position.z - spot.z) < room;
+      if (s.visit) for (const spot of spots) if (!spot.done && mine.some((u) => close(u, spot, spot.what ? 5.5 : 7))) {
+        const by = mine.find((u) => close(u, spot, 7)).group;
+        if (spot.what && alive(enemy).some((u) => close(u, spot, 17))) {
+          if (!(spot.told > clock)) { spot.told = clock + 6; toast("Beat the enemies here first!"); }
+          continue;
+        }
+        spot.done = true;
+        spot.things.forEach((thing) => scene.remove(thing));
+        if (!spot.what) continue;
+        sound("money");
+        if (spot.what === "plans") { if (!story.carry.includes(by)) story.carry.push(by); toast("You got a secret case!"); continue; }
+        const group = (story.rescued = addGroup(ME, spot.what)), places = spread(group.units, spot);
+        for (const u of group.units) { u.model.position.x = places.get(u).x; u.model.position.z = places.get(u).z; }
+        story.carry.push(group);
+        toast("Free! They fight for you now.");
+      }
+      showStory();
+      if (s.escort && !vip?.units.length) return finish(false, s.vip === "rescued" ? "Nova didn't make it home. " : "The truck was destroyed. ");
+      const carry = story.carry.filter((g) => g.units.length);
+      if (s.bring && !carry.length) return finish(false, "Nobody made it home. ");
+      const done = s.bring ? carry.every((g) => g.units.some((u) => close(u, spots[0], 11))) : s.visit ? spots.every((spot) => spot.done) : s.escort ? vip.units.some((u) => close(u, spots[0], 11)) : s.take ? zonesOf(player) >= s.take : s.destroy ? targets.every((g) => !g.units.length) : false; // hold: see waveOver
+      if (done) nextStep();
+    }
+    // Guards stay at their place. When someone comes close they attack, and then they go back.
+    function standGuard(group, foes) {
+      const { units, type, guard } = group, far = (f) => Math.hypot(f.model.position.x - guard.x, f.model.position.z - guard.z);
+      const prey = foes.filter((f) => type.weapon.vs[f.type.kind] && far(f) < 32).sort((a, b) => far(a) - far(b))[0], here = middle(units);
+      if (prey) {
+        const p = prey.model.position, d = Math.hypot(p.x - here.x, p.z - here.z), room = type.range * 0.7;
+        if (d > room + 3 || !canSee(postOf(units[0]), postOf(prey))) goToGround(units, { x: p.x + ((here.x - p.x) / (d || 1)) * Math.min(d, room) * 0.8, z: p.z + ((here.z - p.z) / (d || 1)) * Math.min(d, room) * 0.8 });
+        else for (const u of units) u.route = [];
+      } else if (far(units[0]) > 9 && !units.some((u) => u.route.length)) goToGround(units, guard);
+    }
+    $("guide").addEventListener("click", () => { if (story && running && goals()[0]) lookAt(goals()[0], Infinity); });
+
+    // Stars: the first for finishing, the others for the two extra goals
+    let task = null; // the mission you play now
+    const starOf = (i, k) => !!((save.story[i] || 0) & (1 << k));
+    const isOpen = (i) => i === 0 || starOf(i - 1, 0);
+    const missionsDone = () => CAMPAIGN.filter((_, i) => starOf(i, 0)).length;
+    const bonusText = (b) => (b.time ? `Finish within ${Math.floor(b.time / 60)} min${b.time % 60 ? ` ${b.time % 60} s` : ""}` : b.base ? `Keep at least ${b.base}% of your base` : b.lose ? `Lose at most ${b.lose} ${b.lose === 1 ? "group" : "groups"}` : "Don't lose any groups");
+    const gotBonus = (b) => (b.time ? clock <= b.time : b.base ? story.base >= b.base : story.lost <= b.lose);
+    // Where the missions are on the map, in parts of its width and height
+    const MAP_SPOTS = [[0.14, 0.93], [0.38, 0.87], [0.64, 0.92], [0.86, 0.83], [0.66, 0.71], [0.38, 0.66], [0.13, 0.57], [0.3, 0.44], [0.6, 0.47], [0.87, 0.37], [0.6, 0.24], [0.3, 0.12]];
+    function storyMap() {
+      const c = document.createElement("canvas"), g = c.getContext("2d"), rand = seeded(777);
+      c.width = 440;
+      c.height = 620;
+      const land = (color, points) => { g.fillStyle = color; g.beginPath(); points.forEach(([x, y]) => g.lineTo(x, y)); g.fill(); };
+      const dots = (n, x, y, w, h, draw) => { for (let k = 0; k < n; k++) draw(x + rand() * w, y + rand() * h); };
+      land("#c9b283", [[0, 480], [150, 495], [300, 480], [440, 440], [440, 620], [0, 620]]);
+      land("#5f8a3f", [[130, 385], [300, 395], [440, 360], [440, 442], [300, 484], [150, 498], [0, 482], [0, 420]]);
+      land("#e4ebef", [[0, 230], [180, 245], [210, 300], [190, 390], [130, 388], [0, 422]]);
+      land("#4e93b8", [[180, 245], [440, 270], [440, 362], [300, 397], [188, 392], [210, 300]]);
+      land("#1d2747", [[0, 0], [440, 0], [440, 272], [180, 247], [0, 232]]);
+      dots(26, 0, 505, 430, 110, (x, y) => { g.fillStyle = "rgba(150,120,75,0.35)"; g.beginPath(); g.ellipse(x, y, 13, 4, 0, 0, 7); g.fill(); });
+      dots(60, 0, 402, 440, 74, (x, y) => { g.fillStyle = rand() < 0.5 ? "#3f6e2c" : "#4d7d34"; g.beginPath(); g.arc(x, y, 6 + rand() * 5, 0, 7); g.fill(); });
+      dots(11, 4, 270, 150, 110, (x, y) => { land("#9fb0bb", [[x, y - 24], [x + 20, y + 10], [x - 20, y + 10]]); land("#fff", [[x, y - 24], [x + 8, y - 10], [x - 8, y - 10]]); });
+      dots(26, 215, 285, 215, 80, (x, y) => { g.strokeStyle = "rgba(255,255,255,0.4)"; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 5, 3.4, 6); g.stroke(); });
+      dots(34, 0, 25, 430, 190, (x, y) => { const h = 16 + rand() * 34; g.fillStyle = "#2f3d68"; g.fillRect(x, y, 15, h); g.fillStyle = "#ffd76a"; for (let k = 5; k < h - 4; k += 7) if (rand() < 0.6) g.fillRect(x + (rand() < 0.5 ? 3 : 9), y + k, 3, 3); });
+      g.setLineDash([9, 8]);
+      g.lineCap = "round";
+      for (const [color, width] of [["rgba(20,24,20,0.5)", 9], ["#fff4cf", 4]]) {
+        g.strokeStyle = color;
+        g.lineWidth = width;
+        g.beginPath();
+        MAP_SPOTS.forEach(([x, y]) => g.lineTo(x * 440, y * 620));
+        g.stroke();
+      }
+      return c.toDataURL();
+    }
     function showCampaign() {
-      $("campaign-note").textContent = save.campaign >= CAMPAIGN.length ? "You finished the whole campaign!" : "Win a mission to open the next one.";
-      $("campaign-list").replaceChildren(...CAMPAIGN.map((m, i) => {
-        const button = document.createElement("button"), title = document.createElement("b"), goal = document.createElement("small"), prize = document.createElement("i"), open = i <= save.campaign;
+      const total = CAMPAIGN.reduce((sum, _, i) => sum + [0, 1, 2].filter((k) => starOf(i, k)).length, 0);
+      $("campaign-note").textContent = `${total} of ${CAMPAIGN.length * 3} stars`;
+      $("campaign-map").style.backgroundImage ||= `url(${storyMap()})`;
+      $("campaign-map").replaceChildren(...CAMPAIGN.map((m, i) => {
+        const button = document.createElement("button"), stars = document.createElement("small"), open = isOpen(i), done = starOf(i, 0);
         button.type = "button";
         button.dataset.mission = i;
         button.disabled = !open;
-        button.className = i === save.campaign ? "yes" : i < save.campaign ? "done" : "";
-        title.textContent = `${i + 1}. ${m.name}`;
-        goal.textContent = open ? m.goal : "Locked";
-        prize.textContent = i < save.campaign ? "Done!" : `${number(CAMPAIGN_PRIZES[i])} coins`;
-        button.append(title, prize, goal);
-        button.addEventListener("click", () => {
-          if (i > save.campaign) return;
-          startAlone({ level: m.level, map: m.map, rules: m.rules, text: `Mission ${i + 1}: ${m.name}. ${m.goal}${m.rules.kind === "waves" ? " Buy troops here. Build walls, wire, mines and towers with the buttons on the map." : ""}` }, m);
-        });
+        button.className = done ? "done" : open ? "now" : "";
+        button.style.left = `${MAP_SPOTS[i][0] * 100}%`;
+        button.style.top = `${MAP_SPOTS[i][1] * 100}%`;
+        button.setAttribute("aria-label", `Mission ${i + 1}: ${m.name}${open ? "" : ", locked"}`);
+        stars.textContent = done ? [0, 1, 2].map((k) => (starOf(i, k) ? "★" : "☆")).join("") : "";
+        button.append(`${i + 1}`, stars);
+        button.addEventListener("click", () => showBrief(i));
         return button;
       }));
     }
+    // The card of a mission. after = what happened, if you have just played it: { won, got, text }
+    function showBrief(i, after = null) {
+      const m = CAMPAIGN[i], next = after?.won && CAMPAIGN[i + 1], who = after ? (after.won ? "stone" : "fist") : "stone";
+      $("brief-chapter").textContent = `${m.chapter} · Mission ${i + 1}`;
+      $("brief-name").textContent = after ? (after.won ? (next ? "Mission done!" : "YOU SAVED THE LAND!") : "Not this time!") : m.name;
+      $("brief-face").src = faceOf(who);
+      $("brief-text").textContent = after ? after.text : m.brief;
+      $("brief-goals").replaceChildren(...["Finish the mission", ...m.bonus.map(bonusText)].map((text, k) => {
+        const row = document.createElement("li"), star = document.createElement("b"), prize = document.createElement("i"), got = starOf(i, k), now = after?.won && after.got & (1 << k);
+        star.textContent = got ? "★" : "☆";
+        prize.textContent = got ? (now ? `+${number(starCoins(i, k))}` : "Done") : `${number(starCoins(i, k))} coins`;
+        row.className = now ? "new" : "";
+        row.append(star, text, prize);
+        return row;
+      }));
+      $("brief-go").textContent = next ? "Next mission" : after?.won ? "Play again" : after ? "Try again" : "Start";
+      $("brief-go").onclick = () => (next ? showBrief(i + 1) : startAlone({ level: m.level || "medium", map: m.map, rules: m.rules }, m));
+      screen("brief");
+    }
+    $("brief-back").addEventListener("click", openCampaign);
     // Starts a match against the computer. Another map takes a moment to build.
     async function startAlone(foe, what = null) {
       if (mode || !(await freeToPlay()) || mode) return;
@@ -4905,7 +5349,12 @@
       screen(null);
       setTimeout(() => { go(); $("message").hidden = true; }, 60);
     }
-    $("campaign").addEventListener("click", () => { showCampaign(); screen("campaign"); });
+    function openCampaign() {
+      showCampaign();
+      screen("campaign");
+      $("campaign-map").querySelector(".now")?.scrollIntoView({ block: "center" });
+    }
+    $("campaign").addEventListener("click", openCampaign);
     $("campaign-back").addEventListener("click", () => screen("main"));
 
     // The screen for the waves
@@ -4962,14 +5411,17 @@
         if (!baseOf(player)) return finish(false, "Your base was destroyed! ");
         return;
       }
-      if (rules.kind === "base" && !baseOf(enemy)) return finish(true, "You destroyed the enemy's base! ");
+      if (story) {
+        if (!troops(ME).length && ME.purse >= CHEAPEST) needTroops();
+        if (rules.zones && !troops(FOE).length) FOE.purse = robotShopping(FOE, FOE.purse);
+        return;
+      }
       if (clock >= (rounds + 1) * POINT_TIME) {
         rounds += 1;
         for (const team of ALL) team.score += zonesOf(team);
         showPoints();
         // If both reach 100 at the same time the one with most points wins. If that is even too, the game goes on.
-        if (rules.kind === "base") { if (enemy.score >= rules.goal) return finish(false, "The enemy got all the points. "); }
-        else if (Math.max(player.score, enemy.score) >= rules.goal && player.score !== enemy.score) return finish(player.score > enemy.score);
+        if (Math.max(player.score, enemy.score) >= rules.goal && player.score !== enemy.score) return finish(player.score > enemy.score);
       }
       if (clock < 3) return;
       if (!troops(ME).length && ME.purse >= CHEAPEST) needTroops();
@@ -4983,7 +5435,7 @@
       if (!mode || !$("shop").hidden) return;
       if (mode === "robot") running = false;
       closeMenu();
-      $("leave-text").textContent = mode === "tutorial" ? "You can start the tutorial again whenever you want." : inWaves() && !task ? "You keep the coins for the waves you have survived." : "Then you lose the match.";
+      $("leave-text").textContent = mode === "tutorial" ? "You can start the tutorial again whenever you want." : inWaves() && !task ? "You keep the coins for the waves you have survived." : task ? "You have to start this mission again." : "Then you lose the match.";
       screen("leave");
     });
     $("leave-no").addEventListener("click", () => {
@@ -5878,8 +6330,8 @@
       const lamp = new THREE.DirectionalLight("#fff", 2.6);
       lamp.position.set(3, 6, 5);
       stage.add(lamp, new THREE.HemisphereLight("#fff", "#9a8a6c", 2));
-      const pictures = list.map(([boss, id]) => {
-        const type = TYPES[id], show = new THREE.Group();
+      const pictures = list.map(([boss, id, alone]) => {
+        const type = alone ? { ...TYPES[id], count: 1 } : TYPES[id], show = new THREE.Group();
         for (let i = 0; i < type.count; i++) {
           const { model } = makeModel(boss, id);
           model.position.set((i - (type.count - 1) / 2) * 1.5, 0, i % 2 ? -0.6 : 0.3);
@@ -5889,7 +6341,8 @@
         stage.add(show);
         const box3 = new THREE.Box3().setFromObject(show), c = box3.getCenter(new THREE.Vector3()), size = box3.getSize(new THREE.Vector3());
         const far = Math.max(size.x * 1.35, size.y * 2, size.z * 1.35) * 1.2 * zoom + 1;
-        eye.position.set(c.x, c.y + far * 0.4, c.z + far);
+        if (alone) c.y += 0.55; // the face
+        eye.position.set(c.x, c.y + far * (alone ? 0.1 : 0.4), c.z + far);
         eye.lookAt(c);
         shop.render(stage, eye);
         stage.remove(show);
@@ -5980,10 +6433,10 @@
     const setText = (id, text) => { if ($(id).textContent !== text) $(id).textContent = text; };
     let chipsNow = "";
     function showNumbers() {
-      const waving = !!mode && inWaves(), home = waving ? baseOf(player) : mode && rules.kind === "base" ? baseOf(enemy) : null;
-      if ($("score").hidden !== waving) $("score").hidden = waving;
+      const waving = !!mode && inWaves(), home = waving ? baseOf(player) : null, noScore = waving || !!story;
+      if ($("score").hidden !== noScore) $("score").hidden = noScore;
       if ($("goal").hidden === !!home) $("goal").hidden = !home;
-      if (home) setText("goal", `${waving ? "Base" : "Enemy base"} ${Math.ceil((home.health / home.type.health) * 100)}%`);
+      if (home) setText("goal", `Base ${Math.ceil((home.health / home.type.health) * 100)}%`);
       showFort();
       setText("next", waving ? (wave.rest > 0 ? `Wave ${wave.n + 1} in ${Math.ceil(wave.rest)} s` : `Wave ${wave.n}${rules.last ? ` of ${rules.last}` : ""} · ${wave.left} left`) : mode === "tutorial" ? "Tutorial" : `+${dollars(nextMoney())} in ${Math.ceil((paydays + 1) * INCOME_TIME - clock)} s`);
       if (shopMoney !== ME.purse && !$("shop").hidden) showShop();
@@ -6363,7 +6816,7 @@
     start();
 
     // For testing from the browser console.
-    window.game = { get crates() { return crates; }, addCrate, openCrate, say, cleanUpgrades, typeFor, placePart, partsOf, baseOf, startWave, sendAttackers, waveArmy, CAMPAIGN, showCampaign, startAlone, showUpgrades, showWaves, get rules() { return rules; }, get wave() { return wave; }, set nextCrate(t) { nextCrate = t; }, get task() { return task; }, cleanSave, joinSaves, coins, offersNow, addWon, otherDevice, checkDevices, isPlaying, changeSave, syncSave, lookUp, changeLock, guardAccount, makeAccount, openAccount, replaceAccount, accountKeys, isReplaced, goodRecord, get account() { return account; }, canSee, postOf, insideHouse, keepApart, layerOf, bulk, roomSpots, standing, weather, explosion, get puffs() { return puffs.length; }, camera, moveShots, heal, showShop, winXp, lossXp, robotFor, line: () => line, invite: () => invite, ammoOf, SUPPLY, ITEMS, showItems, screen, levelOf, loadMap, wet, MAPS, home, LEVELS, skinsOfTheDay, SKINS, RARITY, photos, showSkins, startMatch, finish, order, search, checkAccount, robotsBuy, ME, MATE, FOE, FOE2, BOSSES, bossesOn, groupsOf, hurt, hurtHouse, fallDown, giveStars, goToWreck, missionsNow, missionCount, missionDone, count, MISSIONS, yearMissions, yearCount, yearDone, payYear, showMissions, readTop, searchDuo, startDuo, joinDays, prizeCoins, get seat() { return seat; }, net: () => net, set topics([a, b]) { ACCOUNTS = a; ARMY = b; }, set hurry(s) { if (net) net.until = Date.now() + s * 1000; }, get save() { return save; }, think, updateZones, openHouses, fight, build, BUILDS, troops, findPath, controls, ZONES, player, enemy, alive, TYPES, HOUSES, ROCKS, OPEN, blocked, selected, goToGround, goToCover, goToFloor, addGroup, buy, closeShop, robotShopping, newGame, updateGame, redraw,
+    window.game = { get story() { return story; }, nextStep, nextLine, showBrief, goals, cleanStory, talk, get crates() { return crates; }, addCrate, openCrate, say, cleanUpgrades, typeFor, placePart, partsOf, baseOf, startWave, sendAttackers, waveArmy, CAMPAIGN, showCampaign, startAlone, showUpgrades, showWaves, get rules() { return rules; }, get wave() { return wave; }, set nextCrate(t) { nextCrate = t; }, get task() { return task; }, cleanSave, joinSaves, coins, offersNow, addWon, otherDevice, checkDevices, isPlaying, changeSave, syncSave, lookUp, changeLock, guardAccount, makeAccount, openAccount, replaceAccount, accountKeys, isReplaced, goodRecord, get account() { return account; }, canSee, postOf, insideHouse, keepApart, layerOf, bulk, roomSpots, standing, weather, explosion, get puffs() { return puffs.length; }, camera, moveShots, heal, showShop, winXp, lossXp, robotFor, line: () => line, invite: () => invite, ammoOf, SUPPLY, ITEMS, showItems, screen, levelOf, loadMap, wet, MAPS, home, LEVELS, skinsOfTheDay, SKINS, RARITY, photos, showSkins, startMatch, finish, order, search, checkAccount, robotsBuy, ME, MATE, FOE, FOE2, BOSSES, bossesOn, groupsOf, hurt, hurtHouse, fallDown, giveStars, goToWreck, missionsNow, missionCount, missionDone, count, MISSIONS, yearMissions, yearCount, yearDone, payYear, showMissions, readTop, searchDuo, startDuo, joinDays, prizeCoins, get seat() { return seat; }, net: () => net, set topics([a, b]) { ACCOUNTS = a; ARMY = b; }, set hurry(s) { if (net) net.until = Date.now() + s * 1000; }, get save() { return save; }, think, updateZones, openHouses, fight, build, BUILDS, troops, findPath, controls, ZONES, player, enemy, alive, TYPES, HOUSES, ROCKS, OPEN, blocked, selected, goToGround, goToCover, goToFloor, addGroup, buy, closeShop, robotShopping, newGame, updateGame, redraw,
       get state() { return { mode, running, clock, paydays, money: ME.purse, enemyPurse: FOE.purse, jobs, duo, seat, foeName }; }, set running(value) { running = value; }, set money(value) { ME.purse = value; } };
   </script>
 </body>
