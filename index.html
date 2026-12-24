@@ -151,7 +151,7 @@
     .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .pair button[aria-pressed="true"] { box-shadow: 0 0 0 3px #ffe45c; }
     #card input[hidden] { display: none; }
-    #mission-list { display: grid; gap: 8px; }
+    .missions { display: grid; gap: 8px; }
     .mission { position: relative; display: grid; gap: 2px; padding: 10px 12px; overflow: hidden; border-radius: 8px; background: #1d2b1f; text-align: left; }
     .mission i { position: absolute; left: 0; top: 0; bottom: 0; background: #3c6f35; }
     .mission b, .mission span { position: relative; }
@@ -309,9 +309,11 @@
         <button id="duo-back" type="button">Back</button>
       </section>
       <section id="s-missions" hidden>
-        <h1>Daily missions</h1>
-        <p>Three new missions every day at midnight.</p>
-        <div id="mission-list"></div>
+        <h1>Missions</h1>
+        <p><b>Daily missions.</b> Three new ones every day at midnight.</p>
+        <div id="mission-list" class="missions"></div>
+        <p id="year-note"></p>
+        <div id="year-list" class="missions"></div>
         <button id="missions-back" type="button">Back</button>
       </section>
       <section id="s-top" hidden>
@@ -357,10 +359,10 @@
           <li>Matches give you XP, so you reach new <b>levels</b>. A win gives the most, but a loss gives some too. Then you can unlock new maps and troops with coins, like the sea and <b>submarines</b>.</li>
           <li>Online you meet players close to your own level. Tap <b>Challenge a player</b> to play against a friend.</li>
           <li>In <b>2 vs 2</b> you have a teammate with green rings, a friend or a robot. You share zones and points.</li>
-          <li>Do the <b>daily missions</b> to get extra coins.</li>
+          <li>Do the <b>daily missions</b> to get extra coins. The <b>yearly missions</b> are super hard, but each one gives you 20,000 coins.</li>
           <li><b>Medics</b> heal soldiers and <b>repair trucks</b> fix vehicles close to them.</li>
           <li>Boats and submarines only go in water. They get ammo in their harbor.</li>
-          <li>Every win gives you 100 <b>coins</b>. Unlock things or buy skins with them. There are new skins every day, and the rare ones almost never show up.</li>
+          <li>Every win gives you 500 <b>coins</b>. Unlock things or buy skins with them. There are new skins every day, and the rare ones almost never show up.</li>
         </ul>
         <button id="help-back" type="button">Back</button>
       </section>
@@ -407,7 +409,7 @@
 
   <script type="module">
     // Increase this number on every upload.
-    const VERSION = 11;
+    const VERSION = 12;
     const $ = (id) => document.getElementById(id);
     const number = (n) => n.toLocaleString("en-US"), dollars = (n) => `$${number(n)}`;
     $("version").textContent = `Version ${VERSION}`;
@@ -3293,15 +3295,24 @@
     let ACCOUNTS = "knightfight-erik/", ARMY = "command-your-army-game/";
     const NAME_PATTERN = /^[\p{L}\p{N} _-]{1,20}$/u;
     const LOGIN_KEY = "commandArmyLogin", SAVE_KEY = "commandArmySave:";
-    const WIN_COINS = 100;
+    const WIN_COINS = 500;
     // Every day you get one mission from each of these lists. counts = what it counts, see tally and finish. need = how many.
-    const PRIZES = [30, 50, 100];
+    const PRIZES = [250, 500, 1000];
     const mission = (id, counts, need, text) => ({ id, counts, need, text });
     const MISSIONS = [
       [mission("zones", ["zone"], 5, "Take 5 zones"), mission("men", ["man"], 20, "Beat 20 soldiers"), mission("posts", ["post"], 3, "Build 3 outposts"), mission("matches", ["match"], 2, "Finish 2 matches")],
       [mission("tanks", ["tank"], 8, "Destroy 8 vehicles"), mission("air", ["air"], 4, "Shoot down 4 aircraft"), mission("stars", ["star"], 6, "Get 6 stars on your troops"), mission("points", ["score"], 150, "Get 150 zone points"), mission("houses", ["house"], 2, "Make 2 houses fall")],
       [mission("wins", ["win"], 2, "Win 2 matches"), mission("hard", ["hard"], 1, "Beat a player, or a medium or hard robot"), mission("duo", ["duo"], 1, "Win a 2 vs 2 match"), mission("lead", ["lead"], 1, "Win by at least 40 points")],
     ];
+    // The yearly missions are super hard and the same for everyone. They take turns: every second year you get the other list.
+    // "days" counts the days when you finished all three daily missions.
+    const YEAR_PRIZE = 20000, FIRST_YEAR = 2027; // the last days of 2026 count as 2027
+    const YEAR_MISSIONS = [
+      [mission("wins", ["win"], 300, "Win 300 matches"), mission("men", ["man"], 5000, "Beat 5,000 soldiers"), mission("days", [], 100, "Finish all 3 daily missions on 100 days")],
+      [mission("hard", ["hard"], 200, "Beat players, or medium or hard robots, 200 times"), mission("tanks", ["tank"], 1500, "Destroy 1,500 vehicles"), mission("houses", ["house"], 250, "Make 250 houses fall")],
+    ];
+    const yearMissions = (year) => YEAR_MISSIONS[(year - FIRST_YEAR) % YEAR_MISSIONS.length];
+    const yearOf = (day) => Math.max(FIRST_YEAR, Number(day.split("-")[0]));
     // Matches give XP. Level 2 needs 100 XP in all, level 3 300, level 4 600, level 5 1000 and so on.
     // A win gives 100 to 150 XP, most if the enemy got few points. A loss gives 10 to 60, more the more points you got yourself.
     const WIN_XP = 100, LOSS_XP = 10, LOSS_TIME = 60; // a lost match has to last this many seconds to count
@@ -3347,18 +3358,37 @@
       const by = {}, prizes = {}, day = GOOD_DAY.test(s?.daily?.day) ? s.daily.day : "";
       for (const id of Object.keys((day && s.daily.by) || {}).sort()) if (/^[0-9a-f]{16}$/.test(id)) by[id] = Object.fromEntries(MISSIONS.flat().map((m) => m.id).filter((m) => s.daily.by[id]?.[m] > 0).map((m) => [m, Math.floor(Number(s.daily.by[id][m])) || 0]));
       for (const d of Object.keys(s?.prizes || {}).sort()) if (GOOD_DAY.test(d) && s.prizes[d] & 7) prizes[d] = s.prizes[d] & 7;
-      return { daily: { day, by }, prizes };
+      return { daily: { day, by }, prizes, ...cleanYears(s) };
+    }
+    // yearly = how far you have come this year, counted on each device. yearPrizes = finished yearly missions, by year, like prizes.
+    function cleanYears(s) {
+      const good = (y) => Number.isInteger(y) && y >= FIRST_YEAR && y <= 9999;
+      const year = good(s?.yearly?.year) ? s.yearly.year : 0, by = {}, yearPrizes = {};
+      if (year) for (const id of Object.keys(s.yearly.by || {}).sort()) if (/^[0-9a-f]{16}$/.test(id)) by[id] = Object.fromEntries(yearMissions(year).map((m) => [m.id, Math.floor(Number(s.yearly.by[id]?.[m.id])) || 0]).filter(([, n]) => n > 0));
+      for (const y of Object.keys(s?.yearPrizes || {}).sort()) if (good(Number(y)) && s.yearPrizes[y] & 7) yearPrizes[y] = s.yearPrizes[y] & 7;
+      return { yearly: { year, by }, yearPrizes };
+    }
+    // Every device only counts its own, so the highest number of each device is the newest.
+    function joinCounts(a, b) {
+      const by = {};
+      for (const each of [a, b]) for (const id of Object.keys(each)) for (const [m, n] of Object.entries(each[id])) (by[id] ??= {})[m] = Math.max(by[id][m] || 0, n);
+      return by;
+    }
+    function joinYears(a, b) {
+      const yearPrizes = { ...a.yearPrizes };
+      for (const y of Object.keys(b.yearPrizes)) yearPrizes[y] |= b.yearPrizes[y];
+      const yearly = a.yearly.year === b.yearly.year ? { year: a.yearly.year, by: joinCounts(a.yearly.by, b.yearly.by) } : a.yearly.year > b.yearly.year ? a.yearly : b.yearly;
+      return { yearly, yearPrizes };
     }
     const dayTime = (day) => Date.parse(day.replaceAll("-", "/")) || 0;
     function joinDays(a, b) {
-      const prizes = { ...a.prizes };
+      const prizes = { ...a.prizes }, years = joinYears(a, b);
       for (const d of Object.keys(b.prizes)) prizes[d] |= b.prizes[d];
-      if (a.daily.day !== b.daily.day) return { prizes, daily: dayTime(a.daily.day) > dayTime(b.daily.day) ? a.daily : b.daily };
-      const by = {};
-      for (const { daily } of [a, b]) for (const id of Object.keys(daily.by)) for (const [m, n] of Object.entries(daily.by[id])) (by[id] ??= {})[m] = Math.max(by[id][m] || 0, n);
-      return { prizes, daily: { day: a.daily.day, by } };
+      if (a.daily.day !== b.daily.day) return { ...years, prizes, daily: dayTime(a.daily.day) > dayTime(b.daily.day) ? a.daily : b.daily };
+      return { ...years, prizes, daily: { day: a.daily.day, by: joinCounts(a.daily.by, b.daily.by) } };
     }
-    const prizeCoins = ({ prizes }) => Object.values(prizes).reduce((sum, done) => sum + PRIZES.reduce((a, coins, i) => a + (done & (1 << i) ? coins : 0), 0), 0);
+    const payFor = (list, pays) => Object.values(list).reduce((sum, done) => sum + pays.reduce((a, coins, i) => a + (done & (1 << i) ? coins : 0), 0), 0);
+    const prizeCoins = ({ prizes, yearPrizes }) => payFor(prizes, PRIZES) + payFor(yearPrizes, [YEAR_PRIZE, YEAR_PRIZE, YEAR_PRIZE]);
     function sumOf(by) {
       return Object.fromEntries(COUNTS.map((k) => [k, Object.values(by).reduce((sum, c) => sum + c[k], 0)]));
     }
@@ -3682,7 +3712,7 @@
       $("xp").lastChild.textContent = `Level ${level} · ${number(save.xp - from)} of ${number(to - from)} XP`;
       // The button lights up when there is something you can unlock right now.
       $("items").className = Object.keys(ITEMS).some((id) => lockOf(id) === "") ? "yes" : "";
-      $("missions").textContent = `Daily missions (${PRIZES.filter((_, i) => missionDone(i)).length} of ${PRIZES.length} done)`;
+      $("missions").textContent = `Missions (${PRIZES.filter((_, i) => missionDone(i)).length} of ${PRIZES.length} done today)`;
       if (!$("s-missions").hidden) showMissions();
       if (!$("s-skins").hidden) showSkins();
       if (!$("s-items").hidden || !$("s-level").hidden || !$("s-duo").hidden) showItems();
@@ -3958,10 +3988,39 @@
           save.prizes[day] = (save.prizes[day] || 0) | (1 << i);
           newPrizes += PRIZES[i];
           sound("money");
-          toast(`Mission done: ${m.text}! +${PRIZES[i]} coins`);
+          toast(`Mission done: ${m.text}! +${number(PRIZES[i])} coins`);
         }
         keepSave();
       });
+      const year = yearOf(today());
+      yearMissions(year).forEach((m, i) => {
+        if (yearDone(i) || !m.counts.includes(what)) return;
+        if (save.yearly.year !== year) save.yearly = { year, by: {} };
+        const mine = (save.yearly.by[device] ??= {});
+        mine[m.id] = (mine[m.id] || 0) + n;
+        keepSave();
+      });
+      newPrizes += payYear();
+    }
+    const yearDone = (i) => !!((save.yearPrizes[yearOf(today())] || 0) & (1 << i));
+    function yearCount({ id }) {
+      const year = yearOf(today());
+      if (id === "days") return Object.keys(save.prizes).filter((day) => yearOf(day) === year && save.prizes[day] === 7).length;
+      return save.yearly.year === year ? Object.values(save.yearly.by).reduce((sum, c) => sum + (c[id] || 0), 0) : 0;
+    }
+    // Pays for the yearly missions that are finished, once. What you did on another device can finish one too. Returns the coins.
+    function payYear() {
+      const year = yearOf(today());
+      let paid = 0;
+      yearMissions(year).forEach((m, i) => {
+        if (yearDone(i) || yearCount(m) < m.need) return;
+        save.yearPrizes[year] = (save.yearPrizes[year] || 0) | (1 << i);
+        paid += YEAR_PRIZE;
+        sound("money");
+        toast(`YEARLY MISSION DONE: ${m.text}! +${number(YEAR_PRIZE)} coins`);
+      });
+      if (paid) keepSave();
+      return paid;
     }
     function countMissions() {
       if (!mode || mode === "tutorial") return;
@@ -3971,17 +4030,21 @@
       }
     }
     function showMissions() {
-      $("mission-list").replaceChildren(...missionsNow().map((m, i) => {
-        const row = document.createElement("div"), text = document.createElement("b"), bar = document.createElement("i"), state = document.createElement("span"), done = missionDone(i), n = Math.min(m.need, missionCount(m));
-        row.className = done ? "mission done" : "mission";
-        text.textContent = m.text;
-        bar.style.width = `${done ? 100 : (n / m.need) * 100}%`;
-        state.textContent = done ? `Done! +${PRIZES[i]} coins` : `${n} of ${m.need} · ${PRIZES[i]} coins`;
-        row.append(bar, text, state);
-        return row;
-      }));
+      const year = yearOf(today());
+      $("mission-list").replaceChildren(...missionsNow().map((m, i) => missionRow(m, missionDone(i), missionCount(m), PRIZES[i])));
+      $("year-note").innerHTML = `<b>Yearly missions ${year}.</b> Super hard! You have until the end of ${year}.`;
+      $("year-list").replaceChildren(...yearMissions(year).map((m, i) => missionRow(m, yearDone(i), yearCount(m), YEAR_PRIZE)));
     }
-    $("missions").addEventListener("click", () => { showMissions(); screen("missions"); });
+    function missionRow(m, done, count, prize) {
+      const row = document.createElement("div"), text = document.createElement("b"), bar = document.createElement("i"), state = document.createElement("span"), n = Math.min(m.need, count);
+      row.className = done ? "mission done" : "mission";
+      text.textContent = m.text;
+      bar.style.width = `${done ? 100 : (n / m.need) * 100}%`;
+      state.textContent = done ? `Done! +${number(prize)} coins` : `${number(n)} of ${number(m.need)} · ${number(prize)} coins`;
+      row.append(bar, text, state);
+      return row;
+    }
+    $("missions").addEventListener("click", () => { if (payYear()) syncSave(); showMissions(); screen("missions"); });
     $("missions-back").addEventListener("click", () => screen("main"));
 
     // The skin shop changes at midnight and is different for every player.
@@ -4135,7 +4198,7 @@
         syncSave();
       }
       const level = levelOf(save.xp), news = level > before ? `You reached level ${level}! ` : "";
-      result(won ? "You won!" : "You lost!", `${news}${why}The score was ${player.score} – ${enemy.score}. ${won ? `You got ${WIN_COINS} coins and ${xp} XP. ` : xp ? `You got ${xp} XP. ` : ""}The match took ${time} and you beat ${beatenBy(ME)} enemies.${newPrizes ? ` Missions gave you ${newPrizes} coins!` : ""}`);
+      result(won ? "You won!" : "You lost!", `${news}${why}The score was ${player.score} – ${enemy.score}. ${won ? `You got ${WIN_COINS} coins and ${xp} XP. ` : xp ? `You got ${xp} XP. ` : ""}The match took ${time} and you beat ${beatenBy(ME)} enemies.${newPrizes ? ` Missions gave you ${number(newPrizes)} coins!` : ""}`);
       newPrizes = 0;
     }
 
@@ -5431,7 +5494,7 @@
     start();
 
     // For testing from the browser console.
-    window.game = { cleanSave, joinSaves, coins, offersNow, addWon, otherDevice, checkDevices, isPlaying, changeSave, syncSave, lookUp, changeLock, guardAccount, makeAccount, openAccount, get account() { return account; }, canSee, postOf, insideHouse, keepApart, layerOf, bulk, roomSpots, standing, weather, explosion, get puffs() { return puffs.length; }, camera, moveShots, heal, showShop, winXp, lossXp, robotFor, line: () => line, invite: () => invite, ammoOf, SUPPLY, ITEMS, showItems, screen, levelOf, loadMap, wet, MAPS, home, LEVELS, skinsOfTheDay, SKINS, RARITY, photos, showSkins, startMatch, finish, order, search, checkAccount, robotsBuy, ME, MATE, FOE, FOE2, BOSSES, bossesOn, groupsOf, hurt, hurtHouse, fallDown, giveStars, goToWreck, missionsNow, missionCount, missionDone, count, MISSIONS, readTop, searchDuo, startDuo, joinDays, prizeCoins, get seat() { return seat; }, net: () => net, set topics([a, b]) { ACCOUNTS = a; ARMY = b; }, set hurry(s) { if (net) net.until = Date.now() + s * 1000; }, get save() { return save; }, think, updateZones, openHouses, fight, build, BUILDS, troops, findPath, controls, ZONES, player, enemy, alive, TYPES, HOUSES, ROCKS, OPEN, blocked, selected, goToGround, goToCover, goToFloor, addGroup, buy, closeShop, robotShopping, newGame, updateGame, redraw,
+    window.game = { cleanSave, joinSaves, coins, offersNow, addWon, otherDevice, checkDevices, isPlaying, changeSave, syncSave, lookUp, changeLock, guardAccount, makeAccount, openAccount, get account() { return account; }, canSee, postOf, insideHouse, keepApart, layerOf, bulk, roomSpots, standing, weather, explosion, get puffs() { return puffs.length; }, camera, moveShots, heal, showShop, winXp, lossXp, robotFor, line: () => line, invite: () => invite, ammoOf, SUPPLY, ITEMS, showItems, screen, levelOf, loadMap, wet, MAPS, home, LEVELS, skinsOfTheDay, SKINS, RARITY, photos, showSkins, startMatch, finish, order, search, checkAccount, robotsBuy, ME, MATE, FOE, FOE2, BOSSES, bossesOn, groupsOf, hurt, hurtHouse, fallDown, giveStars, goToWreck, missionsNow, missionCount, missionDone, count, MISSIONS, yearMissions, yearCount, yearDone, payYear, showMissions, readTop, searchDuo, startDuo, joinDays, prizeCoins, get seat() { return seat; }, net: () => net, set topics([a, b]) { ACCOUNTS = a; ARMY = b; }, set hurry(s) { if (net) net.until = Date.now() + s * 1000; }, get save() { return save; }, think, updateZones, openHouses, fight, build, BUILDS, troops, findPath, controls, ZONES, player, enemy, alive, TYPES, HOUSES, ROCKS, OPEN, blocked, selected, goToGround, goToCover, goToFloor, addGroup, buy, closeShop, robotShopping, newGame, updateGame, redraw,
       get state() { return { mode, running, clock, paydays, money: ME.purse, enemyPurse: FOE.purse, jobs, duo, seat, foeName }; }, set running(value) { running = value; }, set money(value) { ME.purse = value; } };
   </script>
 </body>
