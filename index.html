@@ -57,7 +57,76 @@
     @media (max-width: 560px) { #talk { bottom: calc(252px + env(safe-area-inset-bottom)); } #talk-list { bottom: calc(308px + env(safe-area-inset-bottom)); } }
     @media (max-height: 520px) { #talk { bottom: calc(136px + env(safe-area-inset-bottom)); right: calc(150px + env(safe-area-inset-right)); } #talk-list { bottom: calc(136px + env(safe-area-inset-bottom)); right: calc(236px + env(safe-area-inset-right)); grid-auto-flow: column; } }
     #many[aria-pressed="true"] { background: #ffe45c; color: #1d2b1f; box-shadow: 0 0 0 3px #fff; }
-    #build[hidden], #fort[hidden], #score[hidden], #goal[hidden] { display: none; }
+    #build[hidden], #fort[hidden], #score[hidden], #goal[hidden], #storm[hidden], #power[hidden] { display: none; }
+    #storm { color: #bfe0ff; }
+    #replay-bar { position: fixed; z-index: 2; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; align-items: center; gap: 14px; padding: 8px 8px 8px 18px; border-radius: 12px; background: rgba(29, 43, 31, 0.9); }
+    #replay-bar b { color: #ff6a55; font-size: 1.2rem; letter-spacing: 3px; }
+    #replay-bar[hidden], #replay-go[hidden], #replay-brief[hidden] { display: none; }
+    body.replay :is(#counts, #chips, #buttons, #build, #fort, #many, #talk, #talk-list, #toast, #power) { display: none; }
+    #weekly-face { justify-self: center; width: 260px; aspect-ratio: 3 / 2; object-fit: contain; border-radius: 14px; background: #1d2b1f; }
+    #weekly-win { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 8px; background: #1d2b1f; text-align: left; }
+    #weekly-win img { width: 100px; aspect-ratio: 3 / 2; object-fit: contain; }
+    #weekly-win p { margin: 0; color: #ffd24a; }
+    #weekly-note[hidden] { display: none; }
+    #royale { position: fixed; inset: 0; pointer-events: none; }
+    #royale[hidden] { display: none; }
+    #royale-hurt { position: absolute; inset: 0; opacity: 0; background: radial-gradient(transparent 45%, rgba(220, 30, 20, 0.75)); }
+    #royale-aim { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px; border: 2px solid rgba(255, 255, 255, 0.85); border-radius: 50%; }
+    #royale-aim i { position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px; border-radius: 50%; background: #fff; }
+    #royale-aim.on { border-color: #ff3b28; box-shadow: 0 0 0 1px #ff3b28; }
+    #royale-aim.on i { background: #ff3b28; }
+    #royale-hit { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); opacity: 0; color: #fff; font-size: 2.4rem; font-weight: bold; }
+    #royale-top { position: absolute; left: 50%; top: calc(12px + env(safe-area-inset-top)); transform: translateX(-50%); display: grid; gap: 2px; width: max-content; max-width: calc(100% - 140px); padding: 6px 14px; border-radius: 8px; background: rgba(29, 43, 31, 0.85); text-align: center; }
+    #royale-note { color: #d9b8ff; font-size: 0.95rem; }
+    #royale-note.bad { color: #ff8a78; font-weight: bold; }
+    #royale-map { position: absolute; inset: auto; right: calc(12px + env(safe-area-inset-right)); top: calc(112px + env(safe-area-inset-top)); width: 130px; height: 130px; border: 3px solid #1d2b1f; border-radius: 50%; }
+    #royale-men { position: absolute; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; gap: 6px; }
+    #royale-men s { width: 46px; height: 12px; border-radius: 4px; background: #1d2b1f; overflow: hidden; }
+    #royale-men u { display: block; height: 100%; background: #7be07b; }
+    #royale-stick, #royale-fire { display: none; }
+    .touch #royale-stick { position: absolute; left: calc(84px + env(safe-area-inset-left)); top: calc(100% - 100px - env(safe-area-inset-bottom)); display: grid; place-items: center; width: 120px; height: 120px; margin: -60px; border: 3px solid rgba(255, 255, 255, 0.4); border-radius: 50%; }
+    #royale-stick i { width: 52px; height: 52px; border-radius: 50%; background: rgba(255, 255, 255, 0.55); }
+    .touch #royale-fire { position: absolute; right: calc(24px + env(safe-area-inset-right)); bottom: calc(50px + env(safe-area-inset-bottom)); display: block; width: 88px; height: 88px; border-radius: 50%; background: rgba(224, 96, 76, 0.85); font-size: 2.4rem; pointer-events: auto; touch-action: none; }
+    body.royale :is(#counts, #chips, #buttons, #build, #fort, #many, #talk, #talk-list, #power) { display: none; }
+    body.royale #toast { top: 30%; }
+    @media (max-height: 480px) { #royale-map { width: 100px; height: 100px; } body.royale #quit { top: calc(12px + env(safe-area-inset-top)); } }
+    #secret-line { position: fixed; z-index: 1; left: 50%; top: calc(56px + env(safe-area-inset-top)); transform: translateX(-50%); width: max-content; max-width: calc(100% - 160px); padding: 5px 12px; border-radius: 8px; background: #6b3fa0; font-size: 0.95rem; font-weight: bold; text-align: center; pointer-events: none; }
+    #secret-line[hidden], body.replay #secret-line { display: none; }
+    .secret #toast { top: calc(112px + env(safe-area-inset-top)); }
+    #own-canvas { position: static; inset: auto; width: 100%; max-height: 62vh; object-fit: contain; justify-self: center; border-radius: 10px; }
+    #card:has(#s-own:not([hidden])) { max-width: 820px; }
+    .tools { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    #card .tools button { padding: 4px 2px; font-size: 0.9rem; }
+    .tools:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, 1fr); }
+    .tools button[aria-pressed="true"] { box-shadow: 0 0 0 3px #ffe45c; }
+    #profile-face { justify-self: center; width: 180px; aspect-ratio: 3 / 2; object-fit: contain; }
+    #profile-level { color: #ffd24a; font-size: 1.2rem; }
+    #trophy-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .trophy { display: grid; grid-template-columns: 46px 1fr; align-items: center; gap: 2px 8px; padding: 8px; border-radius: 10px; background: #1d2b1f; text-align: left; }
+    .trophy i { grid-row: 1 / 3; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; border: 3px solid #5d5a48; background: #333b34; font-size: 1.5rem; font-style: normal; }
+    .trophy small { line-height: 1.2; }
+    .trophy s { grid-column: 1 / 3; height: 6px; border-radius: 3px; background: #435046; overflow: hidden; }
+    .trophy u { display: block; height: 100%; background: #ffd24a; }
+    .trophy.none i { filter: grayscale(1); opacity: 0.6; }
+    .trophy.bronze i { border-color: #e09a5a; background: #8a5a2f; }
+    .trophy.silver i { border-color: #fff; background: #8f9aa3; }
+    .trophy.gold i { border-color: #fff3b0; background: #d9a514; }
+    #clan-name[hidden], #clan-join[hidden], #clan-leave[hidden], #clan-members-title[hidden] { display: none; }
+    .menu-more { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    #card .menu-more button { padding: 8px 4px; font-size: 0.95rem; }
+    .menu-more [hidden] { display: none; }
+    #power { position: fixed; z-index: 1; right: calc(12px + env(safe-area-inset-right)); top: calc(112px + env(safe-area-inset-top)); display: grid; justify-items: center; width: 64px; padding: 4px; border: 3px solid #5d5a48; }
+    #power img { width: 44px; height: 38px; object-fit: cover; }
+    #power b { font-size: 0.85rem; line-height: 1.1; }
+    #power:not(.ready) img { filter: grayscale(1); opacity: 0.6; }
+    #power.ready { background: #ffd24a; border-color: #fff; color: #1d2b1f; }
+    #power[aria-pressed="true"] { background: #ff6a55; }
+    #general-list { display: grid; gap: 8px; }
+    #card #general-list button { display: grid; grid-template-columns: 92px 1fr; align-items: center; gap: 1px 10px; text-align: left; }
+    #general-list button[aria-pressed="true"] { box-shadow: 0 0 0 3px #ffe45c; }
+    #general-list img { grid-row: 1 / 4; width: 92px; height: 84px; object-fit: cover; border-radius: 8px; background: #1d2b1f; }
+    #general-list i { color: #ffd24a; font-style: normal; font-size: 1rem; }
+    #general-list small { font-weight: normal; line-height: 1.3; }
     #fort { position: fixed; left: calc(12px + env(safe-area-inset-left)); bottom: calc(136px + env(safe-area-inset-bottom)); display: flex; flex-wrap: wrap; gap: 6px; max-width: min(560px, calc(100% - 160px)); pointer-events: none; }
     #fort button { pointer-events: auto; min-height: 46px; padding: 4px 9px; background: #e0a52c; color: #1d2b1f; font-size: 0.85rem; }
     #fort small { display: block; font-weight: normal; }
@@ -201,11 +270,11 @@
     .mission i { position: absolute; left: 0; top: 0; bottom: 0; background: #3c6f35; }
     .mission b, .mission span { position: relative; }
     .mission span { color: #ffd24a; font-size: 0.9rem; }
-    #card #top-list { display: grid; gap: 4px; padding: 0; list-style: none; counter-reset: place; }
-    #top-list li { display: flex; gap: 10px; padding: 8px 12px; border-radius: 8px; background: #1d2b1f; counter-increment: place; }
-    #top-list li::before { content: counter(place); min-width: 1.5em; color: #ffd24a; font-weight: bold; }
-    #top-list span { margin-left: auto; }
-    #top-list .me { box-shadow: 0 0 0 2px #ffe45c; }
+    #card .ranks { display: grid; gap: 4px; padding: 0; list-style: none; counter-reset: place; }
+    .ranks li { display: flex; gap: 10px; padding: 8px 12px; border-radius: 8px; background: #1d2b1f; counter-increment: place; }
+    .ranks li::before { content: counter(place); min-width: 1.5em; color: #ffd24a; font-weight: bold; }
+    .ranks span { margin-left: auto; }
+    .ranks .me { box-shadow: 0 0 0 2px #ffe45c; }
     #card #duo-easy { background: #6fbf5f; color: #14210f; }
     #card #duo-medium { background: #ffd24a; color: #1d2b1f; }
     #card #duo-hard { background: #e0604c; color: #1f0c08; }
@@ -268,7 +337,7 @@
 </head>
 <body>
   <div id="message" role="status">Loading the map …</div>
-  <div id="counts"><span id="next"></span><span id="money"></span><span id="score" title="First to 100 wins"><b id="mine"></b> – <b id="theirs"></b></span><span id="goal" hidden></span></div>
+  <div id="counts"><span id="next"></span><span id="money"></span><span id="score" title="First to 100 wins"><b id="mine"></b> – <b id="theirs"></b></span><span id="goal" hidden></span><span id="storm" hidden></span></div>
   <div id="toast" role="status" hidden></div>
   <div id="build" hidden><button id="build-fob" type="button"></button><button id="build-outpost" type="button"></button></div>
   <div id="fort" hidden><button id="wave-now" type="button" hidden>Start the wave</button></div>
@@ -288,7 +357,20 @@
     <button id="buy" type="button">Buy</button>
   </div>
   <div id="guide" role="status" hidden><b id="guide-step"></b><span id="guide-text"></span></div>
+  <div id="royale" hidden>
+    <div id="royale-hurt"></div>
+    <div id="royale-aim"><i></i></div>
+    <div id="royale-hit">✕</div>
+    <div id="royale-top"><b id="royale-left"></b><span id="royale-note"></span></div>
+    <canvas id="royale-map" width="150" height="150"></canvas>
+    <div id="royale-men"></div>
+    <div id="royale-stick"><i></i></div>
+    <button id="royale-fire" type="button" aria-label="Shoot">◎</button>
+  </div>
+  <div id="secret-line" role="status" hidden></div>
+  <div id="replay-bar" hidden><b>REPLAY</b><button id="replay-skip" type="button">Skip</button></div>
   <button id="sound" type="button" aria-label="Sound" hidden>♪</button>
+  <button id="power" type="button" hidden><img id="power-face" alt=""><b id="power-text"></b></button>
   <button id="quit" type="button" aria-label="Leave the match" hidden>✕</button>
   <div id="menu" hidden>
     <div id="card">
@@ -318,14 +400,24 @@
       <section id="s-main" hidden>
         <h1 id="title">Command your army</h1>
         <p id="result" role="status" hidden></p>
+        <button id="replay-go" type="button" hidden>▶ Watch the coolest moment</button>
         <p id="who"></p>
         <div id="xp"><i></i><b></b></div>
         <button id="online" class="yes" type="button"></button>
-        <button id="dare" class="yes" type="button"></button>
+        <button id="royale-open" class="yes" type="button">Battle Royale</button>
+        <div class="menu-more">
         <button id="robot" class="yes" type="button">Play against a robot</button>
+        <button id="dare" class="yes" type="button"></button>
         <button id="duo" class="yes" type="button">2 vs 2</button>
         <button id="campaign" class="yes" type="button"></button>
         <button id="waves" class="yes" type="button">Defend your base</button>
+        <button id="weekly" class="yes" type="button">Boss of the week</button>
+        </div>
+        <div class="menu-more">
+        <button id="generals" type="button"></button>
+        <button id="profile" type="button">My profile and trophies</button>
+        <button id="clan" type="button">Clan</button>
+        <button id="own" type="button">Build a map</button>
         <button id="missions" type="button"></button>
         <button id="teach" type="button">Tutorial</button>
         <button id="items" type="button">Unlock maps and troops</button>
@@ -336,6 +428,7 @@
         <button id="sound-menu" type="button"></button>
         <button id="new-code" type="button">New code for my account</button>
         <button id="log" type="button"></button>
+        </div>
       </section>
       <section id="s-level" hidden>
         <h1>Choose map and robot</h1>
@@ -371,7 +464,7 @@
       <section id="s-top" hidden>
         <h1>Leaderboard</h1>
         <p id="top-note" role="status"></p>
-        <ol id="top-list"></ol>
+        <ol id="top-list" class="ranks"></ol>
         <p>Everyone who plays can see the names on the list.</p>
         <button id="top-join" class="yes" type="button"></button>
         <button id="top-back" type="button">Back</button>
@@ -416,6 +509,12 @@
           <li><b>Defend your base</b>: tap Wall, Wire, Mine or Tower, and then the ground where you want it. Wire slows soldiers down, and mines blow up. Your own troops can walk through your walls. Everything gets repaired after each wave.</li>
           <li>The <b>campaign</b> is a story with 12 missions. Every mission has three stars. The yellow lights show where to go, and you can tap the yellow box at the top to look there.</li>
           <li><b>Upgrade troops</b> with coins for better shots or more health. Upgrades don't count against other players, so it's fair.</li>
+          <li>Your <b>general</b> has a super power. When the button with the face is yellow, tap it! You choose your general in the menu.</li>
+          <li>Watch out for <b>storms</b>! Nobody sees far in a sandstorm or fog, vehicles are slow in a snowstorm, and lightning hits helicopters in a thunderstorm.</li>
+          <li>In <b>Battle Royale</b> you see through the eyes of your soldier. Walk with W A S D or your left thumb, look with the mouse or your right thumb, and stay inside the zone.</li>
+          <li>Beat the <b>boss of the week</b> and get a skin that you can only get that week. After a match you can watch the coolest moment again.</li>
+          <li>Do the <b>secret mission</b> in the purple line before the time runs out and you get $600. The enemy has the same mission!</li>
+          <li><b>Build your own map</b> in the menu and challenge a friend on it. Start a <b>clan</b> and collect points together.</li>
           <li>Do the <b>daily missions</b> to get extra coins. The <b>yearly missions</b> are super hard, but each one gives you 20,000 coins.</li>
           <li><b>Medics</b> heal soldiers and <b>repair trucks</b> fix vehicles close to them.</li>
           <li>Boats and submarines only go in water. They get ammo in their harbor.</li>
@@ -454,6 +553,7 @@
         <p id="brief-text" role="status"></p>
         <ul id="brief-goals"></ul>
         <button id="brief-go" class="yes" type="button"></button>
+        <button id="replay-brief" type="button">▶ Watch the coolest moment</button>
         <button id="brief-back" type="button">To the map</button>
       </section>
       <section id="s-waves" hidden>
@@ -473,6 +573,67 @@
         <p id="upgrade-coins"></p>
         <div id="upgrade-list"></div>
         <button id="upgrade-back" type="button">Back</button>
+      </section>
+      <section id="s-weekly" hidden>
+        <h1 id="weekly-name"></h1>
+        <img id="weekly-face" alt="">
+        <p id="weekly-info"></p>
+        <div id="weekly-win"><img id="weekly-skin" alt=""><p id="weekly-prize"></p></div>
+        <p id="weekly-left"></p>
+        <p id="weekly-note" role="status" hidden></p>
+        <button id="weekly-go" class="yes" type="button">Fight the boss</button>
+        <button id="weekly-back" type="button">Back</button>
+      </section>
+      <section id="s-royale" hidden>
+        <h1>Battle Royale</h1>
+        <p>Four squads and one map that shrinks. You see everything through the eyes of your soldier. Stay inside the zone and be the last one standing!</p>
+        <h2>Choose your squad</h2>
+        <div id="royale-troops" class="skins"></div>
+        <p>All squads are equally strong. Green dots on the small map are first aid.</p>
+        <button id="royale-online" class="yes" type="button"></button>
+        <button id="royale-robots" class="yes" type="button">Play against robots</button>
+        <button id="royale-back" type="button">Back</button>
+      </section>
+      <section id="s-own" hidden>
+        <h1>Build your own map</h1>
+        <p id="own-note" role="status"></p>
+        <canvas id="own-canvas"></canvas>
+        <div id="own-tools" class="tools"></div>
+        <div id="own-looks" class="tools"></div>
+        <button id="own-friend" class="yes" type="button"></button>
+        <h2>Play against a robot</h2>
+        <div class="tools"><button id="own-easy" type="button">Easy</button><button id="own-medium" type="button">Medium</button><button id="own-hard" type="button">Hard</button></div>
+        <button id="own-clear" type="button">Erase everything</button>
+        <button id="own-back" type="button">Back</button>
+      </section>
+      <section id="s-profile" hidden>
+        <h1 id="profile-name"></h1>
+        <img id="profile-face" alt="">
+        <p><b id="profile-level"></b></p>
+        <p id="profile-stats"></p>
+        <h2 id="profile-count"></h2>
+        <div id="trophy-list"></div>
+        <button id="profile-back" type="button">Back</button>
+      </section>
+      <section id="s-clan" hidden>
+        <h1 id="clan-title"></h1>
+        <p id="clan-text"></p>
+        <input id="clan-name" maxlength="20" placeholder="Name of the clan" aria-label="Name of the clan" autocomplete="off">
+        <button id="clan-join" class="yes" type="button">Join or start</button>
+        <h2 id="clan-members-title">Members</h2>
+        <ol id="clan-members" class="ranks"></ol>
+        <h2>The best clans</h2>
+        <p id="clan-note" role="status"></p>
+        <ol id="clan-list" class="ranks"></ol>
+        <p>Everyone who plays can see the names of the clans and the members.</p>
+        <button id="clan-leave" type="button">Leave the clan</button>
+        <button id="clan-back" type="button">Back</button>
+      </section>
+      <section id="s-generals" hidden>
+        <h1>Choose your general</h1>
+        <p>Every general has a super power. It is ready after 45 seconds, and then every 90 seconds. Use the button with the face on the map.</p>
+        <div id="general-list"></div>
+        <button id="generals-back" type="button">Back</button>
       </section>
       <section id="s-leave" hidden>
         <h1>Do you want to leave?</h1>
@@ -504,7 +665,7 @@
 
   <script type="module">
     // Increase this number on every upload.
-    const VERSION = 15;
+    const VERSION = 16;
     const $ = (id) => document.getElementById(id);
     const number = (n) => n.toLocaleString("en-US"), dollars = (n) => `$${number(n)}`;
     $("version").textContent = `Version ${VERSION}`;
@@ -639,6 +800,54 @@
     const wet = (x, z, map = MAP) => (map.water ? Math.max(...map.water.map((depth) => depth(x, z))) : -99);
     const BRIDGE = 4.5, BRIDGE_LONG = 9.5; // half as wide and half as long as a bridge
     const onBridge = (x, z, pad = 0) => !!MAP.bridges && Math.abs(z) < BRIDGE_LONG && MAP.bridges.some((b) => Math.abs(x - b) < BRIDGE - pad);
+
+    // ---------- Your own map ----------
+    // Everything you place gets a twin on the other side of the middle, so that both teams have it just as good.
+    // Only one of the twins is saved: { look, houses: [[x, z, kind]], rocks: [[x, z]], trees: [[x, z]], roads: [[x, z, x, z]], zones: [[x, z] x 3] }.
+    // Everything is far enough from everything else for a tank to pass. A map from someone else is built up again piece by piece, so it is always good.
+    const OWN_LOOKS = { city: "Desert", winter: "Snow", jungle: "Jungle", night: "Night" }, OWN_MOST = { houses: 8, rocks: 14, trees: 14, roads: 10 };
+    const OWN_HOUSES = [{ name: "Small house", nx: 4, nz: 4, floors: 3 }, { name: "Tall house", nx: 5, nz: 4, floors: 6 }, { name: "Long house", nx: 6, nz: 3, floors: 4 }];
+    const OWN_ZONES = [[-60, -30], [60, -30], [-72, 0]], OWN_COLORS = ["#c9b48f", "#a9a8a2", "#bf9a7c", "#a4abae"];
+    const OWN_GAP = { "houses houses": 8, "houses rocks": 6.5, "houses trees": 6, "houses zones": 1, "rocks zones": 1, "trees zones": 1, "zones zones": 2 }; // everything else: 5
+    const ownBox = (list, [x, z, kind]) => ({ list, x, z, w: list === "houses" ? OWN_HOUSES[kind].nx : list === "zones" ? ZONE_SIZE : list === "rocks" ? 1.9 : 0.7, d: list === "houses" ? OWN_HOUSES[kind].nz : list === "zones" ? ZONE_SIZE : list === "rocks" ? 1.9 : 0.7 });
+    const ownTwin = (box) => ({ ...box, x: -box.x, z: -box.z });
+    const ownClash = (a, b) => Math.max(Math.abs(a.x - b.x) - a.w - b.w, Math.abs(a.z - b.z) - a.d - b.d) < (OWN_GAP[`${a.list} ${b.list}`] ?? OWN_GAP[`${b.list} ${a.list}`] ?? 5);
+    const ownBoxes = (own) => [{ list: "zones", x: 0, z: 0, w: ZONE_SIZE, d: ZONE_SIZE }, ...["zones", "houses", "rocks", "trees"].flatMap((list) => own[list].flatMap((item) => [ownBox(list, item), ownTwin(ownBox(list, item))]))];
+    // Is there room for it?
+    function ownFits(own, list, item) {
+      const box = ownBox(list, item), edge = list === "zones" ? 2 : 5;
+      if (Math.abs(box.x) + box.w > WIDTH / 2 - edge || Math.abs(box.z) + box.d > DEPTH / 2 - (list === "zones" ? 6 : 14)) return false;
+      return !ownClash(box, ownTwin(box)) && !ownBoxes(own).some((other) => ownClash(box, other));
+    }
+    function cleanOwn(m) {
+      const spot = (item, n) => Array.isArray(item) && item.length >= n && item.slice(0, n).every((v) => Number.isInteger(v) && Math.abs(v) <= WIDTH), many = (list, most) => (Array.isArray(m?.[list]) ? m[list].slice(0, most) : []);
+      const own = { time: Math.max(0, Number(m?.time) || 0), look: Object.hasOwn(OWN_LOOKS, m?.look) ? m.look : "city", zones: [], houses: [], rocks: [], trees: [], roads: [] };
+      for (const zone of many("zones", 3)) if (spot(zone, 2) && ownFits(own, "zones", zone)) own.zones.push([zone[0], zone[1]]);
+      if (own.zones.length < 3) own.zones = OWN_ZONES.map((zone) => [...zone]);
+      for (const list of ["houses", "rocks", "trees"]) for (const item of many(list, OWN_MOST[list])) {
+        const size = list === "houses" ? 3 : 2;
+        if (spot(item, size) && (size < 3 || OWN_HOUSES[item[2]]) && ownFits(own, list, item)) own[list].push(item.slice(0, size));
+      }
+      for (const road of many("roads", OWN_MOST.roads)) if (spot(road, 4) && Math.abs(road[1]) <= DEPTH / 2 && Math.abs(road[3]) <= DEPTH / 2) own.roads.push(road.slice(0, 4));
+      return own;
+    }
+    function ownMap(own) {
+      const both = (list) => list.flatMap(([x, z, ...more]) => [[x, z, ...more], [-x, -z, ...more]]);
+      return {
+        zones: [[0, 0], ...both(own.zones)], look: MAPS[own.look].look, bigRoads: [], craters: [],
+        roads: own.roads.flatMap(([a, b, c, d]) => [[[a, b], [c, d]], [[-a, -b], [-c, -d]]]),
+        rocks: both(own.rocks).map(([x, z]) => [x, z, 1.9]), trees: both(own.trees).map(([x, z]) => [x, z, 1]),
+        houses: both(own.houses).map(([x, z, kind], i) => ({ x, z, nx: OWN_HOUSES[kind].nx, nz: OWN_HOUSES[kind].nz, floors: OWN_HOUSES[kind].floors, broken: [i % 2 ? -1 : 1, i % 4 < 2 ? 1 : -1], color: OWN_COLORS[(i >> 1) % 4] })),
+      };
+    }
+    // MAPS.custom is not in the lists of maps
+    Object.defineProperty(MAPS, "custom", { value: null, writable: true, enumerable: false });
+    let ownNow = "";
+    function useOwn(own) {
+      const now = JSON.stringify({ ...own, time: 0 });
+      if (now !== ownNow || !MAPS.custom) MAPS.custom = ownMap(own);
+      ownNow = now;
+    }
 
     // Same "random" map every time.
     function seeded(seed) {
@@ -1021,6 +1230,7 @@
     const scene = new THREE.Scene();
     const dome = new THREE.HemisphereLight("#f1eee6", "#9a8a6c", 1.6);
     scene.add(dome);
+    scene.fog = new THREE.Fog("#cbb283", 5000, 9000); // far away until there is a storm
     const sun = new THREE.DirectionalLight("#fff1d6", 2.4);
     sun.position.set(-52, 112, 48);
     sun.castShadow = true;
@@ -1141,7 +1351,7 @@
         skinTime.value = (now / 1000) % 1000;
         const busy = updateGame(before ? Math.min(0.05, (now - before) / 1000) : 0);
         before = busy ? now : 0;
-        controls.update(); // sends "change" while the camera is still gliding
+        if (mode !== "royale") controls.update(); // sends "change" while the camera is still gliding
         renderer.render(scene, camera);
         if (busy) redraw();
       });
@@ -1163,8 +1373,11 @@
     // boss = how strong the Giant is in the last wave), "story" = a mission in the campaign (zones = are there zones to take?).
     const POINT_RULES = { kind: "points", goal: 100 };
     let rules = POINT_RULES, walls = []; // walls = where the walls stand right now
-    const inWaves = () => rules.kind === "waves", noZones = () => inWaves() || (rules.kind === "story" && !rules.zones);
+    const inWaves = () => rules.kind === "waves", noZones = () => rules.kind === "royale" || inWaves() || (rules.kind === "story" && !rules.zones);
     let story = null; // the mission in the campaign that you play now, see setStory
+    let silent = false; // no sounds and messages, while a replay is made ready
+    let sight = 1, mud = 1; // how far everyone sees and how fast vehicles are in a storm, 1 = as always
+    const watching = () => mode === "guest" || mode === "replay"; // somebody else decides what happens, this only shows it
     let menuHouse = null, mode = null, running = false, duo = false, clock = 0; // about the match, see startMatch
 
     // ---------- What you can buy ----------
@@ -1246,8 +1459,18 @@
     BUILDS.tower = { name: "Cannon tower", price: 450, points: 0, count: 1, kind: "base", health: 900, speed: 0, size: 1.8, range: 34, part: true, supply: true,
       weapon: { shot: "shell", damage: 95, reload: 1.9, splash: 35, vs: { man: 0.8, tank: 1, air: 0.7, base: 0.5, sea: 0.8 } } };
     // The boss. It drives straight over everything, houses too.
-    BUILDS.boss = { name: "THE GIANT", price: 6000, points: 0, count: 1, kind: "tank", health: 12000, speed: 1.7, size: 5, range: 38, crusher: true,
+    BUILDS.boss = { name: "THE GIANT", price: 6000, points: 0, count: 1, kind: "tank", health: 12000, speed: 1.7, size: 5, range: 38, crusher: true, chief: true,
       weapon: { shot: "shell", damage: 170, reload: 1, splash: 80, vs: { man: 0.9, tank: 1, air: 0.6, base: 0.8, sea: 1 } } };
+    // The bosses of the week, see WEEKLY
+    BUILDS.spider = { name: "Robot spider", price: 6000, points: 0, count: 1, kind: "tank", health: 5600, speed: 2.6, size: 5, range: 34, crusher: true, climbs: true, chief: true,
+      weapon: { shot: "laser", damage: 95, reload: 0.55, vs: { man: 0.7, tank: 1, air: 0.7, base: 0.7, sea: 1 } } };
+    BUILDS.airship = { name: "Sky ship", price: 6000, points: 0, count: 1, kind: "air", health: 6500, speed: 2.4, size: 5, range: 24, scale: 1, chief: true,
+      weapon: { shot: "shell", damage: 170, reload: 0.9, splash: 80, vs: { man: 0.9, tank: 1, air: 0.4, base: 0.8, sea: 1 } } };
+    BUILDS.kraken = { name: "Kraken", price: 6000, points: 0, count: 1, kind: "sea", health: 3500, speed: 3.6, size: 4, range: 52, chief: true,
+      weapon: { shot: "rocket", damage: 120, reload: 0.8, splash: 60, vs: { man: 0.8, tank: 1, air: 0.5, base: 0.8, sea: 1 } } };
+    // What the general Iron Fist sends
+    BUILDS.mini = { name: "Mini Giant", price: 1500, points: 4, count: 1, kind: "tank", health: 2400, speed: 3.4, size: 2.8, range: 31, scale: 0.42,
+      weapon: { shot: "shell", damage: 115, reload: 1.6, ammo: 60, splash: 45, vs: { man: 0.9, tank: 1, air: 0.5, base: 1, sea: 1 } } };
     // What you destroy in the campaign
     const goalBuilding = (name, price, health, size) => ({ name, price, points: 0, count: 1, kind: "base", health, speed: 0, size, range: 1, weapon: UNARMED });
     BUILDS.radar = goalBuilding("Radar", 500, 900, 2);
@@ -1713,6 +1936,7 @@
       epic: { name: "Epic", chance: 0.85, color: "#d9a0ff" },
       legendary: { name: "Legendary", chance: 0.0167, color: "#ffb84a" },
     };
+    RARITY.weekly = { name: "Weekly", chance: 0, color: "#ff8fd0" };
     const SKINS = {};
     // second = the other color of the pattern, see PATTERNS
     const skin = (id, name, rarity, price, cloth, dark, light, second, pattern) => { SKINS[id] = { id, name, rarity, price, cloth, dark, light, second, pattern }; };
@@ -1739,6 +1963,14 @@
     skin("lava", "Lava", "legendary", 25000, "#2a1512", "#170b09", "#ff7a2a", "#ff6a1a", "lava");
     skin("galaxy", "Galaxy", "legendary", 30000, "#231a52", "#130e30", "#8a6cff", "#ffffff", "stars");
     skin("rainbow", "Rainbow", "legendary", 35000, "#ff5a5a", "#3a3a48", "#ffffff", "#ffffff", "rainbow");
+
+    // Every week has a skin of its own, which you get if you beat the boss of that week. They are never sold.
+    const WEEK_ONE = Date.UTC(2026, 11, 21), WEEKS = 520, WEEK_COINS = 2000;
+    const WEEK_NAMES = ["Fang", "Storm", "Comet", "Venom", "Blaze", "Frost", "Shadow", "Thunder", "Claw", "Mirage", "Phantom", "Inferno", "Tide", "Meteor", "Cyclone", "Viper", "Aurora", "Titan", "Spark", "Abyss"];
+    for (let week = 0; week < WEEKS; week++) {
+      const hue = (week * 0.381966) % 1, tone = (h, s, l) => `#${new THREE.Color().setHSL(h % 1, s, l).getHexString()}`, round = Math.floor(week / 60);
+      skin(`week${week}`, `${["Spider", "Sky", "Kraken"][week % 3]} ${WEEK_NAMES[week % 20]}${round ? ` ${round + 1}` : ""}`, "weekly", 0, tone(hue, 0.75, 0.42), tone(hue, 0.6, 0.2), tone(hue + 0.12, 0.9, 0.7), tone(hue + 0.42, 0.95, 0.6), ["stars", "stripes", "lava", "dots", "shine", "camo"][week % 6]);
+    }
 
     // What they cost before version 10. If you bought one then, that is what you paid.
     const OLD_PRICES = { bee: 600, zebra: 600, candy: 700, ladybug: 700, gold: 1500, ice: 1500, neon: 1800, lava: 4000, galaxy: 4500, rainbow: 5000 };
@@ -1836,7 +2068,7 @@
     // Every team has one or two bosses. A boss has its own money, troops and skin. ME is you, and MATE is your friend in 2 vs 2.
     // on = plays in this match, robot = played by the computer, tally = what the boss has done in the match (used for the missions).
     const newTally = () => ({ man: 0, tank: 0, air: 0, sea: 0, zone: 0, post: 0, star: 0, house: 0 });
-    const makeBoss = (team, color, clothes) => ({ team, color, clothes, shapes: {}, plate: new THREE.MeshBasicMaterial({ color }), level: LEVELS.medium, items: [], purse: 0, on: false, robot: false, name: "", tally: newTally() });
+    const makeBoss = (team, color, clothes) => ({ team, color, clothes, shapes: {}, plate: new THREE.MeshBasicMaterial({ color }), level: LEVELS.medium, items: [], general: "stone", powerAt: 0, secret: null, purse: 0, on: false, robot: false, name: "", tally: newTally() });
     const ME = makeBoss(player, player.color, SKINS.blue), MATE = makeBoss(player, "#4fe3a4", SKINS.blue);
     const FOE = makeBoss(enemy, enemy.color, RED), FOE2 = makeBoss(enemy, "#ffa23d", RED);
     const BOSSES = [ME, MATE, FOE, FOE2];
@@ -2148,7 +2380,56 @@
       box(0.14, 3, 0.14, DARK, -1, 7.8, -1.8);
       box(1.9, 1.1, 0.08, RED_CROSS, -1.95, 8.7, -1.8);
     });
-    const MORE_SHAPES = { ...TROOP_SHAPES, truck: truckShapes, jeep: jeepShapes, boat: boatShapes, sub: subShapes, sniper: (c) => manShapes(c, false, true) };
+    TROOP_SHAPES.spider = vehicle((c) => {
+      add(new THREE.SphereGeometry(2.6, 12, 8).scale(1, 0.7, 1.25), c.cloth, 0, 4.4, -0.6);
+      add(new THREE.SphereGeometry(1.5, 10, 7), c.dark, 0, 4.2, 3);
+      for (const side of [-1, 1]) {
+        for (let k = 0; k < 4; k++) {
+          const z = (k - 1.5) * 2.1, out = 6 + (k % 3 ? 0.8 : 0);
+          add(new THREE.CylinderGeometry(0.32, 0.36, 4.4, 7).rotateZ(side * -0.95), c.dark, side * 3.6, 5.5, z);
+          add(new THREE.SphereGeometry(0.5, 8, 6), c.light, side * 5.3, 6.7, z);
+          add(new THREE.CylinderGeometry(0.34, 0.1, 6.8, 7).rotateZ(side * 0.12), DARK, side * (out - 0.3), 3.4, z);
+        }
+        add(new THREE.SphereGeometry(0.42, 8, 6), "#ffd24a", side * 0.62, 4.7, 4.2);
+        add(new THREE.SphereGeometry(0.24, 8, 6), "#ffd24a", side * 1.15, 4.2, 4);
+        add(new THREE.ConeGeometry(0.22, 1.3, 6).rotateX(Math.PI / 2 + 0.5), "#d8d8d2", side * 0.45, 3.1, 4.4);
+      }
+    }, (c) => {
+      add(new THREE.CylinderGeometry(1.1, 1.4, 0.9, 8), c.light, 0, 6.4, -0.6);
+      for (const x of [-0.5, 0.5]) tube(0.26, 4.6, DARK, x, 6.7, 2);
+      for (const x of [-0.5, 0.5]) add(new THREE.SphereGeometry(0.4, 8, 6), "#6ff0ff", x, 6.7, 4.4);
+    });
+    TROOP_SHAPES.airship = vehicle((c) => {
+      add(new THREE.SphereGeometry(3, 14, 10).scale(1, 1, 2.6), c.cloth, 0, 2.6, 0);
+      for (const z of [-3.6, 0, 3.6]) add(new THREE.TorusGeometry(z ? 2.65 : 3.03, 0.16, 6, 20), c.dark, 0, 2.6, z);
+      add(new THREE.ConeGeometry(0.8, 1.6, 10).rotateX(Math.PI / 2), c.light, 0, 2.6, 8.2);
+      box(2, 1.3, 5, c.dark, 0, -1, 0.4);
+      for (const side of [-1, 1]) {
+        for (let k = 0; k < 4; k++) box(0.08, 0.45, 0.7, "#ffd24a", side * 1.03, -0.8, -1.2 + k * 1.1);
+        box(3, 0.25, 2, c.dark, side * 1.7, 2.6, -6.9);
+        tube(0.5, 1.5, DARK, side * 2.7, 0, -1.8);
+        add(new THREE.CylinderGeometry(1.1, 1.1, 0.06, 12).rotateX(Math.PI / 2), "#c9c5b8", side * 2.7, 0, -2.6);
+      }
+      box(0.25, 5, 2, c.dark, 0, 2.6, -6.9);
+      for (let k = 0; k < 3; k++) add(new THREE.CapsuleGeometry(0.3, 0.8, 3, 8).rotateX(Math.PI / 2), RED_CROSS, 0, -1.9, -1 + k * 1.4);
+    });
+    TROOP_SHAPES.kraken = vehicle((c) => {
+      add(new THREE.CapsuleGeometry(2.1, 10, 6, 12).rotateX(Math.PI / 2), c.cloth, 0, 0.5, 0);
+      box(1.3, 0.25, 9.6, c.dark, 0, 2.6, 0);
+      box(1.7, 2.2, 3.4, c.light, 0, 3.4, 0.4);
+      box(5, 0.2, 1.1, c.dark, 0, 3.9, 0.8);
+      add(new THREE.CylinderGeometry(0.12, 0.12, 1.8, 6), DARK, 0, 5.3, 0.6);
+      box(0.3, 2.6, 1.8, c.dark, 0, 2, -6.4);
+      for (const side of [-1, 1]) {
+        add(new THREE.SphereGeometry(0.5, 8, 6), "#ffd24a", side * 1.3, 1.5, 5.9);
+        for (let k = 0; k < 4; k++) add(new THREE.ConeGeometry(0.2, 0.8, 5).rotateX(Math.PI / 2 + 0.4), "#f2f2ee", side * (0.35 + k * 0.4), 0.5, 7 - k * 0.35);
+        add(new THREE.TorusGeometry(1.7, 0.35, 7, 12, 3.4).rotateY(Math.PI / 2), c.dark, side * 2.7, 0.2, -1.8);
+      }
+    }, () => {
+      box(1.8, 0.7, 1.8, DARK, 0, 3, -2.8);
+      for (const x of [-0.5, 0.5]) for (const y of [3.4, 4]) tube(0.24, 1.9, RED_CROSS, x, y, -2.5);
+    });
+    const MORE_SHAPES = { ...TROOP_SHAPES, mini: TROOP_SHAPES.boss, truck: truckShapes, jeep: jeepShapes, boat: boatShapes, sub: subShapes, sniper: (c) => manShapes(c, false, true) };
     function makeModel(boss, id) {
       const type = TYPES[id] || BUILDS[id], big = id === "heavy" || id === "attack";
       const shapes = (boss.shapes[id] ??= id === "digger" ? diggerShapes(boss.clothes) : MORE_SHAPES[id] ? MORE_SHAPES[id](boss.clothes) : type.kind === "base" ? buildingShapes(boss.clothes, id) : type.kind === "man" ? manShapes(boss.clothes, id === "bazooka")
@@ -2174,6 +2455,7 @@
         }
       } else if (type.kind === "tank" || type.kind === "sea") {
         if (shapes.turret) model.add((extra.turret = new THREE.Mesh(shapes.turret, paint)));
+        if (type.scale) model.scale.setScalar(type.scale);
       } else {
         extra.rotors = shapes.rotor ? (shapes.rotors || [[0, 1.35, 0]]).map(([x, y, z]) => {
           const rotor = new THREE.Mesh(shapes.rotor, paint);
@@ -2216,7 +2498,7 @@
         const bar = new THREE.Group(), back = new THREE.Mesh(plate, barBack), life = new THREE.Mesh(plate, barFront.good);
         back.renderOrder = 6;
         life.renderOrder = 7;
-        const long = type.kind === "man" ? 1.5 : id === "factory" ? 6 : type.crusher ? 10 : id === "hq" ? 6 : 3;
+        const long = type.kind === "man" ? 1.5 : id === "factory" ? 6 : type.chief ? 10 : id === "hq" ? 6 : 3;
         back.scale.set(long, 0.28, 1);
         bar.add(back, life);
         scene.add(model, circle, bar);
@@ -2519,8 +2801,9 @@
           next.gate = 0;
         }
         s.place = next.place;
+        if (s.type.climbs) p.y = 0;
         const dx = next.x - p.x, dy = next.y - p.y, dz = next.z - p.z, d = Math.hypot(dx, dy, dz);
-        const speed = next.climb ? 3.2 : s.type.speed * (s.slow > clock ? 0.3 : 1);
+        const speed = next.climb ? 3.2 : s.type.speed * (s.slow > clock ? 0.3 : 1) * (s.type.kind === "tank" ? mud : 1);
         if (next.climb) s.model.rotation.y = Math.PI; // face the wall
         else if (Math.hypot(dx, dz) > 0.05) {
           const way = Math.atan2(dx, dz);
@@ -2535,6 +2818,11 @@
           s.route.shift();
           if (next.face !== undefined) s.model.rotation.y = next.face;
         }
+      }
+      if (s.type.climbs) { // walks over the houses
+        const top = Math.max(0, ...HOUSES.map((h) => (h.down || Math.abs(p.x - h.x) > (h.nx * CELL) / 2 + 2 || Math.abs(p.z - h.z) > (h.nz * CELL) / 2 + 2 ? 0 : h.floors * FLOOR)));
+        s.high = (s.high || 0) + THREE.MathUtils.clamp(top - (s.high || 0), -dt * 9, dt * 9);
+        p.y = s.high + (moving ? Math.abs(Math.sin(s.walked * 1.4)) * 0.35 : 0);
       }
       animate(s, moving, dt);
     }
@@ -2583,7 +2871,7 @@
       return { x, y, z, kind: s.type.kind, range: s.type.range, house: inside ? s.place.house : null, level: s.place.level || 0, deep: s.group.id === "sub" && !(clock - s.shotAt < 4) };
     }
     // You see further from a house.
-    const rangeOf = (post) => post.range + (post.house && post.level > 0 ? 7 : 0);
+    const rangeOf = (post) => (post.range + (post.house && post.level > 0 ? 7 : 0)) * sight;
     // Height counts less for helicopters, or nobody on the ground could reach them.
     const gap = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) * (a.kind === "air" || b.kind === "air" ? 0.3 : 1), a.z - b.z);
 
@@ -2732,6 +3020,7 @@
     }
     // Only how it looks
     function fallDown(h) {
+      excite(400, h.x, h.z);
       Object.assign(h, { health: 0, down: true, unsafe: true, fellAt: clock });
       const w = h.nx * CELL, d = h.nz * CELL, rand = seeded(3000 + HOUSES.indexOf(h) * 17), before = parts;
       parts = [];
@@ -2764,7 +3053,7 @@
       const armed = g.type.weapon.damage && g.type.weapon.vs.base;
       if (!armed) return;
       g.prey = h;
-      const here = middle(g.units), flying = g.type.kind === "air", pad = padOf(g.units[0]), far = Math.min(g.type.range * 0.65, 24) + Math.max(h.nx, h.nz);
+      const here = middle(g.units), flying = g.type.kind === "air", pad = padOf(g.units[0]), far = Math.min(g.type.range * 0.65, 24) * sight + Math.max(h.nx, h.nz);
       const post = (x, z) => ({ x, z, y: flying ? ALT : 0, kind: g.type.kind, range: g.type.range, house: null, level: 0 });
       if (g.units.every((u) => canHitHouse(u, postOf(u), h))) return g.units.forEach((u) => { if (u.place.type === "ground" || u.place.type === "air") u.route = []; });
       let best = null, bestD = Infinity;
@@ -2785,7 +3074,7 @@
     function shoot(s, foe, sure, house = null) {
       const { weapon } = s.type, a = postOf(s), b = house ? wallOf(house, a) : postOf(foe), look = SHOTS[weapon.shot];
       const hit = house ? false : sure ?? Math.random() < hitChance(s.team, a, b) * (s.moving ? (s.type.kind === "man" ? 0.5 : 0.8) : 1);
-      if (mode === "host") shotLog.push([`${s.group.key}:${s.n}`, house ? `h${HOUSES.indexOf(house)}` : `${foe.group.key}:${foe.n}`, hit ? 1 : 0]);
+      if (mode && mode !== "tutorial" && !watching()) shotNow([`${s.group.key}:${s.n}`, house ? `h${HOUSES.indexOf(house)}` : `${foe.group.key}:${foe.n}`, hit ? 1 : 0]);
       sound(weapon.shot, a);
       s.aim = Math.atan2(b.x - a.x, b.z - a.z);
       s.shotAt = clock;
@@ -2801,6 +3090,11 @@
       shots.push({ mesh, to, look, type: s.type, team: s.team, by: s.group, foe: hit ? foe : null, near: b, smoke: 0 });
       puff(from.x, from.y, from.z, weapon.shot === "bullet" ? 0.32 : 0.8, weapon.shot === "laser" ? "#6ff0ff" : "#ffd75e", 0.12);
       s.reload = weapon.reload * (0.8 + Math.random() * 0.4);
+    }
+
+    function shotNow(shot) {
+      if (mode === "host") shotLog.push(shot);
+      filmShots.push(shot);
     }
 
     function fight(s, dt, foes) {
@@ -2895,6 +3189,7 @@
       if (u.type.speed && by) by.boss.tally[u.type.kind] += 1;
       if (u.type.speed && by && inWaves() && by.boss.team === player) by.boss.purse += Math.round((u.type.price / u.type.count) * KILL_MONEY);
       u.group.units = u.group.units.filter((x) => x !== u);
+      excite(u.type.chief ? 3000 : (u.type.worth || u.type.price) / u.type.count, u.model.position.x, u.model.position.z);
       fallen.push(u);
       const p = u.model.position;
       if (u.type.kind === "man") {
@@ -2925,7 +3220,8 @@
         else if (weapon.shot === "flame") puff(to.x, to.y, to.z, 1.1, Math.random() < 0.5 ? "#ffcf5a" : "#e8803a", 0.4);
         else if (weapon.shot === "laser") puff(to.x, to.y, to.z, 0.8, "#6ff0ff", 0.3);
         else explosion(to.x, to.y, to.z, type.price > 800 && weapon.shot === "shell" ? 2 : 1.4);
-        if (mode === "guest") continue; // the host decides who gets hurt
+        if (shot.then !== undefined) { shot.then?.(); continue; } // Battle Royale
+        if (watching()) continue; // the host decides who gets hurt
         const power = 1 + STAR_POWER * shot.by.stars;
         if (foe) hurt(foe, weapon.damage * weapon.vs[foe.type.kind] * power, shot.by);
         if (near.house) hurtHouse(near.house, weapon.damage * weapon.vs.base * power, shot.by); // the house gets broken too
@@ -3155,6 +3451,7 @@
 
     // Changes to another map. Call newGame after it.
     function loadMap(id) {
+      if (!MAPS[id]) id = "city";
       if (MAP === MAPS[id]) return;
       useMap(id);
       buildMap();
@@ -3259,7 +3556,7 @@
     const canOpen = (u) => u.health > 0 && u.type.speed > 0 && (u.type.kind === "man" || u.type.kind === "tank") && !u.type.crusher && u.place.type === "ground" && !(noZones() && u.team === enemy);
     function updateCrates(dt) {
       for (const crate of crates) { crate.age += dt; showCrate(crate); }
-      if (mode === "guest" || mode === "tutorial") return;
+      if (watching() || mode === "tutorial") return;
       if (clock >= nextCrate) {
         nextCrate = clock + CRATE_TIME;
         if (crates.length < 2) {
@@ -3504,7 +3801,7 @@
       for (const u of ALL.flatMap(alive)) {
         if (!u.type.crusher) continue;
         const p = u.model.position;
-        for (const h of HOUSES) if (!h.down && Math.abs(p.x - h.x) < (h.nx * CELL) / 2 + 4 && Math.abs(p.z - h.z) < (h.nz * CELL) / 2 + 4) hurtHouse(h, 1500 * dt, u.group);
+        if (!u.type.climbs) for (const h of HOUSES) if (!h.down && Math.abs(p.x - h.x) < (h.nx * CELL) / 2 + 4 && Math.abs(p.z - h.z) < (h.nz * CELL) / 2 + 4) hurtHouse(h, 1500 * dt, u.group);
         for (const f of alive(u.team.other)) {
           if (f.type.kind === "air" || f.place.type !== "ground" || f.group.id === "hq") continue;
           if (Math.hypot(f.model.position.x - p.x, f.model.position.z - p.z) < 4.6) hurt(f, 500 * dt, u.group);
@@ -3518,10 +3815,11 @@
     const WAVE_TROOPS = { soldiers: 1, bike: 2, light: 2, bazooka: 3, jeep: 3, scout: 4, mg: 4, flame: 5, heavy: 6, drone: 6, car: 7, mortar: 7, attack: 8, commando: 9, flametank: 9, rockets: 10, jet: 11, laser: 13, giant: 14, mega: 15 };
     const survived = () => Math.max(0, wave.rest > 0 ? wave.n : wave.n - 1);
     const waveMoney = (n) => 500 + 120 * n;
+    const chief = () => rules.bossId || "boss", chiefComes = () => `${BUILDS[chief()].name.toUpperCase()} IS COMING!`;
     const isBossWave = (n) => (rules.last ? !!rules.boss && n === rules.last : n % 10 === 0);
     function waveArmy(n) {
       let money = (400 + 390 * n + 18 * n * n) * (duo ? 1.7 : 1) * (rules.power || 1);
-      const army = isBossWave(n) ? ["boss"] : [], groups = Math.min(MOST_ATTACKERS + 4, 3 + n);
+      const army = isBossWave(n) ? [chief()] : [], groups = Math.min(MOST_ATTACKERS + 4, 3 + n);
       if (army.length) money *= 0.5;
       while (army.length < groups) {
         const can = Object.keys(WAVE_TROOPS).filter((id) => WAVE_TROOPS[id] <= n && TYPES[id].price <= money);
@@ -3539,13 +3837,13 @@
       FOE.tough = rules.last && isBossWave(wave.n) ? rules.boss : 1 + Math.max(0, wave.n - 8) * 0.06;
       wave.queue.push(...waveArmy(wave.n));
       sound("bad");
-      toast(isBossWave(wave.n) ? "THE GIANT IS COMING!" : `Wave ${wave.n} is coming!`);
+      toast(isBossWave(wave.n) ? chiefComes() : `Wave ${wave.n} is coming!`);
     }
     function sendAttackers(id) {
-      const group = addGroup(FOE, id), lane = id === "boss" ? 0 : [-66, -24, 24, 66][Math.floor(Math.random() * 4)], flying = group.type.kind === "air";
-      const spots = id === "boss" ? null : spread(group.units, { x: lane + (Math.random() - 0.5) * 16, z: enemy.z });
+      const group = addGroup(FOE, id), boss = group.type.chief, lane = boss ? 0 : [-66, -24, 24, 66][Math.floor(Math.random() * 4)], flying = group.type.kind === "air";
+      const spots = boss ? null : spread(group.units, { x: lane + (Math.random() - 0.5) * 16, z: enemy.z });
       for (const u of group.units) {
-        const spot = spots?.get(u) || { x: 0, z: enemy.z };
+        const spot = spots?.get(u) || { x: group.type.kind === "sea" ? 78 : 0, z: enemy.z * (group.type.kind === "sea" ? 0.75 : 1) };
         u.model.position.set(spot.x, flying ? ALT : 0, spot.z);
       }
     }
@@ -3571,10 +3869,10 @@
         wave.next = clock + 1;
         sendAttackers(wave.queue.shift());
       }
-      const giant = here.find((g) => g.type.crusher);
+      const giant = here.find((g) => g.type.chief);
       if (giant) { // calls for help when it is hurt
         const helped = giant.helped || 0, lost = 1 - giant.units[0].health / giant.type.health;
-        if (lost > (helped + 1) * 0.3) { giant.helped = helped + 1; wave.queue.push("soldiers", "light", "scout"); toast("The Giant calls for help!"); }
+        if (lost > (helped + 1) * 0.3) { giant.helped = helped + 1; wave.queue.push("soldiers", "light", "scout"); toast(`${giant.type.name} calls for help!`); }
       }
       wave.left = wave.queue.length + troops(FOE).length;
       if (!wave.left || (clock - wave.since > WAVE_LIMIT && !giant && wave.n !== rules.last)) waveOver();
@@ -3587,11 +3885,20 @@
       group.wait = 1.2 + Math.random();
       for (const u of units) if (type.weapon.ammo) u.ammo = type.weapon.ammo;
       const p = home.model.position, here = middle(units), d = Math.hypot(p.x - here.x, p.z - here.z);
+      if (type.kind === "sea") { // finds a place in the water where it can hit the base
+        if (units[0].route.length || canSee(postOf(units[0]), postOf(home))) return;
+        const spots = Array.from({ length: 12 }, (_, k) => ({ x: 60 - k * 10, z: 0 })).filter((spot) => canSee({ ...postOf(units[0]), ...spot, y: 0 }, postOf(home)));
+        return goToGround(units, spots[0] || { x: 0, z: 0 });
+      }
+      if (type.chief && type.kind === "air") {
+        if (!units[0].route.length && d > 14) units[0].route = [step(p.x + ((here.x - p.x) / d) * 12, ALT, p.z + ((here.z - p.z) / d) * 12, air)];
+        return;
+      }
       if (type.crusher) {
         if (!units[0].route.length && d > 16) units[0].route = [step(p.x + ((here.x - p.x) / d) * 15, 0, p.z + ((here.z - p.z) / d) * 15, ground)];
         return;
       }
-      const close = Math.min(type.range * 0.65, 20);
+      const close = Math.min(type.range * 0.65, 20) * sight;
       if (d < close + 5 && !units.some((u) => u.route.length)) return;
       const me = postOf(units[0]), sees = alive(player).some((f) => !f.type.quiet && !f.type.wall && power(type, f.type.kind) && canSee(me, postOf(f)));
       if (sees && Math.random() < 0.45) {
@@ -3602,6 +3909,357 @@
       if (units.some((u) => u.route.length)) return;
       const a = Math.atan2(here.z - p.z, here.x - p.x) + (Math.random() - 0.5) * 0.9;
       goToGround(units, { x: THREE.MathUtils.clamp(p.x + Math.cos(a) * close, -WIDTH / 2 + 3, WIDTH / 2 - 3), z: THREE.MathUtils.clamp(p.z + Math.sin(a) * close, -DEPTH / 2 + 3, DEPTH / 2 - 3) });
+    }
+
+    let excite = () => {}; // tells the replay that something cool happens, see the replay
+
+    // ---------- Generals ----------
+    // Everybody has a general with a super power. It is ready after POWER_FIRST seconds, and then POWER_TIME seconds after you used it.
+    const POWER_FIRST = 45, POWER_TIME = 90;
+    const GENERALS = {
+      stone: { power: "Air strike", info: "Three planes drop bombs where you tap. Great against tanks and buildings that stand still.", short: "Bombs" },
+      nova: { power: "Fix everything", info: "All your vehicles, aircraft and boats get full health, and everyone gets full ammo.", short: "Fix" },
+      fist: { power: "Mini Giant", info: "A small Giant comes to your base and fights for you.", short: "Giant" },
+    };
+    const STRIKE_WAIT = 1.8, STRIKE_BOMBS = 7, STRIKE_STEP = 3.2, STRIKE_SIZE = 5;
+    let strikes = [], powers = [], powerNumber = 0, aiming = false; // powers = the last ones used, for online guests: [number, seat, what, x, z]
+    const generalsOn = () => !!mode && mode !== "tutorial" && mode !== "replay" && rules.kind !== "royale";
+    const powerLeft = (boss) => Math.max(0, boss.powerAt - clock);
+    const strikeRing = new THREE.RingGeometry(0.93, 1, 40).rotateX(-Math.PI / 2), strikePaint = new THREE.MeshBasicMaterial({ color: "#ff4a35", transparent: true, opacity: 0.9, depthTest: false });
+    function clearPowers() {
+      strikes.forEach((strike) => scene.remove(strike.planes, strike.mark));
+      strikes = [];
+      powers = [];
+      powerNumber = 0;
+      aiming = false;
+      for (const boss of BOSSES) boss.powerAt = POWER_FIRST;
+    }
+    // Returns what is wrong, or nothing if it worked.
+    function usePower(boss, x, z) {
+      const id = boss.general;
+      if (!generalsOn() || !running) return;
+      if (powerLeft(boss) > 0) return "power";
+      if (id === "stone" && !(Number.isFinite(x) && Number.isFinite(z))) return;
+      if (id === "fist" && troops(boss).length > maxGroups()) return "powerFull";
+      boss.powerAt = clock + POWER_TIME;
+      x = THREE.MathUtils.clamp(x || 0, -WIDTH / 2, WIDTH / 2);
+      z = THREE.MathUtils.clamp(z || 0, -DEPTH / 2, DEPTH / 2);
+      if (id === "nova") for (const u of groupsOf(boss).filter((g) => g.type.speed).flatMap((g) => g.units)) {
+        if (u.type.kind !== "man") u.health = u.type.health;
+        if (u.type.weapon.ammo) u.ammo = u.type.weapon.ammo;
+      }
+      if (id === "fist") addGroup(boss, "mini");
+      tell(SEATS.indexOf(boss), id, x, z);
+      showPower(boss, id, x, z);
+    }
+    // Things that everyone online should see
+    function tell(seat, what, x, z) { powers = [...powers.slice(-5), [++powerNumber, seat, what, Math.round(x * 10), Math.round(z * 10)]]; }
+    function showPower(boss, id, x, z) {
+      const who = boss === ME ? "You" : boss.team === player ? boss.name || "Your friend" : boss.name || "The enemy";
+      toast(`${who}: ${GENERALS[id].power}!`);
+      if (boss === ME && mode !== "replay") count("power", 1);
+      sound(boss.team === player ? "good" : "bad");
+      excite(id === "stone" ? 250 : 100, x, z);
+      if (id === "stone") {
+        const planes = new THREE.Group(), mark = new THREE.Mesh(strikeRing, strikePaint);
+        for (const [dx, dz] of [[4, 0], [-5, -8], [-5, 8]]) { const plane = new THREE.Mesh(planeShape, paint); plane.position.set(dx, 0, dz); plane.scale.setScalar(0.75); planes.add(plane); }
+        mark.position.set(x, 0.14, z);
+        mark.scale.set((STRIKE_BOMBS / 2) * STRIKE_STEP + 2, 1, STRIKE_SIZE);
+        mark.renderOrder = 3;
+        scene.add(planes, mark);
+        strikes.push({ x, z, boss, age: 0, bombs: 0, planes, mark, by: { boss, team: boss.team, type: { price: 2000 }, fame: 0, stars: 0 } });
+      }
+      if (id === "nova") for (const g of groupsOf(boss)) if (g.type.speed) for (const u of g.units) { const p = u.model.position; for (let k = 0; k < 3; k++) puff(p.x + Math.random() * 2 - 1, p.y + 1, p.z + Math.random() * 2 - 1, 0.6, "#8dffb0", 1, { up: 3 }); }
+    }
+    function updateStrikes(dt) {
+      for (const strike of strikes) {
+        const { x, z, by, planes, mark } = strike;
+        strike.age += dt;
+        planes.position.set(x + (strike.age - STRIKE_WAIT - 0.4) * 48, CRATE_HIGH - 4, z);
+        mark.visible = strike.age < STRIKE_WAIT;
+        while (strike.bombs < STRIKE_BOMBS && strike.age > STRIKE_WAIT + strike.bombs * 0.13) {
+          const bx = x + (strike.bombs++ - (STRIKE_BOMBS - 1) / 2) * STRIKE_STEP;
+          explosion(bx, 0.5, z, 3.2);
+          burnMark(bx, z, 3);
+          sound("boom", { x: bx, z }, 1.2);
+          if (watching()) continue; // the host decides who gets hurt
+          for (const u of alive(by.team.other)) {
+            const p = u.model.position, d = Math.hypot(p.x - bx, p.z - z) - bulk(u) * 0.5;
+            if (d > STRIKE_SIZE || u.place.type === "air" || u.place.type === "room" || u.type.quiet) continue;
+            hurt(u, { man: 75, tank: 170, base: 190, sea: 150 }[u.type.kind] * (1 - (0.6 * Math.max(0, d)) / STRIKE_SIZE), by);
+          }
+          for (const h of HOUSES) if (!h.down && Math.abs(h.x - bx) < h.nx + 1.5 && Math.abs(h.z - z) < h.nz + 1.5) hurtHouse(h, 160, by);
+        }
+      }
+      for (const strike of strikes) if (strike.age > STRIKE_WAIT + 4) scene.remove(strike.planes, strike.mark);
+      strikes = strikes.filter((strike) => strike.age <= STRIKE_WAIT + 4);
+    }
+    // When does a robot use its power?
+    function thinkPower(boss) {
+      if (clock < (boss.powerThink || 0) || powerLeft(boss) > 0 || (noZones() && boss.team === enemy)) return;
+      boss.powerThink = clock + 1.5 + Math.random();
+      if (boss.level === LEVELS.easy && Math.random() < 0.95) return; // forgets it for a while
+      const mine = troops(boss);
+      if (boss.general === "fist") { if (mine.length > 2) usePower(boss); return; }
+      if (boss.general === "nova") { if (mine.filter((g) => g.type.kind !== "man" && healthOf(g) < 0.55).length > 1 || mine.filter((g) => ammoOf(g) < 0.2).length > 3) usePower(boss); return; }
+      let best = null, most = boss.level === LEVELS.hard ? 700 : 450;
+      const foes = alive(boss.team.other).filter((u) => u.place.type !== "air" && u.place.type !== "room" && !u.type.quiet && !u.route.length);
+      for (const u of foes) {
+        const p = u.model.position, sum = foes.reduce((s, f) => s + (Math.abs(f.model.position.x - p.x) < 11 && Math.abs(f.model.position.z - p.z) < 4 ? worth(f.type) * f.health : 0), 0);
+        if (sum > most) { most = sum; best = p; }
+      }
+      if (best) usePower(boss, best.x, best.z);
+    }
+    let powerNow = "";
+    function showPowerButton() {
+      const show = running && generalsOn(), left = Math.ceil(powerLeft(ME)), now = `${show}${ME.general}${left}${aiming}`;
+      if (now === powerNow) return;
+      powerNow = now;
+      $("power").hidden = !show;
+      if (!show) return void (aiming = false);
+      if ($("power-face").dataset.who !== ME.general) { $("power-face").dataset.who = ME.general; $("power-face").src = faceOf(ME.general); }
+      $("power").classList.toggle("ready", !left);
+      $("power").setAttribute("aria-pressed", aiming);
+      $("power").setAttribute("aria-label", left ? `${GENERALS[ME.general].power} in ${left} seconds` : GENERALS[ME.general].power);
+      $("power-text").textContent = left ? `${left} s` : aiming ? "Tap!" : GENERALS[ME.general].short;
+    }
+    $("power").addEventListener("click", () => {
+      if (!running) return;
+      if (powerLeft(ME) > 0) return toast(`${GENERALS[ME.general].power} is ready in ${Math.ceil(powerLeft(ME))} seconds`);
+      closeMenu();
+      if (ME.general !== "stone") return order({ does: "power" });
+      aiming = !aiming;
+      placing = null;
+      if (aiming) toast("Tap where the bombs should fall");
+      showPowerButton();
+    });
+    function showGenerals() {
+      $("general-list").replaceChildren(...Object.entries(GENERALS).map(([id, { power, info }]) => {
+        const button = document.createElement("button"), face = document.createElement("img"), name = document.createElement("b"), what = document.createElement("i"), text = document.createElement("small");
+        button.type = "button";
+        button.dataset.general = id;
+        face.src = faceOf(id);
+        face.alt = "";
+        name.textContent = PEOPLE[id];
+        what.textContent = power;
+        text.textContent = info;
+        button.setAttribute("aria-pressed", save.general === id);
+        button.append(face, name, what, text);
+        button.addEventListener("click", () => { changeSave((s) => { s.general = id; }); sound("buy"); showGenerals(); });
+        return button;
+      }));
+    }
+    $("generals").addEventListener("click", () => { screen("generals"); showGenerals(); });
+    $("generals-back").addEventListener("click", () => screen("main"));
+
+    // ---------- Storms ----------
+    // The weather of the map gets bad now and then. It is as bad for both teams. see = how far everyone sees, slow = the speed of vehicles,
+    // bolts = lightning that hits aircraft.
+    const STORM_FIRST = 70, STORM_TIME = 28, STORM_REST = 75, BOLT_TIME = 4.5, BOLT_HURT = 120;
+    const THUNDER = { name: "Thunderstorm", info: "Lightning hits aircraft!", icon: "⚡", bolts: true, fog: "#8d9aa6", thick: 0.35 };
+    const STORMS = {
+      sand: { name: "Sandstorm", info: "Nobody can see far!", icon: "🌪", see: 0.62, fog: "#cbb283", thick: 1 },
+      snow: { name: "Snowstorm", info: "Vehicles drive slowly!", icon: "❄", slow: 0.5, fog: "#dfe8ee", thick: 0.75 },
+      rain: THUNDER, gulls: THUNDER,
+      night: { name: "Fog", info: "Nobody can see far!", icon: "🌫", see: 0.65, fog: "#5b6684", thick: 0.95 },
+    };
+    let storm = { on: false, until: STORM_FIRST, bolt: 0 }, mist = 0, flash = 0;
+    const stormOf = () => STORMS[MAP.look.weather];
+    const stormNow = () => (storm.on ? stormOf() : null);
+    const stormsOn = () => mode !== "tutorial" && !story;
+    function setStorm(on, left = 0) {
+      const changed = on !== storm.on;
+      storm.on = on;
+      storm.until = clock + left;
+      sight = (on && stormOf().see) || 1;
+      mud = (on && stormOf().slow) || 1;
+      if (!changed || !running) return;
+      toast(on ? `${stormOf().name}! ${stormOf().info}` : "The weather is good again.");
+      sound(on ? "bad" : "good");
+    }
+    function updateStorm() {
+      if (!stormsOn()) return;
+      if (clock >= storm.until) { setStorm(!storm.on, storm.on ? STORM_REST : STORM_TIME); storm.bolt = clock + 2; }
+      if (!stormNow()?.bolts || clock < storm.bolt) return;
+      storm.bolt = clock + BOLT_TIME * (0.7 + Math.random() * 0.6);
+      const flying = ALL.flatMap(alive).filter((u) => u.type.kind === "air" && u.health > 0 && !u.type.chief), hit = flying[Math.floor(Math.random() * flying.length)];
+      const at = hit ? hit.model.position : { x: (Math.random() - 0.5) * WIDTH, z: (Math.random() - 0.5) * DEPTH };
+      tell(-1, "bolt", at.x, at.z);
+      showBolt(at.x, at.z);
+      if (hit) hurt(hit, BOLT_HURT);
+    }
+    const boltPicture = (() => {
+      const c = document.createElement("canvas"), g = c.getContext("2d"), rand = seeded(99);
+      c.width = 64;
+      c.height = 256;
+      const line = [[32, 0]];
+      for (let y = 26; y <= 256; y += 23) line.push([32 + (rand() - 0.5) * 38 * (y < 240), y]);
+      for (const [color, wide] of [["rgba(130,170,255,0.45)", 13], ["#ffffff", 5]]) { g.strokeStyle = color; g.lineWidth = wide; g.lineJoin = "miter"; g.beginPath(); line.forEach(([x, y]) => g.lineTo(x, y)); g.stroke(); }
+      return new THREE.CanvasTexture(c);
+    })();
+    function showBolt(x, z) {
+      const look = new THREE.Sprite(new THREE.SpriteMaterial({ map: boltPicture, transparent: true, depthWrite: false, fog: false }));
+      puff(x, 24, z, 12, "#fff", 0.45, { look, wide: 4 });
+      explosion(x, 1, z, 1.6);
+      flash = 1;
+      sound("boom", { x, z }, 1.6);
+    }
+    let stormText = null;
+    function showStorm(dt) {
+      const now = stormNow(), text = now && running ? `${now.icon} ${Math.max(0, Math.ceil(storm.until - clock))}` : "", d = controls.getDistance();
+      if (text !== stormText) { stormText = text; $("storm").textContent = text; $("storm").hidden = !text; }
+      mist += THREE.MathUtils.clamp((now?.thick || 0) - mist, -dt * 0.5, dt * 0.5);
+      if (now) scene.fog.color.set(now.fog);
+      scene.fog.near = mist < 0.01 ? 5000 : d * (0.45 + (1 - mist) * 1.2);
+      scene.fog.far = mist < 0.01 ? 9000 : d * (2.1 + (1 - mist) * 5);
+      flash = Math.max(0, flash - dt * 5);
+      dome.intensity = (MAP.look.light?.power || 1.6) * (1 - mist * (now?.bolts ? 0.8 : 0.15)) + flash * 2.5;
+    }
+
+    // ---------- Replay ----------
+    // The last seconds of the match are filmed all the time, as the same pictures of the game that online guests get.
+    // Things that are destroyed make it exciting, and the most exciting moment is kept until the next match.
+    const FILM_TIME = 7, FILM_STEP = 0.2, HOT_TIME = 3.5, HOT_ENOUGH = 300, SLOW = 0.5;
+    let films = [], heats = [], bestMoment = null, filmed = 0, filmShots = [], filmAt = 0, filmBack = "main";
+    excite = (n, x, z) => { if (running && mode && mode !== "tutorial" && mode !== "replay") heats.push({ at: clock, n, x, z }); };
+    function clearFilm() {
+      films = [];
+      heats = [];
+      filmShots = [];
+      bestMoment = null;
+      filmed = 0;
+    }
+    function film(state) {
+      films.push(state);
+      while (films.length && films[0].clock / 10 < clock - FILM_TIME) films.shift();
+      if (bestMoment && !bestMoment.film && clock >= bestMoment.until) bestMoment.film = [...films];
+      heats = heats.filter((h) => h.at > clock - HOT_TIME);
+      const score = heats.reduce((sum, h) => sum + h.n, 0);
+      if (score < HOT_ENOUGH || score <= (bestMoment?.score || 0)) return;
+      const spot = (k) => heats.reduce((sum, h) => sum + h[k] * h.n, 0) / score;
+      bestMoment = { score, until: clock + 1.4, x: spot("x"), z: spot("z"), film: null };
+    }
+    function filmStep() {
+      if (mode === "tutorial" || watching() || clock - filmed < FILM_STEP) return;
+      filmed = clock;
+      film(snapshot(filmShots));
+      filmShots = [];
+    }
+    const cutFilm = () => { if (bestMoment && !bestMoment.film) bestMoment.film = [...films]; };
+    const hasReplay = () => bestMoment?.film?.length > 8;
+    function playReplay() {
+      if (mode || net || checking || !hasReplay()) return;
+      filmBack = SCREENS.find((id) => !$(`s-${id}`).hidden) || "main";
+      const [first] = bestMoment.film;
+      mode = "replay";
+      silent = true;
+      clearShots();
+      clearTeam(player);
+      clearTeam(enemy);
+      clearCrates();
+      clearPowers();
+      jobs.forEach((job) => scene.remove(job.model));
+      jobs = [];
+      repairHouses();
+      ZONES.forEach((zone) => { zone.owner = zone.fob = null; });
+      clock = first.clock / 10;
+      paydays = first.paydays;
+      takeScores(first);
+      if (first.wave) wave.n = first.wave[0];
+      opened = first.opened;
+      powerNumber = Math.max(0, ...(first.powers || []).map(([n]) => n));
+      filmAt = 0;
+      showState(first);
+      updateZones();
+      clearShots();
+      silent = false;
+      running = true;
+      document.body.classList.add("replay");
+      $("replay-bar").hidden = false;
+      screen(null);
+      controls.target.set(bestMoment.x, 0, bestMoment.z);
+      place(camera.aspect < 1 ? 85 : 58, 0.85, controls.getAzimuthalAngle());
+      controls.update();
+      atHome = false;
+      redraw();
+    }
+    // Returns false when the film is over.
+    function replayStep(dt) {
+      const list = bestMoment.film;
+      while (list[filmAt + 1] && clock >= list[filmAt + 1].clock / 10) showState(list[++filmAt]);
+      place(controls.getDistance(), controls.getPolarAngle(), controls.getAzimuthalAngle() + dt * 0.16);
+      if (filmAt < list.length - 1 || clock < list.at(-1).clock / 10 + 0.8) return true;
+      stopReplay();
+      return false;
+    }
+    function stopReplay() {
+      if (mode !== "replay") return;
+      mode = null;
+      running = false;
+      document.body.classList.remove("replay");
+      $("replay-bar").hidden = true;
+      screen(filmBack);
+    }
+    for (const id of ["replay-go", "replay-brief"]) $(id).addEventListener("click", playReplay);
+    $("replay-skip").addEventListener("click", stopReplay);
+
+    // ---------- Secret missions ----------
+    // In a match for points everybody gets the same secret mission now and then. Do it in time and you get money.
+    const SECRET_FIRST = 40, SECRET_TIME = 60, SECRET_REST = 35, SECRET_MONEY = 600;
+    const SECRETS = [
+      { what: "zone", need: 1, text: "Take a new zone" }, { what: "man", need: 6, text: "Beat 6 soldiers" }, { what: "tank", need: 2, text: "Destroy 2 vehicles" },
+      { what: "star", need: 1, text: "Get a star on a troop" }, { what: "post", need: 1, text: "Build an outpost" }, { what: "spot", need: 4, text: "Send 4 points of troops to the purple light" },
+    ];
+    let secretNext = SECRET_FIRST, secretLast = -1, secretText = null, secretSeen = false;
+    const secretsOn = () => rules.kind === "points" && ["robot", "host", "guest"].includes(mode);
+    const secretBeam = new THREE.Mesh(new THREE.CylinderGeometry(ZONE_SIZE, ZONE_SIZE, 26, 28, 1, true).translate(0, 13, 0), new THREE.MeshBasicMaterial({ color: "#c77dff", transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false }));
+    secretBeam.visible = false;
+    scene.add(secretBeam);
+    function clearSecrets() {
+      secretNext = SECRET_FIRST;
+      secretLast = -1;
+      secretSeen = false;
+      secretBeam.visible = false;
+      for (const boss of BOSSES) boss.secret = null;
+    }
+    function secretCount(boss) {
+      const { kind, from, zone } = boss.secret, { what } = SECRETS[kind];
+      if (what !== "spot") return boss.tally[what] - from;
+      return groupsOf(boss).reduce((sum, g) => sum + g.units.reduce((n, u) => n + (inZone(ZONES[zone], u.model.position) ? u.type.points : 0), 0), 0);
+    }
+    function updateSecrets() {
+      if (!secretsOn()) return;
+      for (const boss of bossesOn()) {
+        const s = boss.secret;
+        if (!s) continue;
+        s.count = Math.max(0, secretCount(boss));
+        if (!s.done && s.count >= SECRETS[s.kind].need) { s.done = true; s.until = Math.min(s.until, clock + 4); boss.purse += SECRET_MONEY; }
+        if (clock >= s.until) { boss.secret = null; secretNext = Math.max(secretNext, clock + SECRET_REST); }
+      }
+      if (clock < secretNext || bossesOn().some((boss) => boss.secret)) return;
+      let kind;
+      do kind = Math.floor(Math.random() * SECRETS.length); while (kind === secretLast);
+      secretLast = kind;
+      secretNext = clock + SECRET_TIME + SECRET_REST;
+      // One zone for each team, just as far from both
+      const mine = Math.floor(Math.random() * ZONES.length), { x, z } = ZONES[mine], gapTo = (zone) => Math.hypot(zone.x + x, zone.z + z);
+      const theirs = ZONES.indexOf(ZONES.reduce((a, b) => (gapTo(a) <= gapTo(b) ? a : b)));
+      for (const boss of bossesOn()) boss.secret = { kind, until: clock + SECRET_TIME, from: boss.tally[SECRETS[kind].what] || 0, zone: boss.team === player ? mine : theirs, count: 0, done: false };
+    }
+    // The line at the top, for everyone
+    function showSecret() {
+      const s = running && secretsOn() ? ME.secret : null, plan = s && SECRETS[s.kind];
+      const text = !s ? "" : s.done ? `✓ Secret mission done! +${dollars(SECRET_MONEY)}` : `Secret mission: ${plan.text} (${Math.min(s.count, plan.need)}/${plan.need}) · ${Math.max(0, Math.ceil(s.until - clock))} s · ${dollars(SECRET_MONEY)}`;
+      secretBeam.visible = !!s && plan.what === "spot" && !s.done;
+      if (secretBeam.visible) secretBeam.position.set(ZONES[s.zone].x, 0, ZONES[s.zone].z);
+      if (s?.done && !secretSeen) { sound("money"); count("secret", 1); }
+      else if (s && !secretText) sound("good");
+      secretSeen = !!s?.done;
+      if (text === secretText) return;
+      secretText = text;
+      $("secret-line").textContent = text;
+      $("secret-line").hidden = !text;
+      document.body.classList.toggle("secret", !!text);
     }
 
     // ---------- Weather ----------
@@ -3628,7 +4286,9 @@
       return { beam, pool, x, z, turn: i * 1.7 };
     });
     function weather(dt) {
-      const kind = MAP.look.weather, snow = kind === "snow", rain = kind === "rain";
+      const wild = !!stormNow(), kind = wild && MAP.look.weather === "gulls" ? "rain" : MAP.look.weather, many = wild ? 1300 : flakes[MAP.look.weather] || 0, fast = wild ? 2.4 : 1;
+      showStorm(dt);
+      const snow = kind === "snow", rain = kind === "rain";
       for (const l of searchlights) {
         l.beam.visible = l.pool.visible = kind === "night";
         if (kind !== "night") continue;
@@ -3648,12 +4308,12 @@
         gull.rotation.z = Math.sin(gull.turn * 9) * 0.25;
       }
       if (!sky.visible) return;
-      sky.geometry.setDrawRange(0, flakes[kind]);
+      sky.geometry.setDrawRange(0, many);
       sky.material.color.set(snow ? "#ffffff" : rain ? "#dcebff" : "#e9d9b4");
       sky.material.opacity = snow ? 0.95 : 0.55;
       sky.material.size = rain ? 0.5 : 0.9;
-      for (let i = 0; i < flakes[kind] * 3; i += 3) {
-        flakePlaces[i] += dt * (snow ? 1.2 : rain ? 2 : 9 + (i % 7));
+      for (let i = 0; i < many * 3; i += 3) {
+        flakePlaces[i] += dt * fast * (snow ? 1.2 : rain ? 2 : 9 + (i % 7));
         flakePlaces[i + 1] -= dt * (snow ? 3 + (i % 5) * 0.4 : rain ? 26 + (i % 6) : 0.15);
         if (flakePlaces[i] > WIDTH / 2) flakePlaces[i] -= WIDTH;
         if (flakePlaces[i + 1] < 0.2) flakePlaces[i + 1] += snow || rain ? 34 : 7;
@@ -3704,7 +4364,7 @@
       s.bar.visible = !hidden && !dead && s.health < s.type.health;
       if (!s.bar.visible) return;
       const k = Math.max(0, s.health / s.type.health), long = s.long - 0.1;
-      s.bar.position.set(p.x, p.y + (kind === "man" ? 2.9 : s.type.crusher ? 11 : ["hq", "factory"].includes(s.group.id) ? 5.6 : 2.2 + size * 0.5), p.z);
+      s.bar.position.set(p.x, p.y + (kind === "man" ? 2.9 : s.type.chief ? (kind === "sea" ? 7 : kind === "air" ? 6.5 : 11) : ["hq", "factory"].includes(s.group.id) ? 5.6 : 2.2 + size * 0.5), p.z);
       s.bar.quaternion.copy(camera.quaternion);
       s.life.scale.set(long * k, 0.18, 1);
       s.life.position.x = (-long / 2) * (1 - k);
@@ -3713,8 +4373,21 @@
 
     // Returns true while something is still moving.
     function updateGame(dt) {
-      if (running && mode === "guest") {
+      if (mode === "royale") {
+        if (running) { clock += dt; royaleStep(dt); }
+        moveShots(dt);
+        weather(dt);
+        openHouses();
+        lastStep = performance.now();
+        return true;
+      }
+      if (mode === "replay") {
+        dt *= SLOW;
+        if (!replayStep(dt)) return true;
+      }
+      if (running && watching()) {
         clock += dt;
+        updateStrikes(dt);
         updateZones();
         updateCrates(dt);
         glide(dt);
@@ -3727,6 +4400,9 @@
         if (!running) return true; // the last wave was beaten, or somebody talks
         if (mode !== "tutorial" && !inWaves() && clock >= (paydays + 1) * INCOME_TIME) payday();
         updateCrates(dt);
+        updateStorm();
+        updateSecrets();
+        if (generalsOn()) { updateStrikes(dt); robots().forEach(thinkPower); }
         for (const boss of robots()) for (const g of groupsOf(boss)) think(g, dt);
         work(dt);
         for (const s of ALL.flatMap(alive)) moveUnit(s, dt);
@@ -3759,10 +4435,13 @@
         sign.scale.set(wide, (wide * 80) / 192, 1);
       }
       showNumbers();
+      showPowerButton();
+      showSecret();
       if (!chosen().some((s) => s.route.length || s.moving) && (mode !== "guest" || clock > targetAt + 1)) target.visible = false;
-      if (running) countMissions();
+      if (running && mode !== "replay") countMissions();
+      if (running && mode) filmStep();
       if (running && mode === "tutorial") teach();
-      else if (running && mode && mode !== "guest") judge();
+      else if (running && mode && !watching()) judge();
       if (mode === "host") {
         lastStep = performance.now();
         sendState();
@@ -3803,9 +4482,14 @@
     }
 
     function newGame() {
+      clearFilm();
       clearShots();
       clearStory();
       clearCrates();
+      clearPowers();
+      clearSecrets();
+      setStorm(false, STORM_FIRST);
+      mist = flash = 0;
       jobs.forEach((job) => scene.remove(job.model));
       jobs = [];
       clearTeam(player);
@@ -3819,13 +4503,13 @@
       for (const boss of BOSSES) boss.tough = 1;
       player.lastHurt = enemy.lastHurt = player.score = enemy.score = 0;
       shotLog = [];
-      for (const boss of BOSSES) Object.assign(boss, { purse: START_MONEY, tally: newTally(), brave: 0 });
+      for (const boss of BOSSES) Object.assign(boss, { purse: START_MONEY, tally: newTally(), brave: 0, powerThink: 0 });
       counted = newTally();
       if (mode && mode !== "guest") {
         if (inWaves()) { const home = homeSpot(player); putBuilding(ME, "hq", home.x, home.z); }
         if (rules.kind === "story") setStory(task);
       }
-      if (mode !== "guest" && !story) for (const boss of bossesOn()) { // the host sends the guest its troops
+      if (mode !== "guest" && !story && rules.kind !== "royale") for (const boss of bossesOn()) { // the host sends the guest its troops
         if (inWaves() && boss.team === enemy) continue;
         const group = addGroup(boss, "soldiers");
         if (boss === ME) selected.add(group);
@@ -3878,12 +4562,17 @@
 
     // items = what you have unlocked, map = the map you play on.
     // Coins left = coins won minus the price of everything bought. That makes it easy to join saves from two devices.
+    const cleanGeneral = (id) => (["stone", "nova", "fist"].includes(id) ? id : "stone");
+    const cleanClan = (c) => ({ name: typeof c?.name === "string" && NAME_PATTERN.test(c.name) ? c.name : "", from: Math.max(0, Math.floor(Number(c?.from)) || 0), time: Math.max(0, Number(c?.time) || 0) });
+    const newest = (a, b) => (!a ? b : !b ? a : a.time >= b.time ? a : b);
     const cleanItems = (list) => Object.keys(ITEMS).filter((id) => Array.isArray(list) && list.includes(id));
     const mapFor = (map, items) => (map === "city" || (ITEMS[map]?.map && items.includes(map)) ? map : "city");
     // by = what was won on each device, and "old" is from before version 10. Your wins, coins and XP are the sum of them,
     // so you can play on a computer and a phone at the same time and everything counts, once.
     // spent = coins used for new skins in the shop.
-    const COUNTS = ["wins", "earned", "xp", "spent"];
+    // What counts for the trophies: the name in count() and the name in the save
+    const STATS = { man: "nMan", tank: "nTank", air: "nAir", zone: "nZone", house: "nHouse", star: "nStar", secret: "nSecret", power: "nPower", royalewin: "nRoyale" };
+    const COUNTS = ["wins", "earned", "xp", "spent", ...Object.values(STATS)];
     const cleanCounts = (c) => Object.fromEntries(COUNTS.map((k) => [k, Math.max(0, Math.floor(Number(c?.[k])) || 0)]));
     function cleanSave(s) {
       const by = {};
@@ -3898,6 +4587,9 @@
         rolls: { day: /^\d{4}-\d{1,2}-\d{1,2}$/.test(s?.rolls?.day) ? s.rolls.day : "", n: Math.min(9999, Math.max(0, Math.floor(Number(s?.rolls?.n)) || 0)) }, // how many times you changed the skins of that day
         skin: Object.hasOwn(SKINS, s?.skin) ? s.skin : "blue",
         map: mapFor(s?.map, items),
+        general: cleanGeneral(s?.general),
+        myMap: s?.myMap ? cleanOwn(s.myMap) : null,
+        clan: cleanClan(s?.clan),
         upgrades: cleanUpgrades(s?.upgrades),
         campaign: Math.min(99, Math.max(0, Math.floor(Number(s?.campaign)) || 0)), // how many missions in the campaign are done
         story: cleanStory(s?.story),
@@ -4221,7 +4913,7 @@
       const paid = { ...a.paid, ...b.paid };
       for (const id of a.owned) if (b.owned.includes(id)) paid[id] = Math.min(a.paid[id], b.paid[id]);
       const when = ({ rolls }) => Date.parse(rolls.day.replaceAll("-", "/")) || 0, rolls = when(a) === when(b) ? { day: a.rolls.day, n: Math.max(a.rolls.n, b.rolls.n) } : when(a) > when(b) ? a.rolls : b.rolls;
-      return cleanSave({ ...joinDays(a, b), upgrades: joinUpgrades(a.upgrades, b.upgrades), campaign: Math.max(a.campaign, b.campaign), story: joinStory(a.story, b.story), waves: Math.max(a.waves, b.waves), top: a.top.time > b.top.time ? a.top : b.top, by, paid, rolls, owned: [...a.owned, ...b.owned], skin: a.skin !== "blue" ? a.skin : b.skin, items: [...a.items, ...b.items], map: a.map !== "city" ? a.map : b.map });
+      return cleanSave({ ...joinDays(a, b), general: a.general, myMap: newest(a.myMap, b.myMap), clan: newest(a.clan, b.clan), upgrades: joinUpgrades(a.upgrades, b.upgrades), campaign: Math.max(a.campaign, b.campaign), story: joinStory(a.story, b.story), waves: Math.max(a.waves, b.waves), top: a.top.time > b.top.time ? a.top : b.top, by, paid, rolls, owned: [...a.owned, ...b.owned], skin: a.skin !== "blue" ? a.skin : b.skin, items: [...a.items, ...b.items], map: a.map !== "city" ? a.map : b.map });
     }
     // A save written by version 9 has only sums. What it got from newer devices is taken away, so that nothing counts twice.
     const SENT_KEY = "commandArmySent:"; // set when wins counted by device have been on the server
@@ -4308,7 +5000,7 @@
     };
     // Things far away from the middle of the picture are more quiet.
     function sound(id, at = null, loud = 1) {
-      if (!soundOn || !speaker || speaker.audio.state !== "running") return;
+      if (silent || !soundOn || !speaker || speaker.audio.state !== "running") return;
       const { audio, out, noise } = speaker, now = audio.currentTime, [kind, from, to, long, volume, rest] = SOUNDS[id];
       if (now - (soundAt[id] ?? -9) < rest) return;
       const far = at ? Math.hypot(at.x - controls.target.x, at.z - controls.target.z) + controls.getDistance() * 0.4 : 0, power = volume * Math.min(1.2, loud) / (1 + (far / 35) ** 2);
@@ -4350,7 +5042,7 @@
     showSound();
 
     // ---------- The menu ----------
-    const SCREENS = ["welcome", "login", "secret", "main", "search", "dare", "help", "skins", "items", "level", "leave", "duo", "missions", "top", "upgrade", "waves", "campaign", "brief"];
+    const SCREENS = ["welcome", "login", "secret", "main", "search", "dare", "help", "skins", "items", "level", "leave", "duo", "missions", "top", "upgrade", "waves", "campaign", "brief", "generals", "weekly", "own", "profile", "clan", "royale"];
     function screen(name) {
       for (const id of SCREENS) $(`s-${id}`).hidden = id !== name;
       $("menu").hidden = !name;
@@ -4370,6 +5062,7 @@
       $("xp").lastChild.textContent = `Level ${level} · ${number(save.xp - from)} of ${number(to - from)} XP`;
       // The button lights up when there is something you can unlock right now.
       $("items").className = Object.keys(ITEMS).some((id) => lockOf(id) === "") ? "yes" : "";
+      $("generals").textContent = `General: ${PEOPLE[save.general]}`;
       $("campaign").textContent = `Campaign (${missionsDone()} of ${CAMPAIGN.length} done)`;
       $("missions").textContent = `Missions (${PRIZES.filter((_, i) => missionDone(i)).length} of ${PRIZES.length} done today)`;
       if (!$("s-missions").hidden) showMissions();
@@ -4486,9 +5179,11 @@
       return button;
     }
     function result(title, text) {
+      text += newTrophies();
       $("title").textContent = title;
       $("result").textContent = text;
       $("result").hidden = !text;
+      $("replay-go").hidden = !text || !hasReplay();
       screen("main");
     }
     const plain = () => result("Command your army", "");
@@ -4594,7 +5289,7 @@
       navigator.storage?.persist?.().catch(() => {}); // asks the browser not to forget you
       save = loadSave(username);
       if (old) save = joinSaves(save, old);
-      save = cleanSave({ ...save, ...joinDays(save, before), upgrades: joinUpgrades(save.upgrades, before.upgrades), campaign: Math.max(save.campaign, before.campaign), story: joinStory(save.story, before.story), waves: Math.max(save.waves, before.waves), paid: { ...before.paid, ...save.paid }, owned: [...save.owned, ...before.owned], skin: before.skin !== "blue" ? before.skin : save.skin, items: [...save.items, ...before.items], map: before.map !== "city" ? before.map : save.map });
+      save = cleanSave({ ...save, ...joinDays(save, before), general: before.general !== "stone" ? before.general : save.general, myMap: newest(save.myMap, before.myMap), upgrades: joinUpgrades(save.upgrades, before.upgrades), campaign: Math.max(save.campaign, before.campaign), story: joinStory(save.story, before.story), waves: Math.max(save.waves, before.waves), paid: { ...before.paid, ...save.paid }, owned: [...save.owned, ...before.owned], skin: before.skin !== "blue" ? before.skin : save.skin, items: [...save.items, ...before.items], map: before.map !== "city" ? before.map : save.map });
       if (COUNTS.some((k) => before[k])) addWon(save, before);
       store.set(SAVE_KEY, "null");
       keepSave();
@@ -4693,6 +5388,7 @@
     let counted = newTally(), newPrizes = 0; // counted = how much of your tally the missions have seen
     function count(what, n) {
       if (!(n > 0)) return;
+      if (STATS[what]) unsaved[STATS[what]] = (unsaved[STATS[what]] || 0) + n;
       missionsNow().forEach((m, i) => {
         if (missionDone(i) || !m.counts.includes(what)) return;
         const day = today();
@@ -4848,6 +5544,7 @@
         if (!card) return;
         boss.name = card.name || "";
         boss.items = card.items || [];
+        boss.general = card.general || Object.keys(GENERALS)[Math.floor(Math.random() * 3)];
         boss.boost = i > 1 || cards.slice(2).some((c) => c && !c.robot) ? {} : card.up || {};
         boss.level = LEVELS[card.robot] || LEVELS.medium;
         if (boss !== ME) dress(boss, card.skin && card.skin !== "blue" ? SKINS[card.skin] : boss.team === enemy ? RED : SKINS.blue);
@@ -4857,11 +5554,14 @@
     // foe = who you meet, or in 2 vs 2: seats = everyone's cards, and seat = yours
     function startMatch(kind, foe = {}) {
       many = false;
+      flushStats();
+      tiersBefore = TROPHIES.map(tierOf);
+      stopReplay();
       dropInvite();
       mode = kind;
       rules = foe.rules || POINT_RULES;
       duo = !!foe.seats;
-      const mine = { name: username || "You", skin: save.skin, items: save.items, up: save.upgrades };
+      const mine = { name: username || "You", skin: save.skin, items: save.items, up: save.upgrades, general: save.general };
       if (duo) sit(foe.seats, foe.seat || 0);
       else if (kind === "guest") sit([foe, null, mine, null], 2);
       else sit([mine, null, kind === "robot" ? { ...foe, items: save.items, robot: foe.level || "medium" } : foe, null], 0); // the robot has the same things as you
@@ -4890,6 +5590,8 @@
 
     function finish(won, why = "", left = false) {
       if (!mode) return;
+      if (mode === "royale") return endRoyale(true);
+      cutFilm();
       const was = mode, hard = FOE.level !== LEVELS.easy;
       countMissions();
       if (mode === "host") send({ type: "end", winner: won ? 0 : 1, left, scores: [player.score, enemy.score] });
@@ -4917,6 +5619,7 @@
           if (duo) count("duo", 1);
           if (player.score - enemy.score >= 40) count("lead", 1);
         }
+        flushStats();
         syncSave();
       }
       const level = levelOf(save.xp), news = level > before ? `You reached level ${level}! ` : "";
@@ -4945,11 +5648,13 @@
       } else {
         xp = waves * WAVE_XP;
         paid = waves * WAVE_COINS;
-        const best = waves > save.waves;
-        if (waves) changeSave((s) => { s.xp += xp; s.earned += paid; s.waves = Math.max(s.waves, waves); });
-        text = `${why}You survived ${waves} ${waves === 1 ? "wave" : "waves"}. ${best ? "That's your new record! " : `Your record is ${save.waves}. `}`;
+        const best = rules.week === undefined && waves > save.waves, prize = won && Number.isInteger(rules.week) ? weekSkin(rules.week) : null, fresh = prize && !save.owned.includes(prize);
+        if (rules.week !== undefined && waves) changeSave((s) => { s.xp += xp; s.earned += paid + (fresh ? WEEK_COINS : 0); if (fresh) { s.owned.push(prize); s.paid[prize] = 0; } });
+        else if (waves) changeSave((s) => { s.xp += xp; s.earned += paid; s.waves = Math.max(s.waves, waves); });
+        if (fresh) paid += WEEK_COINS;
+        text = rules.week !== undefined ? (won ? `You beat the ${BUILDS[rules.bossId].name}! ${fresh ? `The skin "${SKINS[prize].name}" is yours. ` : ""}` : `${why}The ${BUILDS[rules.bossId].name} got away. Try again! `) : `${why}You survived ${waves} ${waves === 1 ? "wave" : "waves"}. ${best ? "That's your new record! " : `Your record is ${save.waves}. `}`;
       }
-      if (xp) { count("match", 1); syncSave(); }
+      if (xp) { count("match", 1); flushStats(); syncSave(); }
       const level = levelOf(save.xp);
       result(won ? "You won!" : task ? "You lost!" : "Your base fell!", `${level > before ? `You reached level ${level}! ` : ""}${text}${paid ? `You got ${number(paid)} coins and ${xp} XP. ` : xp ? `You got ${xp} XP. ` : ""}It took ${time} and you beat ${beatenBy(ME)} enemies.${newPrizes ? ` Missions gave you ${number(newPrizes)} coins!` : ""}`);
       newPrizes = 0;
@@ -4958,6 +5663,7 @@
       task = null;
       clearStory();
       showBrief(at, { won, got, text: $("result").textContent });
+      $("replay-go").hidden = true;
       $("result").hidden = true;
       if (won) talk(end);
     }
@@ -5334,6 +6040,7 @@
         row.append(star, text, prize);
         return row;
       }));
+      $("replay-brief").hidden = !after || !hasReplay();
       $("brief-go").textContent = next ? "Next mission" : after?.won ? "Play again" : after ? "Try again" : "Start";
       $("brief-go").onclick = () => (next ? showBrief(i + 1) : startAlone({ level: m.level || "medium", map: m.map, rules: m.rules }, m));
       screen("brief");
@@ -5375,6 +6082,35 @@
       if (!NAME_PATTERN.test(friend)) return showWaves("Write your friend's username first.");
       if (nameKey(friend) === nameKey(username)) return showWaves("That's you!");
       searchDuo(friend, "waves");
+    });
+
+    // ---------- The boss of the week ----------
+    // A new boss every Monday. If you beat it you get a skin that only exists that week.
+    const WEEKLY = [
+      { id: "spider", map: "city", name: "Robot spider", info: "It climbs straight over the houses and burns everything with lasers. Attack it from all sides!" },
+      { id: "airship", map: "winter", name: "Sky ship", info: "It flies high and drops big bombs. Bazookas, helicopters and cannon towers can hit it. Tanks can't!" },
+      { id: "kraken", map: "sea", name: "Kraken", info: "A giant submarine. It comes up the river and shoots rockets at your base. Hit it from the shore!" },
+    ];
+    const weekNow = () => { const d = new Date(); return Math.max(0, Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - WEEK_ONE) / 6048e5)); };
+    const weekSkin = (week) => `week${Math.min(week, WEEKS - 1)}`;
+    function showWeekly(note = "") {
+      const week = weekNow(), boss = WEEKLY[week % WEEKLY.length], skin = SKINS[weekSkin(week)], own = save.owned.includes(skin.id), days = 7 - ((new Date().getDay() + 6) % 7);
+      if (!BUILDS[boss.id].picture) [BUILDS[boss.id].picture] = photos([[{ clothes: RED, shapes: {} }, boss.id]]);
+      if (!skin.picture) [skin.picture] = photos([[{ clothes: skin, shapes: {} }, "heavy"]], 0.72);
+      $("weekly-name").textContent = boss.name;
+      $("weekly-face").src = BUILDS[boss.id].picture;
+      $("weekly-info").textContent = `${boss.info} First come 3 waves, and then the boss.`;
+      $("weekly-skin").src = skin.picture;
+      $("weekly-prize").textContent = own ? `You beat it this week! The skin "${skin.name}" is yours.` : `Beat it and get ${number(WEEK_COINS)} coins and the skin "${skin.name}". You can only get it this week!`;
+      $("weekly-left").textContent = days === 1 ? "New boss tomorrow" : `New boss in ${days} days`;
+      $("weekly-note").textContent = note;
+      $("weekly-note").hidden = !note;
+    }
+    $("weekly").addEventListener("click", () => { screen("weekly"); showWeekly(); });
+    $("weekly-back").addEventListener("click", () => screen("main"));
+    $("weekly-go").addEventListener("click", () => {
+      const week = weekNow(), { id, map, name, info } = WEEKLY[week % WEEKLY.length];
+      startAlone({ map, rules: { kind: "waves", last: 4, boss: 0.75, bossId: id, week }, text: `${name}! ${info} Build walls and towers with the buttons on the map, and buy troops here.` });
     });
 
     // A "+1" flies up from every zone that gives a point.
@@ -5433,7 +6169,8 @@
 
     $("quit").addEventListener("click", () => {
       if (!mode || !$("shop").hidden) return;
-      if (mode === "robot") running = false;
+      if (mode === "robot" || (mode === "royale" && !net)) running = false;
+      if (document.pointerLockElement) document.exitPointerLock();
       closeMenu();
       $("leave-text").textContent = mode === "tutorial" ? "You can start the tutorial again whenever you want." : inWaves() && !task ? "You keep the coins for the waves you have survived." : task ? "You have to start this mission again." : "Then you lose the match.";
       screen("leave");
@@ -5537,6 +6274,7 @@
     // ---------- Orders ----------
     // Everything you tell your troops goes through here, so that an online guest can send it to the host.
     const WRONG = {
+      power: "Your general isn't ready yet.", powerFull: "You have too many troops for a Mini Giant.",
       busy: "The digger is already building.", noZone: "Drive the digger to a zone first.", mine: "The zone is already yours.", theirs: "Destroy the enemy's FOB first.",
       taken: "Someone is already building here.", few: "You need the most troops in the zone.", fobPrice: `A FOB costs ${dollars(BUILDS.fob.price)}.`,
       unsafe: "That house is about to fall!", many: `You can have ${MAX_OUTPOSTS} outposts at most.`, postPrice: `An outpost costs ${dollars(BUILDS.outpost.price)}.`, noRoom: "There is no room here.", partFar: "Build on your own half of the map.", partPrice: "You can't afford it yet.", partMany: "You can't build more parts.", towerMany: `You can have ${MOST_TOWERS} cannon towers at most.`, full: "Not everyone fits on that floor.",
@@ -5555,6 +6293,7 @@
         return void addGroup(boss, id);
       }
       if (does === "place" && Number.isFinite(x) && Number.isFinite(z)) return placePart(boss, id, x, z);
+      if (does === "power") return usePower(boss, x, z);
       if (does === "next") { if (inWaves() && wave.rest > 1 && clock > 0) wave.rest = 1; return; }
       if (does === "say") return MY_SAYS.includes(id) && duo ? say(boss, id) : undefined;
       if (!Array.isArray(keys)) return;
@@ -5606,13 +6345,13 @@
     }
 
     // Three ways in: search() looks for anyone, dare = you wait for the one you challenged, invite = you said yes to a challenge.
-    async function search({ dare = null, invite = null } = {}) {
+    async function search({ dare = null, invite = null, own = null } = {}) {
       if (!username || net || checking) return;
       dropInvite();
       if (!(await freeToPlay())) return invite?.no("busy");
       if (net || mode || !username) return;
       const closed = !!(dare || invite);
-      const me = (net = { id: randomId(), state: invite ? "ask" : "search", foe: invite?.id || null, map: invite?.map, dare, client: null, heard: 0, until: Date.now() + (closed ? DARE_TIME : WAIT_TIME) * 1000 });
+      const me = (net = { id: randomId(), state: invite ? "ask" : "search", foe: invite?.id || null, map: invite?.map, own: invite?.own || own, dare, client: null, heard: 0, until: Date.now() + (closed ? DARE_TIME : WAIT_TIME) * 1000 });
       $("search-title").textContent = dare ? `Waiting for ${dare}` : invite ? `Starting the match against ${invite.name}` : "Looking for an opponent";
       $("search-text").textContent = dare ? "Your question has been sent." : invite ? "" : `You meet players close to level ${myLevel()}. If nobody joins within a minute, you play against a robot.`;
       $("search-note").textContent = "";
@@ -5656,8 +6395,8 @@
         });
       } catch { $("search-note").textContent = closed ? "Couldn't reach the server." : "Couldn't reach other players. You'll play against a robot."; }
     }
-    const card = () => ({ name: username, skin: save.skin, items: save.items, up: save.upgrades, map: net?.map || save.map, level: myLevel() }); // the host decides the map, but a challenge is on the map of the one who asked
-    const readCard = (m) => ({ name: NAME_PATTERN.test(m.name) ? m.name : "Someone", skin: Object.hasOwn(SKINS, m.skin) ? m.skin : "blue", items: cleanItems(m.items), up: cleanUpgrades(m.up), map: Object.hasOwn(MAPS, m.map) ? m.map : "city", level: cleanLevel(m.level) });
+    const card = () => ({ ...(net?.own ? { own: net.own } : {}), name: username, skin: save.skin, items: save.items, up: save.upgrades, general: save.general, map: net?.map || save.map, level: myLevel() }); // the host decides the map, but a challenge is on the map of the one who asked
+    const readCard = (m) => ({ own: m.own ? cleanOwn(m.own) : null, name: NAME_PATTERN.test(m.name) ? m.name : "Someone", skin: Object.hasOwn(SKINS, m.skin) ? m.skin : "blue", items: cleanItems(m.items), up: cleanUpgrades(m.up), general: cleanGeneral(m.general), map: Object.hasOwn(MAPS, m.map) ? m.map : "city", level: cleanLevel(m.level) });
     const askFoe = (me) => { if (me.state === "ask") send({ type: "ask", ...card() }); };
 
     function meet(me, { id, version, level }) {
@@ -5720,7 +6459,9 @@
       if (me.dare) callUp(me.dare, { type: "cancel", id: me.id }); // takes the question away if they have the game open twice
       me.heard = Date.now();
       const foe = readCard(message);
-      startMatch(kind, { ...foe, map: kind === "host" ? me.map || save.map : foe.map, foeLevel: foe.level });
+      const own = me.dare || me.own ? me.own : null;
+      if (own) useOwn(own);
+      startMatch(kind, { ...foe, map: own ? "custom" : kind === "host" ? me.map || save.map : foe.map, foeLevel: foe.level });
     }
 
     // Once a second: is the other one still there?
@@ -5763,7 +6504,8 @@
           let message;
           try { message = JSON.parse(data.toString()); } catch { return; }
           if (!message || typeof message !== "object") return;
-          if (topic === `${ARMY}duo`) meetTeam(me, message);
+          if (me.royale) { try { hearRoyale(me, message); } catch (error) { console.warn("Bad message", error); } }
+          else if (topic === `${ARMY}duo`) meetTeam(me, message);
           else if (me.state === "play") hear(me, message);
           else hearTeam(me, message);
         });
@@ -5967,7 +6709,7 @@
     // The answers are signed with the key of your account, so nobody else can stop your matches.
     const PAGE = randomId(), questions = new Map();
     let checking = false, started = 0, stopKey = null, taking = null; // taking = the other device you were told about
-    const isPlaying = () => !!((mode && mode !== "tutorial") || net);
+    const isPlaying = () => !!((mode && mode !== "tutorial" && mode !== "replay") || net);
     const playText = (m) => ["play", nameKey(username), m.nonce, m.page, m.since, m.stop].join(":"), stopText = (key) => ["stop", nameKey(username), key].join(":");
     const pause = (ms) => new Promise((next) => setTimeout(next, ms));
     async function heardDevice(m) {
@@ -6055,7 +6797,7 @@
       invite = next;
       $("invite").hidden = !invite;
       if (!invite) return;
-      $("invite-text").textContent = invite.duo ? `${invite.name}, level ${invite.level}, wants ${invite.foes === "waves" ? "you to help defend the base! You fight the waves together" : `you on their team! 2 vs 2 against ${DUO_FOES[invite.foes]}`}. Do you want to play?` : `${invite.name}, level ${invite.level}, challenges you on ${MAP_NAMES[invite.map]}! Do you want to play?`;
+      $("invite-text").textContent = invite.duo ? `${invite.name}, level ${invite.level}, wants ${invite.foes === "waves" ? "you to help defend the base! You fight the waves together" : `you on their team! 2 vs 2 against ${DUO_FOES[invite.foes]}`}. Do you want to play?` : `${invite.name}, level ${invite.level}, challenges you on ${invite.own ? "a map they built" : MAP_NAMES[invite.map]}! Do you want to play?`;
       inviteTimer = setTimeout(() => showInvite(null), DARE_TIME * 1000);
     }
     // You started something else instead of answering.
@@ -6075,6 +6817,866 @@
       showInvite(null);
     });
 
+    // ---------- Battle Royale ----------
+    // Four squads on a map that shrinks, seen through the eyes of your first soldier. The last squad wins.
+    // It has its own small rules: a squad walks together, and everybody shoots where the leader aims.
+    // Online every player decides where the own squad is and how much it is hurt. The first player who is still there also moves the robots.
+    const ROYALE_WAIT = 25, ROYALE_HOLD = 20, ROYALE_SHRINK = 150, ROYALE_BIG = 118, ROYALE_SMALL = 7, ROYALE_END = 195;
+    const SQUAD_HEALTH = 480, SQUAD_POWER = 62, EYE = 2.15, ROYALE_MAPS = ["city", "winter", "jungle", "night"], ROYALE_NAMES = { 1: "1st", 2: "2nd", 3: "3rd", 4: "4th" };
+    const ROYALE_PRIZES = { 1: [150, 120], 2: [60, 60], 3: [30, 30], 4: [10, 15] }; // coins and XP
+    const royaleTroops = () => Object.keys(TYPES).filter((id) => TYPES[id].kind === "man" && TYPES[id].weapon.damage > 0 && !TYPES[id].heals);
+    let royale = null, royaleTroop = store.get("commandArmyRoyale") || "soldiers";
+    const held = new Set(); // keys that are pressed
+    const stick = { id: null, x: 0, y: 0, dx: 0, dy: 0 }, looker = { id: null, x: 0, y: 0 }, trigger = { id: null, mouse: false };
+    let touching = false; // a finger, not a mouse
+    // All squads are just as strong. A troop that shoots far does less harm.
+    function squadType(id) {
+      const type = TYPES[id], range = type.range * 1.35, reload = THREE.MathUtils.clamp(type.weapon.reload, 0.4, 2.2);
+      return { id, name: type.name, count: id === "bazooka" ? 4 : type.count, speed: type.speed * 1.35, range, reload, damage: SQUAD_POWER * Math.sqrt(31 / range) * reload, shot: type.weapon.shot, type };
+    }
+    const wallMesh = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 46, 64, 1, true).translate(0, 20, 0), new THREE.MeshBasicMaterial({ color: "#a45cff", transparent: true, opacity: 0.3, side: THREE.DoubleSide, depthWrite: false, fog: false }));
+    wallMesh.visible = false;
+    scene.add(wallMesh);
+    const kitShape = make(() => { box(1.1, 0.7, 0.8, "#f4f1e4", 0, 0.75, 0); box(0.5, 0.16, 0.05, RED_CROSS, 0, 0.75, 0.42); box(0.16, 0.5, 0.05, RED_CROSS, 0, 0.75, 0.42); box(0.5, 0.05, 0.16, RED_CROSS, 0, 1.12, 0); box(0.16, 0.05, 0.5, RED_CROSS, 0, 1.12, 0); });
+    const gunShapes = {};
+    function gunOf(shot, clothes) {
+      const big = shot === "rocket" || shot === "shell";
+      const shape = (gunShapes[`${shot}${clothes.id}`] ??= make(() => {
+        if (big) { tube(0.13, 1.5, "#4d5a3c", 0, 0, -0.5); add(new THREE.ConeGeometry(0.16, 0.36, 8).rotateX(-Math.PI / 2), "#c9a23a", 0, 0, -1.4); }
+        else { box(0.09, 0.14, 0.9, DARK, 0, 0, -0.4); box(0.05, 0.05, 0.5, "#4a4d52", 0, 0.02, -1); box(0.07, 0.22, 0.12, DARK, 0, -0.16, -0.25); }
+        if (shot === "flame") add(new THREE.CylinderGeometry(0.1, 0.1, 0.5, 8), "#c2452f", 0, -0.2, -0.5);
+        if (shot === "laser") box(0.06, 0.06, 0.7, "#6ff0ff", 0, 0.1, -0.5);
+        box(0.13, 0.13, 0.55, clothes.cloth, 0.07, -0.17, 0.05);
+        box(0.13, 0.13, 0.5, clothes.cloth, -0.16, -0.18, -0.35);
+      }));
+      return new THREE.Mesh(shape, paintOf(clothes, "metal"));
+    }
+    // A phone that stands up needs to see more, or you miss everything at the sides
+    function wideEye() { camera.fov = camera.aspect < 0.8 ? 92 : 72; camera.updateProjectionMatrix(); }
+    const royaleRadius = (t) => (t > ROYALE_END ? Math.max(0, ROYALE_SMALL * (1 - (t - ROYALE_END) / 20)) : ROYALE_BIG + (ROYALE_SMALL - ROYALE_BIG) * THREE.MathUtils.clamp((t - ROYALE_HOLD) / ROYALE_SHRINK, 0, 1));
+    const squadsLeft = () => royale.squads.filter((s) => s.men.length);
+    const humans = () => royale.squads.filter((s) => s.id && !s.robot);
+    // Do I decide what happens to this squad?
+    const runs = (s) => s.seat === royale.me || (s.robot && (!net || humans()[0]?.seat === royale.me));
+
+    function startRoyale({ seats, me, map, seed }) {
+      dropInvite();
+      stopReplay();
+      flushStats();
+      tiersBefore = TROPHIES.map(tierOf);
+      mode = "royale";
+      rules = { kind: "royale" };
+      task = null;
+      duo = false;
+      closeMenu();
+      loadMap(map);
+      newGame();
+      const rand = seeded(seed), clothesOf = (id) => SKINS[id] || SKINS.blue;
+      for (let i = 0; i < 4; i++) rand();
+      const open = (x, z) => squareAt(nearestOpen({ x, z }, TANK_PAD));
+      royale = { me, squads: [], kits: [], x: (rand() - 0.5) * 70, z: (rand() - 0.5) * 36, yaw: 0, pitch: 0, sent: 0, flash: 0, mark: 0, note: "", shown: "", over: false };
+      mist = flash = 0; // no storm from the last match
+      showStorm(0);
+      const turn = Math.floor(rand() * 4), corners = [[-78, -44], [78, 44], [78, -44], [-78, 44]];
+      seats.forEach((card, seat) => {
+        const type = squadType(card.troop), spot = open(...corners[(seat + turn) % 4]), clothes = clothesOf(card.skin);
+        const s = { seat, id: card.id || null, robot: !!card.robot, name: card.name, type, clothes, x: spot.x, z: spot.z, yaw: Math.atan2(-spot.x, -spot.z), moving: false, reload: 0, kills: 0, heard: performance.now(), route: [], think: Math.random(), foe: null, sawAt: 0, last: null, men: [] };
+        const dress1 = { clothes, shapes: {} };
+        for (let n = 0; n < type.count; n++) {
+          const { model, legs } = makeModel(dress1, card.troop), shadow = new THREE.Mesh(softDisc, softShade);
+          shadow.scale.setScalar(1.1);
+          scene.add(model, shadow);
+          s.men.push({ n, model, legs, shadow, health: SQUAD_HEALTH / type.count, most: SQUAD_HEALTH / type.count, walked: 0, type: type.type });
+        }
+        s.tag = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(Object.assign(document.createElement("canvas"), { width: 256, height: 72 })), transparent: true, depthWrite: false }));
+        s.tag.scale.set(3.4, 0.96, 1);
+        s.tag.visible = seat !== me;
+        scene.add(s.tag);
+        royale.squads.push(s);
+        s.men.forEach((man, i) => { const p = formation(s, i); man.model.position.set(p.x, 0, p.z); });
+        drawTag(s);
+      });
+      for (let i = 0; i < 9; i++) {
+        const spot = open((rand() - 0.5) * 150, (rand() - 0.5) * 84), mesh = new THREE.Mesh(kitShape, paint);
+        mesh.position.set(spot.x, 0, spot.z);
+        scene.add(mesh);
+        royale.kits.push({ ...spot, mesh, taken: false });
+      }
+      const mine = royale.squads[me];
+      royale.yaw = mine.yaw;
+      royale.gun = gunOf(mine.type.shot, mine.clothes);
+      royale.gun.scale.setScalar(0.7);
+      scene.add(royale.gun);
+      wallMesh.visible = true;
+      controls.enabled = false;
+      atHome = false;
+      camera.near = 0.08;
+      wideEye();
+      document.body.classList.add("royale");
+      $("royale").hidden = $("sound").hidden = $("quit").hidden = false;
+      for (const input of [stick, looker, trigger]) input.id = null;
+      stick.dx = stick.dy = 0;
+      trigger.mouse = false;
+      held.clear();
+      screen(null);
+      running = true;
+      touching = matchMedia("(pointer: coarse)").matches;
+      document.body.classList.toggle("touch", touching);
+      toast(touching ? "Left thumb: walk. Right thumb: look. You shoot by yourself when you aim at someone!" : "W A S D: walk. Mouse: look. Click: shoot. Be the last squad!");
+      redraw();
+    }
+    // Where man number i should stand. The leader is number 0, and the others are a bit in front so that you see them.
+    function formation(s, i) {
+      if (!i) return s;
+      const side = i % 2 ? 1 : -1, row = Math.ceil(i / 2), out = side * (2.3 + row * 0.7), ahead = 5.2 - row * 1.5;
+      const spot = { x: s.x + Math.sin(s.yaw) * ahead - Math.cos(s.yaw) * out, z: s.z + Math.cos(s.yaw) * ahead + Math.sin(s.yaw) * out };
+      return blocked(spot.x, spot.z, 0.2) ? { x: s.x - Math.sin(s.yaw) * row * 0.8, z: s.z - Math.cos(s.yaw) * row * 0.8 } : spot;
+    }
+    function drawTag(s) {
+      const c = s.tag.material.map.image, g = c.getContext("2d"), part = s.men.reduce((sum, m) => sum + m.health, 0) / SQUAD_HEALTH;
+      g.clearRect(0, 0, 256, 72);
+      g.font = "bold 30px system-ui, sans-serif";
+      g.textAlign = "center";
+      g.lineWidth = 6;
+      g.strokeStyle = "#1d2b1f";
+      g.strokeText(s.name, 128, 32, 250);
+      g.fillStyle = "#fff";
+      g.fillText(s.name, 128, 32, 250);
+      g.fillStyle = "#1d2b1f";
+      g.fillRect(28, 46, 200, 18);
+      g.fillStyle = part > 0.5 ? "#7be07b" : "#ffb347";
+      g.fillRect(31, 49, 194 * part, 12);
+      s.tag.material.map.needsUpdate = true;
+    }
+    function clearRoyale() {
+      if (!royale) return;
+      for (const s of royale.squads) { s.men.forEach((m) => scene.remove(m.model, m.shadow)); scene.remove(s.tag); s.tag.material.map.dispose(); }
+      royale.kits.forEach((kit) => scene.remove(kit.mesh));
+      scene.remove(royale.gun);
+      royale = null;
+      wallMesh.visible = false;
+      controls.enabled = true;
+      camera.fov = 40;
+      camera.near = 2;
+      camera.updateProjectionMatrix();
+      document.body.classList.remove("royale", "touch");
+      $("royale").hidden = true;
+      if (document.pointerLockElement) document.exitPointerLock();
+      home();
+    }
+    // left = you gave up
+    function endRoyale(left = false) {
+      if (mode !== "royale" || royale.over) return;
+      royale.over = true;
+      const mine = royale.squads[royale.me], won = !left && mine.men.length > 0, place = won ? 1 : squadsLeft().filter((s) => s !== mine).length + 1, { kills } = mine;
+      const [coinsWon, xp] = left ? [0, 0] : ROYALE_PRIZES[Math.min(4, place)], before = levelOf(save.xp);
+      if (net) sendTo(`play/${net.room}`, { type: "bye" });
+      running = false;
+      mode = null;
+      hangUp();
+      sound(won ? "good" : "bad");
+      $("sound").hidden = $("quit").hidden = true;
+      clearShots();
+      clearRoyale();
+      if (xp) {
+        changeSave((s) => { s.xp += xp; s.earned += coinsWon; if (won) s.wins += 1; });
+        count("match", 1);
+        if (won) { count("win", 1); count("royalewin", 1); }
+        flushStats();
+        syncSave();
+      }
+      const level = levelOf(save.xp);
+      result(won ? "Last one standing!" : left ? "You left" : `You came ${ROYALE_NAMES[place]}`, `${level > before ? `You reached level ${level}! ` : ""}You beat ${kills} ${kills === 1 ? "squad" : "squads"}. ${xp ? `You got ${coinsWon} coins and ${xp} XP.` : ""}${newPrizes ? ` Missions gave you ${number(newPrizes)} coins!` : ""}`);
+      newPrizes = 0;
+    }
+
+    // Houses and big rocks stop shots. a and b are places on the ground.
+    function clearShot(a, b) {
+      const from = { x: a.x, y: 0, z: a.z }, to = { x: b.x, y: 0, z: b.z }, dx = b.x - a.x, dz = b.z - a.z, long = dx * dx + dz * dz || 1;
+      if (HOUSES.some((h) => insideHouse(from, to, h) > 0.05)) return false;
+      return !ROCKS.some(([x, z, r]) => { const t = ((x - a.x) * dx + (z - a.z) * dz) / long; return t > 0 && t < 1 && Math.hypot(a.x + dx * t - x, a.z + dz * t - z) < r * 0.75; });
+    }
+    function walk(s, dx, dz, dt) {
+      const long = Math.hypot(dx, dz);
+      s.moving = long > 0.05;
+      if (!s.moving) return;
+      const go = (s.type.speed * dt * Math.min(1, long)) / long, x = s.x + dx * go, z = s.z + dz * go;
+      if (!blocked(x, z, 0.3)) { s.x = x; s.z = z; }
+      else if (!blocked(x, s.z, 0.3)) s.x = x;
+      else if (!blocked(s.x, z, 0.3)) s.z = z;
+      else s.stuck = true;
+    }
+    // Who is in the middle of the picture?
+    function aimedAt() {
+      const mine = royale.squads[royale.me], look = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
+      let best = null, bestTurn = Infinity;
+      for (const s of royale.squads) if (s !== mine) for (const man of s.men) {
+        const p = man.model.position, way = new THREE.Vector3(p.x - camera.position.x, 1.3 - camera.position.y, p.z - camera.position.z), d = way.length();
+        if (d > mine.type.range) continue;
+        const turn = way.angleTo(look), room = Math.atan(0.85 / d) + (touching ? 0.05 : 0.025);
+        if (turn < room && turn < bestTurn && clearShot(mine, p)) { best = { squad: s, man }; bestTurn = turn; }
+      }
+      return best;
+    }
+    // Everybody in the squad shoots at a point. hit = [seat, man, damage] or null
+    function volley(s, to, hit) {
+      const look = SHOTS[s.type.shot], first = s.seat === royale.me;
+      sound(s.type.shot, s);
+      s.men.slice(0, 4).forEach((man, i) => {
+        const p = man.model.position, own = first && !i, eye = camera.position, right = royale.yaw - Math.PI / 2;
+        const from = own ? new THREE.Vector3(eye.x + Math.sin(right) * 0.35 + Math.sin(royale.yaw), eye.y - 0.35, eye.z + Math.cos(right) * 0.35 + Math.cos(royale.yaw)) : new THREE.Vector3(p.x + Math.sin(s.yaw), 1.45, p.z + Math.cos(s.yaw));
+        const end = to.clone().add(new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).multiplyScalar(i ? 1 : 0.2)), mesh = new THREE.Mesh(look.shape, look.paint);
+        mesh.position.copy(from);
+        mesh.lookAt(end);
+        scene.add(mesh);
+        shots.push({ mesh, to: end, look, type: s.type.type, foe: hit ? true : null, near: end, smoke: 0.1, then: i || !hit ? null : () => harm(hit, s.seat) });
+        if (!own) puff(from.x, from.y, from.z, 0.3, "#ffd75e", 0.1);
+      });
+      if (first) royale.kick = 1;
+    }
+    function fire(s, target, point) {
+      s.reload = s.type.reload;
+      const part = 0.5 + (0.5 * s.men.length) / s.type.count, hit = target ? [target.squad.seat, target.man.n, Math.round(s.type.damage * part)] : null;
+      volley(s, point, hit);
+      if (hit && s.seat === royale.me) royale.mark = 1;
+      if (net) sendTo(`play/${net.room}`, { type: "fire", seat: s.seat, at: [point.x, point.y, point.z].map((v) => Math.round(v * 10)), hit: hit || 0 });
+    }
+    // Only the computer that runs a squad hurts it.
+    function harm([seat, n, damage], by) {
+      const s = royale?.squads[seat];
+      if (!s?.men.length || !runs(s)) return;
+      hurtSquad(s, damage, by, n);
+    }
+    function hurtSquad(s, damage, by, n = s.men[0]?.n) {
+      const list = [...s.men].sort((a, b) => (b.n === n) - (a.n === n));
+      if (s.seat === royale.me) royale.flash = Math.max(royale.flash, by === null ? 0.35 : 0.8);
+      for (const man of list) {
+        const take = Math.min(man.health, damage);
+        man.health -= take;
+        damage -= take;
+        if (man.health <= 0.5) dropMan(s, man);
+        if (damage <= 0) break;
+      }
+      s.last = by;
+      drawTag(s);
+      if (s.men.length) return;
+      beaten(s, by);
+      if (net) for (let i = 0; i < 2; i++) sendTo(`play/${net.room}`, { type: "dead", seat: s.seat, by });
+    }
+    function dropMan(s, man) {
+      const p = man.model.position;
+      for (let k = 0; k < 8; k++) puff(p.x + Math.random() - 0.5, 0.4 + Math.random() * 1.4, p.z + Math.random() - 0.5, 0.8, "#d8d2c4", 0.9);
+      scene.remove(man.model, man.shadow);
+      s.men = s.men.filter((m) => m !== man);
+      if (s.seat === royale.me && s.men.length) toast(`${s.men.length} left in your squad!`);
+      if (s.seat === royale.me && s.men.length) { const next = s.men[0].model.position; s.x = next.x; s.z = next.z; } // you are the next one now
+    }
+    function beaten(s, by) {
+      if (s.beaten) return;
+      s.beaten = true;
+      for (const man of [...s.men]) dropMan({ ...s, seat: -1 }, man);
+      s.men = [];
+      s.tag.visible = false;
+      const winner = royale.squads[by];
+      if (winner) winner.kills += 1;
+      if (by === royale.me) sound("good");
+      if (s.seat !== royale.me) toast(winner ? `${winner.seat === royale.me ? "You" : winner.name} beat ${s.name}!` : `${s.name} stayed outside the zone!`);
+    }
+
+    // How a robot thinks
+    function robotWalks(s, dt) {
+      const radius = royaleRadius(clock + 6), away = Math.hypot(s.x - royale.x, s.z - royale.z);
+      if ((s.think -= dt) <= 0) {
+        s.think = 0.3 + Math.random() * 0.2;
+        const seen = squadsLeft().filter((o) => o !== s && Math.hypot(o.x - s.x, o.z - s.z) < s.type.range * 0.92 && clearShot(s, o)).sort((a, b) => Math.hypot(a.x - s.x, a.z - s.z) - Math.hypot(b.x - s.x, b.z - s.z))[0] || null;
+        if (seen !== s.foe) s.sawAt = clock;
+        s.foe = seen;
+        const kit = s.men.reduce((sum, m) => sum + m.health, 0) < SQUAD_HEALTH * 0.6 && royale.kits.filter((k) => !k.taken && Math.hypot(k.x - royale.x, k.z - royale.z) < radius).sort((a, b) => Math.hypot(a.x - s.x, a.z - s.z) - Math.hypot(b.x - s.x, b.z - s.z))[0];
+        if (!s.route.length || s.stuck || (away > radius && !s.hurry)) {
+          s.stuck = false;
+          s.hurry = away > radius;
+          const a = Math.random() * 6.283, d = seen ? 7 : Math.sqrt(Math.random()) * radius * (s.hurry ? 0.5 : 0.8), from = seen && !s.hurry ? s : royale;
+          const goal = kit && !s.hurry ? kit : { x: THREE.MathUtils.clamp(from.x + Math.cos(a) * d, -96, 96), z: THREE.MathUtils.clamp(from.z + Math.sin(a) * d, -56, 56) };
+          s.route = walkTo(s, squareAt(nearestOpen(goal, TANK_PAD)), 0);
+        }
+      }
+      const next = s.route[0];
+      if (next) {
+        const dx = next.x - s.x, dz = next.z - s.z, d = Math.hypot(dx, dz);
+        if (d < 0.5) s.route.shift();
+        else { const part = s.foe && !s.hurry ? 0.55 : 0.85; walk(s, (dx / d) * part, (dz / d) * part, dt); }
+        if (!s.foe) s.yaw = turnTo(s.yaw, Math.atan2(dx, dz), dt * 6);
+      } else s.moving = false;
+      if (!s.foe?.men.length) return;
+      s.yaw = turnTo(s.yaw, Math.atan2(s.foe.x - s.x, s.foe.z - s.z), dt * 7);
+      if (s.reload > 0 || clock - s.sawAt < 0.7) return;
+      const man = s.foe.men[Math.floor(Math.random() * s.foe.men.length)], p = man.model.position, d = Math.hypot(p.x - s.x, p.z - s.z), hit = Math.random() < 0.5 * (1 - (0.45 * d) / s.type.range) * (s.foe.moving ? 0.8 : 1);
+      fire(s, hit ? { squad: s.foe, man } : null, new THREE.Vector3(p.x + (hit ? 0 : 2 * Math.random() - 1), hit ? 1.4 : 0.3 + Math.random() * 2.5, p.z + (hit ? 0 : 2 * Math.random() - 1)));
+      s.reload *= 1.15;
+    }
+    // Your own squad
+    function iWalk(s, dt) {
+      const key = (...codes) => codes.some((code) => held.has(code)) ? 1 : 0;
+      royale.yaw += (key("ArrowLeft") - key("ArrowRight")) * dt * 2.2;
+      let ahead = key("KeyW", "ArrowUp") - key("KeyS", "ArrowDown") - stick.dy, side = key("KeyD") - key("KeyA") + stick.dx;
+      const long = Math.hypot(ahead, side);
+      if (long > 1) { ahead /= long; side /= long; }
+      s.yaw = royale.yaw;
+      walk(s, Math.sin(s.yaw) * ahead - Math.cos(s.yaw) * side, Math.cos(s.yaw) * ahead + Math.sin(s.yaw) * side, dt);
+      setEye(s);
+      const target = aimedAt();
+      if (!!target !== royale.aimed) { royale.aimed = !!target; $("royale-aim").classList.toggle("on", royale.aimed); }
+      const shooting = trigger.id !== null || trigger.mouse || held.has("Space") || (touching && target);
+      if (!shooting || s.reload > 0) return;
+      let point;
+      if (target) point = target.man.model.position.clone().setY(1.4);
+      else { // how far does the shot get?
+        const look = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
+        point = camera.position.clone();
+        for (let d = 0; d < s.type.range && point.y > 0.1 && !HOUSES.some((h) => !h.down && Math.abs(point.x - h.x) < (h.nx * CELL) / 2 && Math.abs(point.z - h.z) < (h.nz * CELL) / 2 && point.y < h.floors * FLOOR); d += 0.7) point.addScaledVector(look, 0.7);
+      }
+      fire(s, target, point);
+    }
+    function setEye(s) {
+      const bob = s.moving ? Math.sin(clock * 11) * 0.05 : 0;
+      camera.position.set(s.x, EYE + bob, s.z);
+      camera.rotation.set(royale.pitch, royale.yaw + Math.PI, 0, "YXZ");
+      camera.updateMatrixWorld();
+      controls.target.set(s.x + Math.sin(royale.yaw), 1, s.z + Math.cos(royale.yaw)); // sounds are loudest here
+      royale.kick = Math.max(0, (royale.kick || 0) - 0.12);
+      royale.gun.position.set(0.32, -0.3 + bob * 0.4, -0.45 + royale.kick * 0.12).applyMatrix4(camera.matrixWorld);
+      royale.gun.quaternion.copy(camera.quaternion);
+    }
+    function royaleStep(dt) {
+      const radius = royaleRadius(clock), mine = royale.squads[royale.me], shown = (value) => Math.max(0.01, value);
+      wallMesh.position.set(royale.x, 0, royale.z);
+      wallMesh.scale.set(shown(radius), 1, shown(radius));
+      for (const s of royale.squads) {
+        if (!s.men.length) continue;
+        s.reload -= dt;
+        if (net && s.id && !s.robot && s.seat !== royale.me && performance.now() - s.heard > 9000) { s.robot = true; toast(`${s.name} disappeared. A robot takes over!`); }
+        if (s.seat === royale.me) iWalk(s, dt);
+        else if (runs(s)) robotWalks(s, dt);
+        else if (s.to) { // glides to where the owner says
+          const k = Math.min(1, dt * 7);
+          s.x += (s.to.x - s.x) * k;
+          s.z += (s.to.z - s.z) * k;
+          s.yaw = turnTo(s.yaw, s.to.yaw, dt * 9);
+        }
+        if (runs(s)) {
+          if (Math.hypot(s.x - royale.x, s.z - royale.z) > radius) {
+            s.gas = (s.gas || 0) + dt;
+            if (s.gas > 0.5) { s.gas = 0; hurtSquad(s, SQUAD_HEALTH * (0.022 + clock * 0.00012), null); }
+          }
+          for (const [i, kit] of royale.kits.entries()) if (!kit.taken && Math.hypot(kit.x - s.x, kit.z - s.z) < 2.2 && s.men.some((m) => m.health < m.most)) {
+            takeKit(i, s);
+            if (net) sendTo(`play/${net.room}`, { type: "kit", kit: i, seat: s.seat });
+          }
+        }
+        if (mode !== "royale" || !royale || royale.over) return;
+        s.men.forEach((man, i) => {
+          const to = formation(s, i), p = man.model.position, dx = to.x - p.x, dz = to.z - p.z, d = Math.hypot(dx, dz), go = i ? Math.min(d, s.type.speed * 1.35 * dt) : d;
+          if (d > 0.001) { p.x += (dx / d) * go; p.z += (dz / d) * go; }
+          const moving = i ? d > 0.12 : s.moving;
+          man.walked += moving ? Math.max(go, s.type.speed * dt * 0.6) : 0;
+          man.model.rotation.y = s.yaw;
+          animate(man, moving, dt);
+          man.model.visible = man.shadow.visible = !(s === mine && !i); // you look out of the eyes of this one
+          man.shadow.position.set(p.x, 0.08, p.z);
+        });
+        const p = s.men[0]?.model.position;
+        if (p) s.tag.position.set(p.x, 3.5, p.z);
+      }
+      if (squadsLeft().length < 2 || !mine.men.length) return void endRoyale();
+      royale.kits.forEach((kit) => { kit.mesh.rotation.y = clock * 1.5; kit.mesh.position.y = Math.sin(clock * 2 + kit.x) * 0.12; });
+      if (net && clock - royale.sent > 0.2) {
+        royale.sent = clock;
+        sendTo(`play/${net.room}`, { type: "r", time: Math.round(clock * 10), list: royale.squads.filter((s) => runs(s) && s.men.length).map((s) => [s.seat, Math.round(s.x * 10), Math.round(s.z * 10), Math.round(s.yaw * 100), s.moving ? 1 : 0, s.men.map((m) => [m.n, Math.ceil(m.health)])]) });
+      }
+      showRoyale(dt, radius, mine);
+    }
+    function takeKit(i, s) {
+      const kit = royale.kits[i];
+      if (!kit || kit.taken) return;
+      kit.taken = true;
+      scene.remove(kit.mesh);
+      if (!runs(s)) return;
+      for (const man of s.men) man.health = man.most;
+      drawTag(s);
+      if (s.seat === royale.me) { sound("good"); toast("First aid! Your squad is healthy again."); }
+    }
+    function showRoyale(dt, radius, mine) {
+      royale.flash = Math.max(0, royale.flash - dt * 1.6);
+      royale.mark = Math.max(0, royale.mark - dt * 4);
+      $("royale-hurt").style.opacity = royale.flash;
+      $("royale-hit").style.opacity = royale.mark;
+      const out = Math.hypot(mine.x - royale.x, mine.z - royale.z) > radius, wait = Math.ceil(ROYALE_HOLD - clock);
+      const top = `${squadsLeft().length} squads left · ${mine.kills} beaten`, note = out ? "You are outside the zone! Run to the white circle!" : wait > 0 ? `The zone shrinks in ${wait} s` : "The zone is shrinking";
+      const life = mine.men.map((m) => Math.ceil((m.health / m.most) * 20)).join();
+      const now = `${top}|${note}|${life}`;
+      if (now !== royale.shown) {
+        royale.shown = now;
+        $("royale-left").textContent = top;
+        $("royale-note").textContent = note;
+        $("royale-note").classList.toggle("bad", out);
+        $("royale-men").replaceChildren(...mine.men.map((m) => { const bar = document.createElement("s"), fill = document.createElement("u"); fill.style.width = `${(m.health / m.most) * 100}%`; bar.append(fill); return bar; }));
+      }
+      // The small map: up is where you look
+      const c = $("royale-map"), g = c.getContext("2d"), k = 1.5;
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.fillStyle = "#5b3a80";
+      g.fillRect(0, 0, 150, 150);
+      g.translate(75, 75);
+      g.rotate(mine.yaw + Math.PI);
+      g.scale(k, k);
+      g.translate(-mine.x, -mine.z);
+      g.fillStyle = MAP.look.ground;
+      g.save();
+      g.beginPath();
+      g.arc(royale.x, royale.z, radius, 0, 7);
+      g.clip();
+      g.fillRect(-WIDTH / 2, -DEPTH / 2, WIDTH, DEPTH);
+      g.restore();
+      g.fillStyle = "#6f6a60";
+      for (const h of HOUSES) g.fillRect(h.x - h.nx, h.z - h.nz, h.nx * 2, h.nz * 2);
+      const end = royaleRadius(clock + 40);
+      g.lineWidth = 1;
+      g.strokeStyle = "#fff";
+      g.beginPath();
+      g.arc(royale.x, royale.z, end, 0, 7);
+      g.stroke();
+      const dot = (x, z, color, size) => { g.fillStyle = color; g.beginPath(); g.arc(x, z, size, 0, 7); g.fill(); };
+      for (const kit of royale.kits) if (!kit.taken) dot(kit.x, kit.z, "#7be07b", 2);
+      for (const s of squadsLeft()) if (s !== mine && Math.hypot(s.x - mine.x, s.z - mine.z) < 45) dot(s.x, s.z, "#ff4a35", 2.6);
+      g.setTransform(1, 0, 0, 1, 75, 75);
+      g.fillStyle = "#5cb4ff";
+      g.beginPath();
+      g.moveTo(0, -8);
+      g.lineTo(6, 6);
+      g.lineTo(-6, 6);
+      g.fill();
+    }
+
+    // ---- Fingers, mouse and keys ----
+    const turnEye = (dx, dy, speed) => { royale.yaw -= dx * speed; royale.pitch = THREE.MathUtils.clamp(royale.pitch - dy * speed, -0.9, 0.7); };
+    const playingRoyale = () => mode === "royale" && running && royale;
+    renderer.domElement.addEventListener("pointerdown", (e) => {
+      if (!playingRoyale()) return;
+      if (e.pointerType === "mouse") {
+        if (document.pointerLockElement === renderer.domElement || !renderer.domElement.requestPointerLock) { trigger.mouse = e.button === 0; return; }
+        try { renderer.domElement.requestPointerLock()?.catch?.(() => {}); } catch { /* then you drag */ }
+        Object.assign(looker, { id: e.pointerId, x: e.clientX, y: e.clientY });
+        return;
+      }
+      touching = true;
+      document.body.classList.add("touch");
+      if (e.clientX < innerWidth * 0.42 && stick.id === null) {
+        Object.assign(stick, { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0 });
+        showStick();
+      } else if (looker.id === null) Object.assign(looker, { id: e.pointerId, x: e.clientX, y: e.clientY });
+    });
+    function showStick() {
+      const base = $("royale-stick"), on = stick.id !== null;
+      base.classList.toggle("on", on);
+      base.style.left = on ? `${stick.x}px` : "";
+      base.style.top = on ? `${stick.y}px` : "";
+      base.firstElementChild.style.transform = `translate(${stick.dx * 42}px, ${stick.dy * 42}px)`;
+    }
+    addEventListener("pointermove", (e) => {
+      if (!playingRoyale()) return;
+      if (document.pointerLockElement === renderer.domElement) return turnEye(e.movementX, e.movementY, 0.0024);
+      if (e.pointerId === stick.id) {
+        const dx = (e.clientX - stick.x) / 46, dy = (e.clientY - stick.y) / 46, long = Math.max(1, Math.hypot(dx, dy));
+        Object.assign(stick, { dx: dx / long, dy: dy / long });
+        showStick();
+      }
+      for (const input of [looker, trigger]) if (input.id === e.pointerId) {
+        turnEye(e.clientX - input.x, e.clientY - input.y, 0.0062);
+        Object.assign(input, { x: e.clientX, y: e.clientY });
+      }
+    });
+    for (const type of ["pointerup", "pointercancel"]) addEventListener(type, (e) => {
+      if (e.pointerType === "mouse") trigger.mouse = false;
+      if (e.pointerId === stick.id) { Object.assign(stick, { id: null, dx: 0, dy: 0 }); showStick(); }
+      for (const input of [looker, trigger]) if (input.id === e.pointerId) input.id = null;
+    });
+    $("royale-fire").addEventListener("pointerdown", (e) => { e.preventDefault(); Object.assign(trigger, { id: e.pointerId, x: e.clientX, y: e.clientY }); });
+    const ROYALE_KEYS = ["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"];
+    addEventListener("keydown", (e) => { if (playingRoyale() && ROYALE_KEYS.includes(e.code)) { held.add(e.code); e.preventDefault(); } });
+    addEventListener("keyup", (e) => held.delete(e.code));
+    addEventListener("blur", () => { held.clear(); trigger.mouse = false; });
+
+    // ---- The menu, and finding players ----
+    const royaleCard = () => ({ id: net?.id || randomId(), name: username || "You", skin: save.skin, troop: royaleTroop });
+    const cleanSeat = (c) => ({ id: goodId(c?.id) ? c.id : null, robot: c?.robot === true, name: NAME_PATTERN.test(c?.name) ? c.name : "Someone", skin: Object.hasOwn(SKINS, c?.skin) ? c.skin : "blue", troop: royaleTroops().includes(c?.troop) ? c.troop : "soldiers" });
+    function royaleRobot() { const { name, skin } = robotCard("medium"), all = royaleTroops(); return { robot: true, name, skin, troop: all[Math.floor(Math.random() * all.length)] }; }
+    function showRoyaleMenu() {
+      const mine = royaleTroops().filter((id) => !ITEMS[id] || save.items.includes(id));
+      if (!mine.includes(royaleTroop)) royaleTroop = "soldiers";
+      $("royale-troops").replaceChildren(...royaleTroops().map((id) => {
+        const button = document.createElement("button"), image = document.createElement("img"), name = document.createElement("b"), text = document.createElement("small"), own = mine.includes(id), type = squadType(id);
+        button.type = "button";
+        image.src = TYPES[id].picture;
+        image.alt = "";
+        name.textContent = TYPES[id].name;
+        text.textContent = own ? `${type.count} men · ${type.range > 45 ? "shoots very far" : type.range < 20 ? "strong up close" : "good everywhere"}` : `Unlock at level ${ITEMS[id].level}`;
+        button.disabled = !own;
+        button.setAttribute("aria-pressed", id === royaleTroop);
+        button.append(image, name, text);
+        button.addEventListener("click", () => { royaleTroop = id; store.set("commandArmyRoyale", id); showRoyaleMenu(); });
+        return button;
+      }));
+      $("royale-online").disabled = !username;
+      $("royale-online").textContent = username ? "Play online" : "Play online (log in first)";
+    }
+    $("royale-open").addEventListener("click", () => { screen("royale"); showRoyaleMenu(); });
+    $("royale-back").addEventListener("click", () => screen("main"));
+    const royalePlan = () => ({ map: ROYALE_MAPS[Math.floor(Math.random() * ROYALE_MAPS.length)], seed: 1 + Math.floor(Math.random() * 1e9) });
+    $("royale-robots").addEventListener("click", async () => {
+      if (mode || !(await freeToPlay()) || mode) return;
+      startRoyale({ ...royalePlan(), me: 0, seats: [royaleCard(), royaleRobot(), royaleRobot(), royaleRobot()] });
+    });
+    // Everyone who waits tells the others. The one who has waited longest starts the match, and robots fill the empty places.
+    $("royale-online").addEventListener("click", async () => {
+      if (!username || net || mode || !(await freeToPlay()) || net || mode) return;
+      dropInvite();
+      const me = (net = { id: randomId(), royale: true, state: "search", foe: null, client: null, heard: 0, until: Date.now() + ROYALE_WAIT * 1000, others: new Map() });
+      waitScreen("Battle Royale", "Looking for players. Robots take the empty places.");
+      me.timer = setInterval(() => {
+        if (net !== me) return;
+        if (me.state === "play") {
+          if (me.start && me.told-- > 0) sendTo("royale", me.start); // somebody may have missed it
+          if (document.hidden) for (let t = 0; t < 20 && mode === "royale" && running; t++) updateGame(0.05);
+          return;
+        }
+        const left = Math.ceil((me.until - Date.now()) / 1000);
+        $("search-left").textContent = Math.max(0, left);
+        for (const [id, other] of me.others) if (Date.now() - other.at > 5000) me.others.delete(id);
+        $("search-note").textContent = `${me.others.size + 1} of 4 players`;
+        if (left % 2 === 0) sendTo("royale", { type: "here", version: VERSION, left: me.until - Date.now(), card: royaleCard() });
+        const first = [...me.others].every(([id, other]) => other.until > me.until + 400 || (Math.abs(other.until - me.until) <= 400 && id > me.id));
+        if (!(first && (left <= 0 || me.others.size > 2)) && left > -5) return;
+        const seats = [royaleCard(), ...[...me.others.values()].slice(0, 3).map((o) => o.card)], plan = royalePlan();
+        const alone = seats.length < 2;
+        while (seats.length < 4) seats.push(royaleRobot());
+        if (alone) { hangUp(); return startRoyale({ ...plan, me: 0, seats }); }
+        me.start = { type: "start", version: VERSION, room: me.id, ...plan, seats };
+        me.told = 3;
+        sendTo("royale", me.start);
+        joinRoyale(me, me.start);
+      }, 1000);
+      dial(me, ["royale"], () => sendTo("royale", { type: "here", version: VERSION, left: me.until - Date.now(), card: royaleCard() }));
+    });
+    function joinRoyale(me, { room, map, seed, seats }) {
+      if (!goodId(room) || !ROYALE_MAPS.includes(map) || !Number.isInteger(seed) || seed < 1 || !Array.isArray(seats) || seats.length !== 4) return;
+      const clean = seats.map(cleanSeat), mine = clean.findIndex((s) => s.id === me.id);
+      if (mine < 0) return;
+      Object.assign(me, { state: "play", room });
+      me.client.subscribe(`${ARMY}play/${room}`);
+      startRoyale({ seats: clean, me: mine, map, seed });
+    }
+    function hearRoyale(me, message) {
+      const { from, type } = message;
+      if (from === me.id) return;
+      if (me.state === "search") {
+        if (type === "here" && message.version === VERSION && goodId(from) && Number.isFinite(message.left)) me.others.set(from, { at: Date.now(), until: Date.now() + message.left, card: { ...cleanSeat(message.card), id: from, robot: false } });
+        if (type === "start" && message.version === VERSION && message.room === from) joinRoyale(me, message);
+        return;
+      }
+      if (!royale || mode !== "royale" || !royale.squads.some((s) => s.id === from)) return;
+      const squad = royale.squads[message.seat], num = Number.isFinite, sender = royale.squads.find((s) => s.id === from), may = (s) => s && s.seat !== royale.me && (s === sender || s.robot);
+      sender.heard = performance.now();
+      if (type === "r" && num(message.time) && humans()[0] === sender && Math.abs(message.time / 10 - clock) > 0.5) { royale.sent += message.time / 10 - clock; clock = message.time / 10; } // everyone has the same time, or the zone would be different
+      if (type === "r" && Array.isArray(message.list)) for (const [seat, x, z, yaw, moving, men] of message.list.slice(0, 4)) {
+        const s = royale.squads[seat];
+        if (!may(s) || !s.men.length || ![x, z, yaw].every(num) || !Array.isArray(men) || (s.robot && runs(s))) continue;
+        s.to = { x: x / 10, z: z / 10, yaw: yaw / 100 };
+        s.moving = moving === 1;
+        const life = new Map(men.filter((m) => Array.isArray(m) && num(m[1])));
+        for (const man of [...s.men]) { if (life.has(man.n)) man.health = Math.min(man.most, life.get(man.n)); else if (s.men.length > 1) dropMan(s, man); }
+        const now = [...life].join();
+        if (now !== s.lifeNow) { s.lifeNow = now; drawTag(s); }
+      }
+      if (type === "fire" && may(squad) && squad.men.length && Array.isArray(message.at) && message.at.length === 3 && message.at.every(num)) {
+        const hit = Array.isArray(message.hit) && message.hit.every(num) ? [message.hit[0], message.hit[1], THREE.MathUtils.clamp(message.hit[2], 0, 200)] : null;
+        volley(squad, new THREE.Vector3(...message.at.map((v) => v / 10)), hit);
+      }
+      if (type === "kit" && may(squad)) takeKit(message.kit, squad);
+      if (type === "dead" && may(squad)) beaten(squad, message.by);
+      if (type === "bye") { sender.id = null; sender.robot = true; }
+    }
+
+    // ---------- The map builder ----------
+    const OWN_START = { houses: [[-32, -26, 1], [24, -30, 0], [-38, 12, 2]], rocks: [[-14, -14], [46, -8]], trees: [[-86, -20], [12, -38]], roads: [[-100, -14, 0, -14], [0, -14, 0, 0]] };
+    let own = null, ownTool = "house1", ownDrag = null, ownDare = null; // ownDare = the map for the player you are about to challenge
+    const OWN_TOOLS = { house0: "Small house", house1: "Tall house", house2: "Long house", rock: "Rock", tree: "Tree", road: "Road", zone: "Move zone", erase: "Erase" };
+    const ownTall = () => innerWidth < innerHeight; // on a phone held upright the map is turned
+    function drawOwn() {
+      const c = $("own-canvas"), tall = ownTall(), g = c.getContext("2d"), map = ownMap(own), k = 5;
+      c.width = (tall ? DEPTH : WIDTH) * k;
+      c.height = (tall ? WIDTH : DEPTH) * k;
+      g.fillStyle = map.look.ground;
+      g.fillRect(0, 0, c.width, c.height);
+      g.translate(c.width / 2, c.height / 2);
+      if (tall) g.rotate(-Math.PI / 2);
+      g.scale(k, k);
+      g.lineCap = "round";
+      const roads = [...map.roads, ...(ownDrag ? [[[ownDrag.x, ownDrag.z], [ownDrag.toX, ownDrag.toZ]], [[-ownDrag.x, -ownDrag.z], [-ownDrag.toX, -ownDrag.toZ]]] : [])];
+      g.strokeStyle = "#85827b";
+      g.lineWidth = 3.6;
+      for (const road of roads) { g.beginPath(); road.forEach((p) => g.lineTo(...p)); g.stroke(); }
+      g.fillStyle = "rgba(255,255,255,0.18)";
+      for (const side of [-1, 1]) g.fillRect(-WIDTH / 2, side > 0 ? DEPTH / 2 - 14 : -DEPTH / 2, WIDTH, 14);
+      g.lineWidth = 0.8;
+      for (const [i, [x, z]] of map.zones.entries()) { g.strokeStyle = "#fff"; g.fillStyle = i ? "rgba(255,228,92,0.35)" : "rgba(255,255,255,0.3)"; g.beginPath(); g.arc(x, z, ZONE_SIZE, 0, 7); g.fill(); g.stroke(); }
+      for (const h of map.houses) {
+        g.fillStyle = "rgba(0,0,0,0.3)";
+        g.fillRect(h.x - h.nx + 1, h.z - h.nz + 1, h.nx * 2, h.nz * 2);
+        g.fillStyle = h.color;
+        g.strokeStyle = "#1d2b1f";
+        g.lineWidth = 0.5;
+        g.fillRect(h.x - h.nx, h.z - h.nz, h.nx * 2, h.nz * 2);
+        g.strokeRect(h.x - h.nx, h.z - h.nz, h.nx * 2, h.nz * 2);
+        g.save();
+        g.translate(h.x, h.z);
+        if (tall) g.rotate(Math.PI / 2);
+        g.fillStyle = "#1d2b1f";
+        g.font = "bold 5px system-ui, sans-serif";
+        g.textAlign = "center";
+        g.textBaseline = "middle";
+        g.fillText(h.floors, 0, 0.3);
+        g.restore();
+      }
+      for (const [x, z] of map.rocks) { g.fillStyle = "#77736a"; g.beginPath(); g.arc(x, z, 2.1, 0, 7); g.fill(); }
+      for (const [x, z] of map.trees) { g.fillStyle = "#5f7a3a"; g.beginPath(); g.arc(x, z, 1.9, 0, 7); g.fill(); g.fillStyle = "#5a4126"; g.beginPath(); g.arc(x, z, 0.7, 0, 7); g.fill(); }
+    }
+    function ownNote(text) { $("own-note").textContent = text; }
+    function showBuilder(note = "Tap the map to build. Everything gets a twin on the other side, so that it's fair.") {
+      own ??= cleanOwn(save.myMap || { ...OWN_START, look: "city", zones: OWN_ZONES });
+      ownNote(note);
+      $("own-looks").replaceChildren(...Object.entries(OWN_LOOKS).map(([id, name]) => ownButton(name, own.look === id, () => { own.look = id; ownChanged(); })));
+      $("own-tools").replaceChildren(...Object.entries(OWN_TOOLS).map(([id, name]) => ownButton(name, ownTool === id, () => { ownTool = id; showBuilder(id === "road" ? "Drag on the map to make a road." : id === "zone" ? "Tap where the closest yellow zone should go." : id === "erase" ? "Tap what you want to take away." : undefined); })));
+      $("own-friend").disabled = !username;
+      $("own-friend").textContent = username ? "Challenge a friend on this map" : "Challenge a friend (log in first)";
+      drawOwn();
+    }
+    function ownButton(name, on, act) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = name;
+      button.setAttribute("aria-pressed", on);
+      button.addEventListener("click", act);
+      return button;
+    }
+    function ownChanged(note) { own.time = Date.now(); showBuilder(note); }
+    function keepOwn() { if (own && own.time > (save.myMap?.time || 0)) changeSave((s) => { s.myMap = cleanOwn(own); }); }
+    // Where on the map is this finger?
+    function ownSpot(e) {
+      const box = $("own-canvas").getBoundingClientRect(), a = (e.clientX - box.left) / box.width - 0.5, b = (e.clientY - box.top) / box.height - 0.5;
+      const [x, z] = ownTall() ? [-b * WIDTH, a * DEPTH] : [a * WIDTH, b * DEPTH], within = (v, most) => Math.round(THREE.MathUtils.clamp(v, -most, most));
+      return { x: within(x, WIDTH / 2), z: within(z, DEPTH / 2) };
+    }
+    const ownNear = (list, { x, z }) => own[list].flatMap((item, i) => [1, -1].map((side) => ({ i, side, list, d: list === "roads" ? roadGap(item.map((v) => v * side), x, z) : Math.hypot(item[0] * side - x, item[1] * side - z) }))).sort((a, b) => a.d - b.d)[0];
+    function roadGap([ax, az, bx, bz], x, z) {
+      const dx = bx - ax, dz = bz - az, t = THREE.MathUtils.clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1), 0, 1);
+      return Math.hypot(ax + dx * t - x, az + dz * t - z);
+    }
+    function ownTap({ x, z }) {
+      if (ownTool === "erase") {
+        const near = ["houses", "rocks", "trees", "roads"].map((list) => ownNear(list, { x, z })).filter((n) => n && n.d < { houses: 6, rocks: 4, trees: 4, roads: 3 }[n.list]).sort((a, b) => a.d - b.d)[0];
+        if (!near) return ownNote("Nothing to erase here.");
+        own[near.list].splice(near.i, 1);
+        return ownChanged("Gone!");
+      }
+      if (ownTool === "zone") {
+        const near = ownNear("zones", { x, z }), old = own.zones[near.i], item = [x * near.side, z * near.side];
+        own.zones.splice(near.i, 1);
+        const fits = ownFits(own, "zones", item);
+        own.zones.splice(near.i, 0, fits ? item : old);
+        return fits ? ownChanged() : ownNote("There is no room for a zone here.");
+      }
+      const list = ownTool.startsWith("house") ? "houses" : ownTool === "rock" ? "rocks" : "trees", item = list === "houses" ? [x, z, Number(ownTool.at(-1))] : [x, z];
+      if (own[list].length >= OWN_MOST[list]) return ownNote(`You can have ${OWN_MOST[list] * 2} ${list} at most.`);
+      if (!ownFits(own, list, item)) return ownNote(Math.abs(z) > DEPTH / 2 - 14 ? "The armies start here, so it has to be empty." : "Too close to something else. Tanks must be able to pass.");
+      own[list].push(item);
+      ownChanged();
+    }
+    $("own-canvas").addEventListener("pointerdown", (e) => {
+      const spot = ownSpot(e);
+      if (ownTool !== "road") return ownTap(spot);
+      if (own.roads.length >= OWN_MOST.roads) return ownNote(`You can have ${OWN_MOST.roads * 2} roads at most.`);
+      ownDrag = { ...spot, toX: spot.x, toZ: spot.z };
+      $("own-canvas").setPointerCapture(e.pointerId);
+    });
+    $("own-canvas").addEventListener("pointermove", (e) => {
+      if (!ownDrag) return;
+      const spot = ownSpot(e);
+      Object.assign(ownDrag, { toX: spot.x, toZ: spot.z });
+      drawOwn();
+    });
+    for (const type of ["pointerup", "pointercancel"]) $("own-canvas").addEventListener(type, () => {
+      if (!ownDrag) return;
+      const { x, z, toX, toZ } = ownDrag;
+      ownDrag = null;
+      if (type === "pointerup" && Math.hypot(toX - x, toZ - z) > 5) { own.roads.push([x, z, toX, toZ]); ownChanged(); } else showBuilder("Drag on the map to make a road.");
+    });
+    $("own").addEventListener("click", () => { own = null; screen("own"); showBuilder(); });
+    $("own-back").addEventListener("click", () => { keepOwn(); screen("main"); });
+    $("own-clear").addEventListener("click", () => { own = cleanOwn({ look: own.look, zones: own.zones }); ownChanged("Empty! Now build something cool."); });
+    for (const level of ["easy", "medium", "hard"]) $(`own-${level}`).addEventListener("click", () => { keepOwn(); useOwn(cleanOwn(own)); startAlone({ map: "custom", level }); });
+    $("own-friend").addEventListener("click", () => {
+      if (!username) return;
+      keepOwn();
+      ownDare = cleanOwn(own);
+      looking += 1;
+      showFound(null, "Who do you want to challenge on your own map? They need to be logged in with the game open.");
+      screen("dare");
+    });
+    addEventListener("resize", () => { if (own && !$("s-own").hidden) drawOwn(); });
+
+    // ---------- Trophies and your profile ----------
+    // Every trophy comes in bronze, silver and gold. n = how far you have come.
+    const bitsOf = (n) => (n & 1) + ((n >> 1) & 1) + ((n >> 2) & 1);
+    const TROPHIES = [
+      { icon: "🏆", name: "Winner", text: "Win matches", steps: [10, 50, 200], n: () => save.wins },
+      { icon: "⭐", name: "Veteran", text: "Reach a high level", steps: [5, 15, 30], n: () => levelOf(save.xp) },
+      { icon: "🎯", name: "Sharpshooter", text: "Beat soldiers", steps: [100, 1000, 5000], n: () => save.nMan },
+      { icon: "💥", name: "Tank buster", text: "Destroy vehicles", steps: [50, 500, 2000], n: () => save.nTank },
+      { icon: "🚁", name: "Sky hunter", text: "Shoot down aircraft", steps: [20, 150, 600], n: () => save.nAir },
+      { icon: "🚩", name: "Zone king", text: "Take zones", steps: [25, 250, 1000], n: () => save.nZone },
+      { icon: "🏚", name: "Wrecking ball", text: "Make houses fall", steps: [5, 50, 200], n: () => save.nHouse },
+      { icon: "🎖", name: "Trainer", text: "Get stars on your troops", steps: [20, 200, 1000], n: () => save.nStar },
+      { icon: "🤫", name: "Secret agent", text: "Do secret missions", steps: [5, 50, 200], n: () => save.nSecret },
+      { icon: "⚡", name: "Superpower", text: "Use your general's power", steps: [10, 100, 500], n: () => save.nPower },
+      { icon: "🧱", name: "Unbreakable", text: "Survive waves in one match", steps: [5, 10, 20], n: () => save.waves },
+      { icon: "📖", name: "Hero", text: "Get stars in the campaign", steps: [6, 20, 36], n: () => Object.values(save.story).reduce((sum, bits) => sum + bitsOf(bits), 0) },
+      { icon: "🕷", name: "Boss slayer", text: "Beat bosses of the week", steps: [1, 5, 20], n: () => save.owned.filter((id) => SKINS[id].rarity === "weekly").length },
+      { icon: "🎨", name: "Collector", text: "Own skins", steps: [4, 10, 20], n: () => save.owned.length - 1 },
+      { icon: "👑", name: "Last one standing", text: "Win Battle Royale", steps: [1, 10, 50], n: () => save.nRoyale },
+    ];
+    const TIERS = ["bronze", "silver", "gold"];
+    const tierOf = (trophy) => trophy.steps.filter((need) => trophy.n() >= need).length;
+    let tiersBefore = null, unsaved = {}; // unsaved = what you did in this match, see STATS
+    function flushStats() {
+      if (Object.keys(unsaved).length) { addWon(save, cleanCounts(unsaved)); keepSave(); }
+      unsaved = {};
+    }
+    // What did you win since the match started?
+    function newTrophies() {
+      flushStats();
+      const before = tiersBefore, won = before ? TROPHIES.filter((t, i) => tierOf(t) > before[i]).map((t) => `${t.name} (${TIERS[tierOf(t) - 1]})`) : [];
+      tiersBefore = null;
+      return won.length ? ` New ${won.length > 1 ? "trophies" : "trophy"}: ${won.join(", ")}!` : "";
+    }
+    function showProfile() {
+      if (!SKINS[save.skin].picture) [SKINS[save.skin].picture] = photos([[{ clothes: SKINS[save.skin], shapes: {} }, "heavy"]], 0.72);
+      $("profile-face").src = SKINS[save.skin].picture;
+      $("profile-name").textContent = username || "You";
+      $("profile-level").textContent = `Level ${levelOf(save.xp)}${save.clan.name ? ` · Clan ${save.clan.name}` : ""}`;
+      $("profile-stats").textContent = `${number(save.wins)} wins · ${number(save.nMan)} soldiers, ${number(save.nTank)} vehicles and ${number(save.nAir)} aircraft beaten · ${number(save.nZone)} zones taken`;
+      const all = TROPHIES.reduce((sum, t) => sum + tierOf(t), 0);
+      $("profile-count").textContent = `Trophies: ${all} of ${TROPHIES.length * 3}`;
+      $("trophy-list").replaceChildren(...TROPHIES.map((trophy) => {
+        const tier = tierOf(trophy), next = trophy.steps[Math.min(2, tier)], box = document.createElement("div"), cup = document.createElement("i"), name = document.createElement("b"), text = document.createElement("small"), bar = document.createElement("s"), fill = document.createElement("u");
+        box.className = `trophy ${TIERS[tier - 1] || "none"}`;
+        cup.textContent = trophy.icon;
+        name.textContent = trophy.name;
+        text.textContent = `${trophy.text}: ${number(trophy.n())}${tier < 3 ? ` of ${number(next)}` : ""}`;
+        fill.style.width = `${Math.min(100, (trophy.n() / next) * 100)}%`;
+        bar.append(fill);
+        box.append(cup, name, text, bar);
+        return box;
+      }));
+    }
+    $("profile").addEventListener("click", () => { flushStats(); screen("profile"); showProfile(); });
+    $("profile-back").addEventListener("click", () => screen("main"));
+
+    // ---------- Clans ----------
+    // Everyone in a clan has a signed line on the server, like on the leaderboard. Your points in the clan are the XP you have got since you joined.
+    const clanPoints = () => (save.clan.name ? Math.max(0, save.xp - save.clan.from) : 0);
+    const clanText = (e) => ["clan", nameKey(e.clan), nameKey(e.name), e.points, e.time].join(":");
+    const clanTopic = (clan) => `${ARMY}clan/${encodeURIComponent(nameKey(clan))}/${nameKey(username)}`;
+    let clanSent = "", clanTurn = 0;
+    async function postClan() {
+      const mine = account, { name: clan } = save.clan, now = `${username}:${clan}:${clanPoints()}`;
+      if (!mine || !clan || now === clanSent || !line?.client?.connected) return;
+      clanSent = now;
+      const entry = { clan, name: username, points: clanPoints(), time: Date.now(), pub: mine.record.pub };
+      entry.sign = await sign(mine, clanText(entry));
+      if (mine === account && save.clan.name === clan) line?.client?.publish(clanTopic(clan), JSON.stringify(entry), { retain: true, qos: 1 });
+    }
+    const goodMember = (e, clan, key) => NAME_PATTERN.test(e?.name) && nameKey(e.name) === key && NAME_PATTERN.test(e.clan) && encodeURIComponent(nameKey(e.clan)) === clan && Number.isSafeInteger(e.points) && e.points >= 0 && typeof e.pub === "string" && e.pub.length < 200;
+    // Returns the best clans, with their members. Only lines with the right signature count.
+    async function readClans() {
+      const client = await connect({ reconnectPeriod: 0 }), entries = new Map(), records = new Map();
+      try {
+        client.on("message", (topic, data) => {
+          const [kind, a, b] = topic.slice(ARMY.length).split("/");
+          let value;
+          try { value = JSON.parse(data.toString()); } catch { return; }
+          if (kind === "clan" && entries.size < 3000 && goodMember(value, a, b) && !(entries.get(b)?.time > value.time)) entries.set(b, value); // you can only be in one clan
+          if (kind === "account" && goodRecord(value)) records.set(a, value);
+        });
+        await new Promise((ready, fail) => { client.on("connect", ready); client.on("error", fail); setTimeout(() => fail(new Error("too slow")), 10000); });
+        client.subscribe(`${ARMY}clan/+/+`);
+        await pause(1500);
+        const clans = new Map();
+        for (const e of entries.values()) clans.set(nameKey(e.clan), [...(clans.get(nameKey(e.clan)) || []), e]);
+        const sum = (list) => list.reduce((n, e) => n + e.points, 0), mine = nameKey(save.clan.name);
+        const best = [...clans].sort((a, b) => sum(b[1]) - sum(a[1])).filter(([key], i) => i < 12 || key === mine), names = best.flatMap(([, list]) => list).slice(0, 200);
+        if (names.length) client.subscribe(names.map((e) => accountTopic(e.name)));
+        await pause(names.length ? 1300 : 0);
+        const real = new Set();
+        await Promise.all(names.map(async (e) => { if (records.get(nameKey(e.name))?.pub === e.pub && (await isSigned(e, clanText(e), e.sign))) real.add(e); }));
+        return best.map(([key, list]) => { const members = list.filter((e) => real.has(e)).sort((a, b) => b.points - a.points); return { key, name: members[0]?.clan, members, points: sum(members) }; }).filter((c) => c.members.length).sort((a, b) => b.points - a.points);
+      } finally { client.end(); }
+    }
+    function clanRow(title, text, me) {
+      const row = document.createElement("li"), name = document.createElement("b"), info = document.createElement("span");
+      name.textContent = title;
+      info.textContent = text;
+      if (me) row.className = "me";
+      row.append(name, info);
+      return row;
+    }
+    async function showClan(note = "") {
+      const turn = ++clanTurn, { name: clan } = save.clan;
+      $("clan-title").textContent = clan ? `Clan ${clan}` : "Clans";
+      $("clan-text").textContent = !username ? "Log in to join a clan." : clan ? `All XP you get also goes to your clan. You have given it ${number(clanPoints())} points. Tell your friends to write "${clan}" here, and they are in!` : "Write a name. If the clan exists you join it, and if not you start it. Then tell your friends the name!";
+      $("clan-name").hidden = $("clan-join").hidden = !username || !!clan;
+      $("clan-leave").hidden = !clan;
+      $("clan-members-title").hidden = !clan;
+      $("clan-members").replaceChildren(...(clan ? [clanRow(username, `${number(clanPoints())} points`, true)] : []));
+      $("clan-note").textContent = note || "Loading …";
+      try {
+        const clans = await readClans();
+        if (turn !== clanTurn) return;
+        const mine = clans.find((c) => c.key === nameKey(clan));
+        if (mine) $("clan-members").replaceChildren(...mine.members.slice(0, 20).map((e) => clanRow(e.name, `${number(e.points)} points`, nameKey(e.name) === nameKey(username))));
+        $("clan-list").replaceChildren(...clans.slice(0, 10).map((c) => clanRow(c.name, `${number(c.points)} points · ${c.members.length} ${c.members.length === 1 ? "member" : "members"}`, c === mine)));
+        $("clan-note").textContent = note || (clans.length ? "" : "There are no clans yet. Start the first one!");
+      } catch { if (turn === clanTurn) $("clan-note").textContent = "Couldn't reach the server. Try again."; }
+    }
+    $("clan").addEventListener("click", () => { screen("clan"); showClan(); });
+    $("clan-back").addEventListener("click", () => { clanTurn += 1; screen("main"); });
+    $("clan-join").addEventListener("click", async () => {
+      const name = $("clan-name").value.trim();
+      if (!NAME_PATTERN.test(name) || name.length < 2) return void ($("clan-note").textContent = "Use 2 to 20 letters and numbers.");
+      changeSave((s) => { s.clan = { name, from: s.xp, time: Date.now() }; });
+      clanSent = "";
+      $("clan-name").value = "";
+      await postClan();
+      await pause(400);
+      showClan(`Welcome to ${name}!`);
+    });
+    $("clan-leave").addEventListener("click", async () => {
+      if (!save.clan.name) return;
+      line?.client?.publish(clanTopic(save.clan.name), "", { retain: true, qos: 1 });
+      changeSave((s) => { s.clan = { name: "", from: 0, time: Date.now() }; });
+      await pause(400);
+      showClan("You left the clan.");
+    });
+
     // ---------- Leaderboard ----------
     // Only those who said yes are on it. Everyone's line is kept on the server and signed with the key of the account,
     // so nobody can change someone else's. But a player who changes their own save can still cheat.
@@ -6082,6 +7684,7 @@
     const topText = (e) => ["top", nameKey(e.name), e.xp, e.wins, e.time].join(":");
     let topSent = "";
     async function postTop() {
+      postClan();
       const mine = account, who = username, now = `${who}:${save.xp}:${save.wins}`;
       if (!mine || !save.top.on || now === topSent || !line?.client?.connected) return;
       topSent = now;
@@ -6153,7 +7756,7 @@
       found = player;
       $("dare-note").textContent = note;
       $("dare-go").hidden = !player;
-      if (player) $("dare-go").textContent = `Challenge ${player.name}`;
+      if (player) $("dare-go").textContent = `Challenge ${player.name}${ownDare ? " on your own map" : ""}`;
     }
     async function findPlayer() {
       const name = $("dare-name").value.trim(), turn = ++looking;
@@ -6180,7 +7783,7 @@
       if (busy) return showFound(null, `${name} is level ${cleanLevel(level)}, but is busy right now. Search again in a while.`);
       showFound({ name }, `${name} is here! Level ${cleanLevel(level)}.`);
     }
-    $("dare").addEventListener("click", () => { looking += 1; showFound(null, "The other player needs to be logged in with the game open."); screen("dare"); });
+    $("dare").addEventListener("click", () => { looking += 1; ownDare = null; showFound(null, "The other player needs to be logged in with the game open."); screen("dare"); });
     $("dare-name").addEventListener("keydown", (e) => { if (e.key === "Enter") findPlayer(); });
     $("dare-name").addEventListener("input", () => { looking += 1; showFound(null, ""); });
     $("dare-find").addEventListener("click", findPlayer);
@@ -6189,27 +7792,31 @@
       if (!found) return;
       const { name } = found;
       showFound(null, "");
-      search({ dare: name });
+      search({ dare: name, own: ownDare });
     });
 
     const PLACES = ["ground", "air", "door", "ladder", "room"];
     let lastStep = 0, lastSent = 0, shotLog = [];
-    function sendState() {
-      if (performance.now() - lastSent < 200 || !net?.guests?.size) return;
-      lastSent = performance.now();
+    // Everything you need to draw the game right now
+    function snapshot(newShots) {
       const tenth = (n) => Math.round(n * 10);
-      send({
+      return {
         type: "state", clock: tenth(clock), paydays, scores: [player.score, enemy.score],
-        bosses: SEATS.map((boss) => (boss.on && !boss.robot ? [boss.purse, Object.values(boss.tally)] : 0)),
+        bosses: SEATS.map((boss) => (boss.on && !boss.robot ? [boss.purse, Object.values(boss.tally), tenth(boss.powerAt), boss.secret ? [boss.secret.kind, tenth(boss.secret.until), boss.secret.count, boss.secret.zone, boss.secret.done ? 1 : 0] : 0] : 0)),
         houses: HOUSES.map((h) => Math.ceil((h.health / (HOUSE_HEALTH * h.floors)) * 100)),
         groups: ALL.flatMap((team) => team.groups.map((g) => [g.key, SEATS.indexOf(g.boss), g.id, g.units.map((u) => {
           const p = u.model.position, { type, house, level = 0 } = u.place;
           return [u.n, tenth(p.x), tenth(p.y), tenth(p.z), Math.ceil(u.health), PLACES.indexOf(type), house ? HOUSES.indexOf(house) : -1, level, Number.isFinite(u.ammo) ? Math.floor(u.ammo) : 0];
         }), g.stars])),
         jobs: jobs.map((j) => [j.group.key, j.id, tenth(j.place.x), tenth(j.place.z), tenth(j.time), j.zone ? ZONES.indexOf(j.zone) : -1]),
-        shots: shotLog,
-        crates: crates.map((c) => [c.id, tenth(c.x), tenth(c.z), tenth(c.age)]), opened, wave: inWaves() ? [wave.n, tenth(wave.rest), wave.left] : 0,
-      }, true);
+        shots: newShots,
+        crates: crates.map((c) => [c.id, tenth(c.x), tenth(c.z), tenth(c.age)]), opened, wave: inWaves() ? [wave.n, tenth(wave.rest), wave.left] : 0, powers, storm: storm.on ? tenth(storm.until - clock) : 0,
+      };
+    }
+    function sendState() {
+      if (performance.now() - lastSent < 200 || !net?.guests?.size) return;
+      lastSent = performance.now();
+      send(snapshot(shotLog), true);
       shotLog = [];
     }
 
@@ -6218,8 +7825,17 @@
     function showState(state) {
       const num = (n) => (Number.isFinite(n) ? n : 0), first = !player.groups.length && clock < 2, seen = new Set(), units = new Map();
       clock = num(state.clock) / 10;
-      const [purse, tally] = state.bosses?.[seat] || [];
+      const [purse, tally, ready, secret] = state.bosses?.[seat] || [];
+      ME.secret = Array.isArray(secret) && SECRETS[secret[0]] && ZONES[secret[3]] ? { kind: secret[0], until: num(secret[1]) / 10, count: num(secret[2]), zone: secret[3], done: secret[4] === 1 } : null;
       ME.purse = num(purse);
+      ME.powerAt = num(ready) / 10;
+      setStorm(num(state.storm) > 0, num(state.storm) / 10);
+      for (const [n, who, what, x, z] of Array.isArray(state.powers) ? state.powers.slice(-6) : []) {
+        if (!(n > powerNumber)) continue;
+        powerNumber = n;
+        if (what === "bolt") showBolt(num(x) / 10, num(z) / 10);
+        else if (Object.hasOwn(GENERALS, what) && SEATS[who]?.on) showPower(SEATS[who], what, num(x) / 10, num(z) / 10);
+      }
       Object.keys(ME.tally).forEach((kind, i) => { ME.tally[kind] = num(tally?.[i]); });
       HOUSES.forEach((h, i) => {
         const left = num(state.houses?.[i]);
@@ -6266,7 +7882,7 @@
       }
       if (inWaves() && Array.isArray(state.wave)) {
         const [n, rest, left] = state.wave.map(num);
-        if (n > wave.n) { sound("bad"); toast(isBossWave(n) ? "THE GIANT IS COMING!" : `Wave ${n} is coming!`); }
+        if (n > wave.n) { sound("bad"); toast(isBossWave(n) ? chiefComes() : `Wave ${n} is coming!`); }
         else if (rest && !wave.rest) { sound("good"); toast(`Wave ${n} beaten! +${dollars(waveMoney(n))}`); }
         Object.assign(wave, { n, rest: rest / 10, left });
       }
@@ -6292,6 +7908,8 @@
         return [{ group, id, type: BUILDS[id], zone: ZONES[zone] || null, place: model.position, model, route: [], time: num(time) / 10 }];
       });
       if (first) lookAt({ x: 0, z: player.z * 0.75 });
+      if (mode !== "guest") return;
+      film(state);
       if (clock > 3 && !inWaves() && !troops(ME).length && ME.purse >= CHEAPEST) needTroops();
       if (!$("shop").hidden) showShop();
     }
@@ -6331,7 +7949,7 @@
       lamp.position.set(3, 6, 5);
       stage.add(lamp, new THREE.HemisphereLight("#fff", "#9a8a6c", 2));
       const pictures = list.map(([boss, id, alone]) => {
-        const type = alone ? { ...TYPES[id], count: 1 } : TYPES[id], show = new THREE.Group();
+        const type = alone ? { ...TYPES[id], count: 1 } : TYPES[id] || BUILDS[id], show = new THREE.Group();
         for (let i = 0; i < type.count; i++) {
           const { model } = makeModel(boss, id);
           model.position.set((i - (type.count - 1) / 2) * 1.5, 0, i % 2 ? -0.6 : 0.3);
@@ -6353,8 +7971,8 @@
       return pictures;
     }
     function takePictures() {
-      const ids = Object.keys(TYPES);
-      photos(ids.map((id) => [ME, id])).forEach((picture, i) => { TYPES[ids[i]].picture = picture; });
+      const ids = [...Object.keys(TYPES), "mini"];
+      photos(ids.map((id) => [ME, id])).forEach((picture, i) => { (TYPES[ids[i]] || BUILDS[ids[i]]).picture = picture; });
     }
 
     function openShop(text = "") {
@@ -6503,6 +8121,7 @@
       button.append({ wire: "Wire", tower: "Tower" }[id] || BUILDS[id].name, price);
       button.addEventListener("click", () => {
         placing = placing === id ? null : id;
+        aiming = false;
         closeMenu();
         if (placing) toast("Tap the ground where you want it");
       });
@@ -6541,6 +8160,7 @@
 
     let toastTimer;
     function toast(text) {
+      if (silent || mode === "replay") return;
       $("toast").textContent = text;
       $("toast").hidden = false;
       clearTimeout(toastTimer);
@@ -6662,7 +8282,14 @@
     }
 
     function press(clientX, clientY, touch = false) {
-      if (!running) return;
+      if (!running || mode === "replay" || mode === "royale") return;
+      if (aiming) {
+        ray.setFromCamera(new THREE.Vector2((clientX / innerWidth) * 2 - 1, 1 - (clientY / innerHeight) * 2), camera);
+        const at = ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), new THREE.Vector3());
+        aiming = false;
+        if (at) order({ does: "power", x: at.x, z: at.z });
+        return;
+      }
       if (placing) {
         closeMenu();
         ray.setFromCamera(new THREE.Vector2((clientX / innerWidth) * 2 - 1, 1 - (clientY / innerHeight) * 2), camera);
@@ -6800,6 +8427,7 @@
 
     function resize() {
       camera.aspect = innerWidth / innerHeight;
+      if (royale) wideEye();
       camera.updateProjectionMatrix();
       renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
       renderer.setSize(innerWidth, innerHeight);
@@ -6816,7 +8444,7 @@
     start();
 
     // For testing from the browser console.
-    window.game = { get story() { return story; }, nextStep, nextLine, showBrief, goals, cleanStory, talk, get crates() { return crates; }, addCrate, openCrate, say, cleanUpgrades, typeFor, placePart, partsOf, baseOf, startWave, sendAttackers, waveArmy, CAMPAIGN, showCampaign, startAlone, showUpgrades, showWaves, get rules() { return rules; }, get wave() { return wave; }, set nextCrate(t) { nextCrate = t; }, get task() { return task; }, cleanSave, joinSaves, coins, offersNow, addWon, otherDevice, checkDevices, isPlaying, changeSave, syncSave, lookUp, changeLock, guardAccount, makeAccount, openAccount, replaceAccount, accountKeys, isReplaced, goodRecord, get account() { return account; }, canSee, postOf, insideHouse, keepApart, layerOf, bulk, roomSpots, standing, weather, explosion, get puffs() { return puffs.length; }, camera, moveShots, heal, showShop, winXp, lossXp, robotFor, line: () => line, invite: () => invite, ammoOf, SUPPLY, ITEMS, showItems, screen, levelOf, loadMap, wet, MAPS, home, LEVELS, skinsOfTheDay, SKINS, RARITY, photos, showSkins, startMatch, finish, order, search, checkAccount, robotsBuy, ME, MATE, FOE, FOE2, BOSSES, bossesOn, groupsOf, hurt, hurtHouse, fallDown, giveStars, goToWreck, missionsNow, missionCount, missionDone, count, MISSIONS, yearMissions, yearCount, yearDone, payYear, showMissions, readTop, searchDuo, startDuo, joinDays, prizeCoins, get seat() { return seat; }, net: () => net, set topics([a, b]) { ACCOUNTS = a; ARMY = b; }, set hurry(s) { if (net) net.until = Date.now() + s * 1000; }, get save() { return save; }, think, updateZones, openHouses, fight, build, BUILDS, troops, findPath, controls, ZONES, player, enemy, alive, TYPES, HOUSES, ROCKS, OPEN, blocked, selected, goToGround, goToCover, goToFloor, addGroup, buy, closeShop, robotShopping, newGame, updateGame, redraw,
+    window.game = { get royale() { return royale; }, startRoyale, robotWalks, squadType, royaleTroops, royaleRobot, held, endRoyale, camera, cleanOwn, useOwn, ownFits, get own() { return own; }, showSecret, get secretNext() { return secretNext; }, set secretNext(v) { secretNext = v; }, SECRETS, TROPHIES, tierOf, showProfile, showClan, readClans, playReplay, get best() { return bestMoment; }, WEEKLY, SKINS, BUILDS, showWeekly, GENERALS, usePower, get storm() { return storm; }, setStorm, get strikes() { return strikes; }, get story() { return story; }, nextStep, nextLine, showBrief, goals, cleanStory, talk, get crates() { return crates; }, addCrate, openCrate, say, cleanUpgrades, typeFor, placePart, partsOf, baseOf, startWave, sendAttackers, waveArmy, CAMPAIGN, showCampaign, startAlone, showUpgrades, showWaves, get rules() { return rules; }, get wave() { return wave; }, set nextCrate(t) { nextCrate = t; }, get task() { return task; }, cleanSave, joinSaves, coins, offersNow, addWon, otherDevice, checkDevices, isPlaying, changeSave, syncSave, lookUp, changeLock, guardAccount, makeAccount, openAccount, replaceAccount, accountKeys, isReplaced, goodRecord, get account() { return account; }, canSee, postOf, insideHouse, keepApart, layerOf, bulk, roomSpots, standing, weather, explosion, get puffs() { return puffs.length; }, camera, moveShots, heal, showShop, winXp, lossXp, robotFor, line: () => line, invite: () => invite, ammoOf, SUPPLY, ITEMS, showItems, screen, levelOf, loadMap, wet, MAPS, home, LEVELS, skinsOfTheDay, SKINS, RARITY, photos, showSkins, startMatch, finish, order, search, checkAccount, robotsBuy, ME, MATE, FOE, FOE2, BOSSES, bossesOn, groupsOf, hurt, hurtHouse, fallDown, giveStars, goToWreck, missionsNow, missionCount, missionDone, count, MISSIONS, yearMissions, yearCount, yearDone, payYear, showMissions, readTop, searchDuo, startDuo, joinDays, prizeCoins, get seat() { return seat; }, net: () => net, set topics([a, b]) { ACCOUNTS = a; ARMY = b; }, set hurry(s) { if (net) net.until = Date.now() + s * 1000; }, get save() { return save; }, think, updateZones, openHouses, fight, build, BUILDS, troops, findPath, controls, ZONES, player, enemy, alive, TYPES, HOUSES, ROCKS, OPEN, blocked, selected, goToGround, goToCover, goToFloor, addGroup, buy, closeShop, robotShopping, newGame, updateGame, redraw,
       get state() { return { mode, running, clock, paydays, money: ME.purse, enemyPurse: FOE.purse, jobs, duo, seat, foeName }; }, set running(value) { running = value; }, set money(value) { ME.purse = value; } };
   </script>
 </body>
