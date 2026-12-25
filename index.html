@@ -135,6 +135,8 @@
     #fort #wave-now { background: #e0604c; }
     #goal { color: #8fe08f; }
     #build button { background: #e0a52c; color: #1d2b1f; }
+    #build button[hidden] { display: none; }
+    #build button[aria-pressed="true"] { background: #ffe45c; box-shadow: 0 0 0 3px #fff; }
     #build button:disabled { background: #5d5a48; color: #f4efe0; cursor: default; }
     #chips button { flex: none; width: 66px; height: 52px; padding: 0; overflow: hidden; position: relative; pointer-events: auto; background: rgba(29, 43, 31, 0.8); }
     #chips button[aria-pressed="true"] { box-shadow: 0 0 0 3px #ffe45c; }
@@ -339,7 +341,7 @@
   <div id="message" role="status">Loading the map …</div>
   <div id="counts"><span id="next"></span><span id="money"></span><span id="score" title="First to 100 wins"><b id="mine"></b> – <b id="theirs"></b></span><span id="goal" hidden></span><span id="storm" hidden></span></div>
   <div id="toast" role="status" hidden></div>
-  <div id="build" hidden><button id="build-fob" type="button"></button><button id="build-outpost" type="button"></button></div>
+  <div id="build" hidden><button id="build-fob" type="button"></button><button id="build-outpost" type="button"></button><button id="shell-area" type="button" aria-pressed="false" hidden></button><button id="shell-stop" type="button" hidden>Stop shelling</button></div>
   <div id="fort" hidden><button id="wave-now" type="button" hidden>Start the wave</button></div>
   <button id="many" type="button" aria-pressed="false" title="Or hold Shift" hidden>Select more</button>
   <button id="talk" type="button" aria-expanded="false" hidden>Say …</button>
@@ -493,7 +495,9 @@
           <li>Tap a squad to choose it. Then tap where it should go.</li>
           <li>The digger can also build an <b>outpost</b>, a tower that shoots by itself.</li>
           <li>To move many squads at once, tap <b>Select more</b> and then all the squads you want. On a computer, hold <b>Shift</b> and click them.</li>
+          <li><b>Artillery</b> can hit any spot on the map. Choose it, tap <b>Place a square to shell</b> and then the map. You can also just hold your finger on the artillery.</li>
           <li>Tap a squad's picture at the bottom to go there.</li>
+          <li>On a computer, <b>W A S D</b> or the arrows move the map, <b>Q</b> and <b>E</b> turn it, and the mouse wheel zooms.</li>
           <li>Soldiers can go into <b>houses</b>. Choose a floor. <b>R</b> is the roof. They go to the windows and shoot from there.</li>
           <li>Nobody can shoot <b>through houses</b>. Hide behind them, or go around.</li>
           <li>Houses can <b>fall down</b> if they are hit enough. Tap a house and then <b>Shoot it</b>. When it smokes, everyone inside runs out.</li>
@@ -506,7 +510,7 @@
           <li>In <b>2 vs 2</b> you have a teammate with green rings, a friend or a robot. You share zones and points.</li>
           <li>In 2 vs 2 you can tap <b>Say …</b> to send a quick message to your friend. A robot friend listens too!</li>
           <li>A plane drops a <b>crate</b> in the middle of the map every minute. The first soldier or vehicle there gets money or free troops.</li>
-          <li><b>Defend your base</b>: tap Wall, Wire, Mine or Tower, and then the ground where you want it. Wire slows soldiers down, and mines blow up. Your own troops can walk through your walls. Everything gets repaired after each wave.</li>
+          <li><b>Defend your base</b>: tap Wall, Wire, Mine or Tower, and then almost anywhere on the ground, but not on trees. Build as much as you can pay for. Wire slows soldiers down, and mines blow up. Your own troops can walk through your walls. Everything gets repaired after each wave.</li>
           <li>The <b>campaign</b> is a story with 12 missions. Every mission has three stars. The yellow lights show where to go, and you can tap the yellow box at the top to look there.</li>
           <li><b>Upgrade troops</b> with coins for better shots or more health. Upgrades don't count against other players, so it's fair.</li>
           <li>Your <b>general</b> has a super power. When the button with the face is yellow, tap it! You choose your general in the menu.</li>
@@ -665,7 +669,7 @@
 
   <script type="module">
     // Increase this number on every upload.
-    const VERSION = 16;
+    const VERSION = 17;
     const $ = (id) => document.getElementById(id);
     const number = (n) => n.toLocaleString("en-US"), dollars = (n) => `$${number(n)}`;
     $("version").textContent = `Version ${VERSION}`;
@@ -1349,9 +1353,9 @@
         lastStep = performance.now();
         waiting = false;
         skinTime.value = (now / 1000) % 1000;
-        const busy = updateGame(before ? Math.min(0.05, (now - before) / 1000) : 0);
+        const dt = before ? Math.min(0.05, (now - before) / 1000) : 0, busy = updateGame(dt);
         before = busy ? now : 0;
-        if (mode !== "royale") controls.update(); // sends "change" while the camera is still gliding
+        if (mode !== "royale") { moveMap(dt); controls.update(); } // sends "change" while the camera is still gliding
         renderer.render(scene, camera);
         if (busy) redraw();
       });
@@ -1428,7 +1432,7 @@
     more("repair", "tank", "Repair truck", "Fixes tanks and cars close to it.", [270, 1, 1], [350, 7, 1.7, 10], ["bullet", 0, 1, 0, 0], [0, 0, 0, 0, 0], { heals: { kind: "tank", speed: 28 }, weapon: UNARMED });
     more("aa", "tank", "Anti-air tank", "Four guns that shoot down helicopters.", [450, 2, 1], [480, 5.5, 1.8, 36], ["bullet", 22, 0.25, 140, 0], [0.5, 0.15, 1.2, 0.15, 0.4]);
     more("flametank", "tank", "Flame tank", "Burns everything that comes too close.", [540, 3, 1], [820, 5.2, 1.9, 16], ["flame", 42, 0.3, 100, 0], [1, 0.6, 0.1, 1, 0.4]);
-    more("arty", "tank", "Artillery", "Slow, but shoots across half the map.", [630, 2, 1], [400, 3.2, 2, 55], ["shell", 180, 3.6, 14, 60], [1, 1, 0, 1.2, 0.8]);
+    more("arty", "tank", "Artillery", "Place a square anywhere on the map, and it shells the square.", [630, 2, 1], [400, 3.2, 2, 55], ["shell", 180, 3.6, 14, 60], [1, 1, 0, 1.2, 0.8], { lobs: true });
     more("rockets", "tank", "Rocket truck", "Fires lots of rockets. Breaks easily.", [720, 2, 1], [340, 6, 2, 44], ["rocket", 80, 0.9, 26, 30], [0.8, 0.9, 0.3, 1, 0.9]);
     more("laser", "tank", "Laser tank", "A secret weapon. Good against everything.", [1080, 4, 1], [850, 4.5, 2.1, 34], ["laser", 60, 0.8, 45, 0], [1, 1, 1, 1, 1]);
     more("mega", "tank", "Mega tank", "The biggest tank in the game. Super slow.", [1620, 6, 1], [2200, 2.8, 2.9, 33], ["shell", 165, 2, 30, 60], [1, 1, 0.3, 1, 1]);
@@ -1450,7 +1454,7 @@
       outpost: { name: "Outpost", price: 180, worth: 225, time: 6, points: 0, count: 1, kind: "base", health: 450, speed: 0, size: 1.8, range: 29, supply: true, // an outpost never runs out
         weapon: { shot: "bullet", damage: 14, reload: 0.35, splash: 0, vs: { man: 1, tank: 0.3, air: 0.6, base: 0.1, sea: 0.4 } } },
     };
-    // Your own base. You put the parts where you want on your half of the map, see PARTS. quiet = nobody aims at it.
+    // Your own base. You put the parts almost anywhere on the map, see PARTS. quiet = nobody aims at it.
     BUILDS.hq = { name: "Base", price: 0, worth: 1500, points: 0, count: 1, kind: "base", health: 3000, speed: 0, size: 3, range: 30, supply: true,
       weapon: { shot: "bullet", damage: 16, reload: 0.3, splash: 0, vs: { man: 1, tank: 0.3, air: 0.7, base: 0.1, sea: 0.4 } } };
     BUILDS.wall = { name: "Wall", price: 50, points: 0, count: 1, kind: "base", health: 700, speed: 0, size: 1.9, range: 1, part: true, wall: true, weapon: UNARMED };
@@ -1476,10 +1480,9 @@
     BUILDS.radar = goalBuilding("Radar", 500, 900, 2);
     BUILDS.camp = goalBuilding("Camp", 500, 1100, 3);
     BUILDS.factory = goalBuilding("Factory", 1200, 2600, 4.2);
-    const PARTS = ["wall", "wire", "mine", "tower"], GRID = 3, MOST_PARTS = 40, MOST_TOWERS = 8;
-    const maxParts = () => (duo ? 24 : MOST_PARTS);
-    const START_MONEY = 2000, INCOME = 1000, ZONE_MONEY = 200, INCOME_TIME = 30, MAX_GROUPS = 16, MAX_OUTPOSTS = 6;
-    const maxGroups = () => (duo ? 10 : MAX_GROUPS); // four armies on one map must fit in a phone too
+    const PARTS = ["wall", "wire", "mine", "tower"], GRID = 3; // build as many as you can pay for
+    const START_MONEY = 2000, INCOME = 1000, ZONE_MONEY = 200, INCOME_TIME = 30;
+    const robotGroups = () => (duo ? 30 : 60); // only robots stop buying somewhere. People can have as many troops as they can pay for
     const CHEAPEST = Math.min(...Object.values(TYPES).map((type) => type.price));
     // Every POINT_TIME seconds both teams get one point for each zone they own. The first to WIN_POINTS wins.
     const POINT_TIME = 5, WIN_POINTS = 100;
@@ -2149,7 +2152,7 @@
       map.colorSpace = THREE.SRGBColorSpace;
       return new THREE.SpriteMaterial({ map, depthTest: false });
     });
-    const cone = new THREE.ConeGeometry(0.7, 1.3, 4).rotateX(Math.PI);
+    const cone = new THREE.ConeGeometry(0.7, 1.3, 4).rotateX(Math.PI), tipPaints = {}, tipPaint = (color) => (tipPaints[color] ??= onTop(color));
 
     // ---- The troops you unlock ----
     const tube = (r, long, color, x, y, z) => add(new THREE.CylinderGeometry(r, r, long, 8).rotateX(Math.PI / 2), color, x, y, z);
@@ -2478,8 +2481,8 @@
     function addGroup(boss, id) {
       const type = typeFor(boss, id), { team } = boss;
       // fame = how much it has destroyed, compared with its own price. That gives stars.
-      const group = { team, boss, id, type, key: nextId++, units: [], wait: Math.random() * 1.5, sawAt: null, fame: 0, stars: 0, born: clock, prey: null, arrow: new THREE.Mesh(cone, onTop(boss.color)) };
-      group.arrow.renderOrder = 5;
+      const group = { team, boss, id, type, key: nextId++, units: [], wait: Math.random() * 1.5, sawAt: null, fame: 0, stars: 0, born: clock, prey: null, area: null, arrow: new THREE.Group(), tip: new THREE.Mesh(cone, tipPaint(boss.color)) };
+      group.tip.renderOrder = 5;
       group.sign = new THREE.Sprite(noAmmo);
       group.sign.scale.setScalar(2.4);
       group.sign.position.y = 3.2;
@@ -2501,13 +2504,13 @@
         const long = type.kind === "man" ? 1.5 : id === "factory" ? 6 : type.chief ? 10 : id === "hq" ? 6 : 3;
         back.scale.set(long, 0.28, 1);
         bar.add(back, life);
-        scene.add(model, circle, bar);
-        if (shadow) { shadow.scale.setScalar(type.size * (type.kind === "air" ? 1 : 1.35)); scene.add(shadow); }
+        if (shadow) shadow.scale.setScalar(type.size * (type.kind === "air" ? 1 : 1.35));
         const reach = (type.supply || type.heals) && team === player ? new THREE.Mesh(reachRing, type.heals ? healPaint : reachPaint) : null;
-        if (reach) scene.add(reach);
         if (type.heals) reach?.scale.setScalar(HEAL / SUPPLY);
         // place.type: "ground", "door", "ladder", "room" or "air"
-        group.units.push({ n: i, team, group, type, model, circle, shadow, reach, bar, life, long, health: type.health, ammo: type.weapon.ammo ?? Infinity, reload: Math.random() * type.weapon.reload,
+        const parts = []; // all the pieces of the model that are drawn
+        model.traverse((part) => { if (part.isMesh) parts.push(part); });
+        group.units.push({ n: i, parts, team, group, type, model, circle, shadow, reach, bar, life, long, health: type.health, ammo: type.weapon.ammo ?? Infinity, reload: Math.random() * type.weapon.reload,
           route: [], place: type.kind === "air" ? air : ground, walked: 0, moving: false, fallen: 0, aim: 0, ...extra });
       }
       team.groups.push(group);
@@ -2527,12 +2530,6 @@
         u.model.position.set(spot.x, flying ? ALT : 0, spot.z);
         u.model.rotation.y = u.aim = team.z > 0 ? Math.PI : 0;
       });
-    }
-
-    function removeUnit(u) {
-      scene.remove(u.model, u.circle, u.bar);
-      if (u.shadow) scene.remove(u.shadow);
-      if (u.reach) scene.remove(u.reach);
     }
 
     // A ring where your troops are going. It shows through houses.
@@ -2574,25 +2571,40 @@
 
     // Gives every unit its own free spot close to the point, biggest first.
     function spread(units, point) {
-      const spots = new Map(), busy = [];
+      const spots = new Map(), own = new Set(units), reached = new Map();
       const level = (u) => (u.type.kind === "air" ? "air" : "ground");
-      for (const u of ALL.flatMap(alive)) {
-        if (!units.includes(u) && (u.place.type === "ground" || u.place.type === "air")) busy.push({ ...pick(goalOf(u)), size: u.type.size, level: level(u) });
-      }
+      // Taken places, in squares of 6 meters, so that only the ones close by are checked. The really big ones are always checked.
+      const busy = new Map(), wide = [], square = (n) => Math.floor(n / 6);
+      const take = ({ x, z }, u) => {
+        const spot = { x, z, size: u.type.size, level: level(u) }, key = square(x) * 1000 + square(z);
+        if (spot.size > 2.7) wide.push(spot);
+        else if (busy.has(key)) busy.get(key).push(spot);
+        else busy.set(key, [spot]);
+      };
+      const isTaken = (x, z, u) => {
+        const hits = (b) => b.level === level(u) && Math.hypot(b.x - x, b.z - z) < b.size + u.type.size;
+        if (wide.some(hits)) return true;
+        const far = Math.ceil((u.type.size + 2.7) / 6);
+        for (let i = -far; i <= far; i++) for (let j = -far; j <= far; j++) if (busy.get((square(x) + i) * 1000 + square(z) + j)?.some(hits)) return true;
+        return false;
+      };
+      for (const u of ALL.flatMap(alive)) if (!own.has(u) && (u.place.type === "ground" || u.place.type === "air")) take(goalOf(u), u);
       for (const u of [...units].sort((a, b) => b.type.size - a.type.size)) {
-        const pad = padOf(u), flying = level(u) === "air";
+        const pad = padOf(u), flying = level(u) === "air", same = `${level(u)} ${u.type.size} ${pad}`;
         let found = null;
-        for (let r = 0; r < 40 && !found; r += 0.7) {
+        // Everything closer was already taken when the last one of the same size looked
+        for (let r = reached.get(same) || 0; r < 130 && !found; r += 0.7) {
+          reached.set(same, r);
           const n = r ? Math.round(r * 5) : 1;
           for (let k = 0; k < n && !found; k++) {
             const x = point.x + Math.cos((k / n) * 6.283 + 0.785) * r, z = point.z + Math.sin((k / n) * 6.283 + 0.785) * r;
             if (flying ? Math.abs(x) > WIDTH / 2 || Math.abs(z) > DEPTH / 2 : blocked(x, z, pad)) continue;
-            if (busy.some((b) => b.level === level(u) && Math.hypot(b.x - x, b.z - z) < b.size + u.type.size)) continue;
+            if (isTaken(x, z, u)) continue;
             found = { x, z };
           }
         }
         found ||= squareAt(nearestOpen(point, pad));
-        busy.push({ ...found, size: u.type.size, level: level(u) });
+        take(found, u);
         spots.set(u, found);
       }
       return spots;
@@ -2600,13 +2612,21 @@
     function pick(p) { return { x: p.x, z: p.z }; }
 
     function goToGround(units, point) {
-      const spots = spread(units, point);
+      const spots = spread(units, point), ways = [];
       units.forEach((u) => {
         const spot = spots.get(u);
         if (u.type.kind === "air") { u.route = [step(spot.x, ALT, spot.z, air)]; return; }
         const out = wayOut(u);
-        u.route = [...out, ...walkTo(endOf(u, out), spot, padOf(u))];
+        u.route = [...out, ...walkTogether(endOf(u, out), spot, padOf(u), ways)];
       });
+    }
+    // Those who start close to each other use the same way, so that a big army does not have to search once for everybody.
+    function walkTogether(from, to, pad, ways) {
+      if (clearWalk(from, to, pad)) return [step(to.x, 0, to.z, ground)];
+      const same = ways.find((w) => w.pad === pad && Math.hypot(w.from.x - from.x, w.from.z - from.z) < 12 && clearWalk(from, w.path[0], pad) && clearWalk(w.path.at(-2), to, pad));
+      const path = same ? [...same.path.slice(0, -1), to] : findPath(from, to, pad);
+      if (!same && path.length > 1) ways.push({ from: { x: from.x, z: from.z }, pad, path });
+      return path.map((p) => step(p.x, 0, p.z, ground));
     }
 
     // Places behind a rock, on the side away from the danger.
@@ -2770,6 +2790,7 @@
       });
     }
     // After a push the way may be blocked, or someone may stand on the goal.
+    let searches = 0; // only a few new ways in every step, the others wait for the next one
     function findWayAgain(s) {
       if (s.type.crusher) return;
       const p = s.model.position, next = s.route[0], flying = s.type.kind === "air", pad = padOf(s);
@@ -2781,9 +2802,10 @@
       if (d < 0.8 || (waited > 0.7 && d < 1.5 + s.type.size)) { s.route.shift(); return; } // close enough
       if (flying) return;
       if (waited > 6) { s.ghost = clock + 1; s.since = clock; } // really stuck: let it through this once
-      if (clock < (s.checked || 0)) return;
+      if (clock < (s.checked || 0) || searches > 5) return;
       s.checked = clock + 0.4;
       if (clearWalk(p, next, pad)) return;
+      searches += 1;
       const way = findPath(p, next, pad);
       if (way.length) s.route.splice(0, 1, ...way.slice(0, -1).map((q) => step(q.x, 0, q.z, ground)), next);
     }
@@ -3086,10 +3108,62 @@
       const mesh = new THREE.Mesh(look.shape, look.paint);
       mesh.position.copy(from);
       mesh.lookAt(to);
-      scene.add(mesh);
       shots.push({ mesh, to, look, type: s.type, team: s.team, by: s.group, foe: hit ? foe : null, near: b, smoke: 0 });
       puff(from.x, from.y, from.z, weapon.shot === "bullet" ? 0.32 : 0.8, weapon.shot === "laser" ? "#6ff0ff" : "#ffd75e", 0.12);
       s.reload = weapon.reload * (0.8 + Math.random() * 0.4);
+    }
+
+    // Artillery: a shell flies high over everything and hits a spot on the ground, or the roof there. AREA = half a side of the square.
+    const AREA = 7, BLAST = 4.5;
+    function lob(s, { x, z }) {
+      const { weapon } = s.type, a = s.model.position, look = SHOTS[weapon.shot];
+      if (mode && mode !== "tutorial" && !watching()) shotNow([`${s.group.key}:${s.n}`, `a${Math.round(x * 10)},${Math.round(z * 10)}`, 0]);
+      sound(weapon.shot, a);
+      s.aim = Math.atan2(x - a.x, z - a.z);
+      s.shotAt = clock;
+      const house = HOUSES.find((h) => !h.down && Math.abs(x - h.x) < (h.nx * CELL) / 2 && Math.abs(z - h.z) < (h.nz * CELL) / 2) || null;
+      const from = new THREE.Vector3(a.x + Math.sin(s.aim) * 2.6, a.y + 2.4, a.z + Math.cos(s.aim) * 2.6), to = new THREE.Vector3(x, house ? house.floors * FLOOR + 0.3 : 0.2, z), far = from.distanceTo(to);
+      const mesh = new THREE.Mesh(look.shape, look.paint);
+      mesh.scale.setScalar(1.7);
+      mesh.position.copy(from);
+      shots.push({ mesh, from, to, high: THREE.MathUtils.clamp(far * 0.35, 9, 34), time: 0.8 + far / 45, age: 0, type: s.type, team: s.team, by: s.group, house });
+      puff(from.x, from.y, from.z, 1.1, "#ffd75e", 0.14);
+      puff(from.x, from.y + 0.4, from.z, 1, "#cfc8b8", 0.7, { up: 2 });
+      s.reload = weapon.reload * (0.8 + Math.random() * 0.4);
+    }
+    function flyShell(shot, dt) {
+      const { mesh, from, to, high, time, house } = shot, k = Math.min(1, (shot.age += dt) / time), before = mesh.position.clone();
+      mesh.position.lerpVectors(from, to, k);
+      mesh.position.y += 4 * high * k * (1 - k);
+      mesh.lookAt(before.lerp(mesh.position, 2)); // the nose points the way it flies
+      if (k < 1) return;
+      shot.done = true;
+      explosion(to.x, to.y, to.z, 2.2);
+      if (watching()) return; // the host decides who gets hurt
+      const { weapon } = shot.type, power = 1 + STAR_POWER * shot.by.stars;
+      if (house) hurtHouse(house, weapon.damage * weapon.vs.base * power, shot.by);
+      for (const u of alive(shot.team.other)) {
+        const p = u.model.position, d = Math.hypot(p.x - to.x, p.z - to.z) - bulk(u) * 0.5;
+        // Inside a house you are safe, but not on the roof that was hit
+        const safe = u.place.house ? u.place.house !== house || u.place.type !== "room" || u.place.level !== house.floors : u.place.type === "air";
+        if (d < BLAST && !safe && !u.type.quiet) hurt(u, weapon.damage * 0.7 * weapon.vs[u.type.kind] * (1 - (0.6 * Math.max(0, d)) / BLAST) * power, shot.by);
+      }
+    }
+    // The squares of your own artillery, and the one you are about to place
+    const areaShape = new THREE.RingGeometry(AREA * 1.33, AREA * Math.SQRT2, 4, 1, Math.PI / 4).rotateX(-Math.PI / 2), areaFloor = new THREE.PlaneGeometry(AREA * 2, AREA * 2).rotateX(-Math.PI / 2);
+    const areaEdge = new THREE.MeshBasicMaterial({ color: "#ffb02e", transparent: true, depthTest: false }), areaFill = new THREE.MeshBasicMaterial({ color: "#ff7a2e", transparent: true, opacity: 0.22, depthWrite: false });
+    const areaMarks = [];
+    let shelling = false, shellAt = null; // shelling = the next tap places the square, shellAt = where the mouse is
+    function showAreas() {
+      const places = running && mode !== "replay" ? [...new Map(groupsOf(ME).filter((g) => g.area).map((g) => [`${g.area.x} ${g.area.z}`, g.area])).values()] : [];
+      if (shelling && shellAt) places.push(shellAt);
+      while (areaMarks.length < places.length) {
+        const mark = new THREE.Group();
+        mark.add(new THREE.Mesh(areaShape, areaEdge), new THREE.Mesh(areaFloor, areaFill));
+        scene.add(mark);
+        areaMarks.push(mark);
+      }
+      areaMarks.forEach((mark, i) => { if ((mark.visible = i < places.length)) mark.position.set(places[i].x, 0.13, places[i].z); });
     }
 
     function shotNow(shot) {
@@ -3100,7 +3174,11 @@
     function fight(s, dt, foes) {
       s.reload -= dt;
       if (s.reload > 0 || s.ammo < 1 || s.place.type === "ladder") return; // no hands free on the ladder
-      const me = postOf(s), { prey } = s.group;
+      const me = postOf(s), { prey, area } = s.group;
+      if (area && !s.route.length) { // the artillery shells its square, no matter how far away it is
+        s.ammo -= 1;
+        return lob(s, { x: area.x + (Math.random() * 2 - 1) * AREA, z: area.z + (Math.random() * 2 - 1) * AREA });
+      }
       if (prey && !prey.down && canHitHouse(s, me, prey)) {
         s.ammo -= 1;
         return shoot(s, null, false, prey);
@@ -3110,20 +3188,23 @@
         return shoot(s, s.breaks, true);
       }
       let foe = null, best = 0;
+      const most = rangeOf(me);
       for (const f of foes) {
-        if (f.health <= 0 || f.type.quiet) continue;
-        const value = power(s.type, f.type.kind) * worth(f.type);
-        if (!value) continue;
-        const post = postOf(f);
-        if (!canSee(me, post)) continue;
-        const score = value * hitChance(s.team, me, post) * (1.3 - (0.3 * f.health) / f.type.health);
-        if (score > best) { best = score; foe = f; }
+        const { post } = f;
+        if (f.health <= 0 || f.type.quiet || Math.abs(post.x - me.x) > most || Math.abs(post.z - me.z) > most) continue;
+        const far = gap(me, post);
+        if (far > most) continue;
+        // How good it would be without anything in between. The slow checks are only for those that can beat the best one so far.
+        const score = power(s.type, f.type.kind) * worth(f.type) * s.team.aim * (1 - (0.35 * far) / most) * (1.3 - (0.3 * f.health) / f.type.health);
+        if (score <= best || !canSee(me, post)) continue;
+        const real = score * (1 - shelter(me, post));
+        if (real > best) { best = real; foe = f; }
       }
       if (foe) {
         s.ammo -= 1;
         shoot(s, foe);
       } else {
-        s.reload = 0.15;
+        s.reload = 0.15 + Math.min(0.3, foes.length / 1500); // in a huge battle they look around a bit less often
         if (s.place.type === "room" && !s.route.length && clock > (s.lookAgain || 0)) {
           s.lookAgain = clock + 1 + Math.random();
           toWindow(s, me, foes);
@@ -3152,10 +3233,14 @@
     // Where a team can get ammo. Boats also get it in their own harbor.
     const suppliers = (team, kind) => [...alive(team).filter((u) => u.type.supply).map((u) => u.model.position), ...(kind === "sea" ? [harborOf(team)] : [])];
     function supply(dt) {
-      for (const team of ALL) for (const u of alive(team)) {
-        const full = u.type.weapon.ammo, p = u.model.position;
-        if (!full || u.ammo >= full) continue;
-        if (suppliers(team, u.type.kind).some((s) => Math.hypot(s.x - p.x, s.z - p.z) < SUPPLY)) u.ammo = Math.min(full, u.ammo + (full / SUPPLY_TIME) * dt);
+      for (const team of ALL) {
+        const places = {}; // for every kind of troop
+        for (const u of alive(team)) {
+          const full = u.type.weapon.ammo, p = u.model.position;
+          if (!full || u.ammo >= full) continue;
+          places[u.type.kind] ??= suppliers(team, u.type.kind);
+          if (places[u.type.kind].some((s) => Math.hypot(s.x - p.x, s.z - p.z) < SUPPLY)) u.ammo = Math.min(full, u.ammo + (full / SUPPLY_TIME) * dt);
+        }
       }
     }
 
@@ -3205,6 +3290,7 @@
 
     function moveShots(dt) {
       for (const shot of shots) {
+        if (shot.high) { flyShell(shot, dt); continue; }
         const { mesh, to, look, type, foe, near } = shot, d = mesh.position.distanceTo(to), { weapon } = type;
         if (weapon.shot === "rocket" && (shot.smoke -= dt) <= 0) {
           puff(mesh.position.x, mesh.position.y, mesh.position.z, 0.4, "#d9d5ca", 0.45);
@@ -3226,8 +3312,9 @@
         if (foe) hurt(foe, weapon.damage * weapon.vs[foe.type.kind] * power, shot.by);
         if (near.house) hurtHouse(near.house, weapon.damage * weapon.vs.base * power, shot.by); // the house gets broken too
         if (weapon.splash) for (const u of alive(shot.team.other)) {
+          if (u === foe || u.type.kind !== "man" || Math.abs(u.model.position.x - to.x) > 2.8 || Math.abs(u.model.position.z - to.z) > 2.8) continue;
           const post = postOf(u);
-          if (u === foe || u.type.kind !== "man" || post.house !== near.house || post.level !== near.level) continue;
+          if (post.house !== near.house || post.level !== near.level) continue;
           if (Math.hypot(post.x - to.x, post.z - to.z) < 2.8) hurt(u, weapon.splash * (1 - shelter(shot.near, post)) * power, shot.by);
         }
       }
@@ -3273,7 +3360,7 @@
         const from = postOf(f);
         if (canSee(from, post)) sum += hurts * hitChance(f.team, from, post);
       }
-      return sum * worth(type);
+      return sum * worth(type) * (foes.share || 1);
     }
 
     function gain(group, post, foes) {
@@ -3344,16 +3431,27 @@
       return options;
     }
 
+    let thinking = 0; // only one group makes a new plan in every step, the others wait for the next one
     function think(group, dt) {
       if (!inWaves() || group.team === player) group.wait -= dt;
-      const { team, boss, units, type } = group, foes = alive(team.other).filter((u) => !u.type.quiet);
+      const { team, boss, units, type } = group;
       if (inWaves() && team === enemy) return attackBase(group, dt);
-      if (!type.speed || group.wait > 0) return;
+      if (!type.speed || group.wait > 0 || thinking) return;
+      thinking += 1;
       group.wait = (1.3 + Math.random() * 0.5) * boss.level.slow;
+      const all = alive(team.other).filter((u) => !u.type.quiet), foes = all.length > 30 ? Array.from({ length: 30 }, () => all[Math.floor(Math.random() * all.length)]) : all;
+      foes.share = all.length / (foes.length || 1);
       if (group.guard) return standGuard(group, foes);
       if (group.id === "digger") return thinkDigger(group, foes);
       if (group.id === "truck" || group.id === "repair") return thinkTruck(group);
       if (!foes.length || getAmmo(group)) return;
+      // Robots with artillery stay at home and shell somebody who stands still. The easy ones have not thought of that.
+      if (type.lobs && boss.level !== LEVELS.easy) {
+        const still = foes.filter((f) => !f.route.length && ["ground", "door"].includes(f.place.type) && !f.type.part && power(type, f.type.kind));
+        const goal = still.length ? still[Math.floor(Math.random() * still.length)].model.position : null;
+        group.area = goal && { x: goal.x, z: goal.z };
+        if (goal) { group.wait = boss.level === LEVELS.hard ? 8 : 14; return; }
+      }
       const here = middle(units), you = middle(foes), care = boss.brave > clock ? 0.05 : carefulness(team);
       if (units.some((s) => s.route.length)) {
         // On its way. Only change the plan if you have moved far and nobody is in a house.
@@ -3402,7 +3500,7 @@
       const share = { man: 0.1, tank: 0.1, air: 0.1, base: 0.1, sea: 0.1 };
       for (const g of team.other.groups) share[g.type.kind] += g.type.worth || g.type.price;
       const total = Object.values(share).reduce((a, b) => a + b);
-      for (let buys = level.buys; buys > 0 && troops(boss).length < maxGroups(); buys--) {
+      for (let buys = level.buys; buys > 0 && troops(boss).length < robotGroups(); buys--) {
         const can = Object.entries(TYPES).filter(([id, t]) => t.price <= money && t.weapon.damage && forSale(boss, id));
         if (!can.length) break;
         const chance = can.map(([id, t]) => {
@@ -3579,7 +3677,7 @@
       }
     }
     function openCrate(crate, boss) {
-      const id = CRATE_TROOPS[Math.floor(Math.random() * CRATE_TROOPS.length)], gift = Math.random() < 0.5 || troops(boss).length >= maxGroups() ? "money" : id;
+      const id = CRATE_TROOPS[Math.floor(Math.random() * CRATE_TROOPS.length)], gift = Math.random() < 0.5 ? "money" : id;
       if (gift === "money") boss.purse += CRATE_MONEY;
       else {
         const { units } = addGroup(boss, gift), spots = spread(units, crate);
@@ -3626,7 +3724,6 @@
           }
         }
       } else {
-        if (outpostsOf(boss) >= MAX_OUTPOSTS) return "many";
         if (!canPay(boss, type.price)) return "postPrice";
         const buildings = ALL.flatMap((t) => t.groups).filter((g) => !g.type.speed).map((g) => g.units[0].model.position);
         for (let k = 0; k < 12 && !place; k++) {
@@ -3749,16 +3846,24 @@
       group.units[0].model.rotation.y = 0;
       return group;
     }
-    // Returns what is wrong, or nothing if the part was built. Parts stand in a grid, so that walls fit together.
+    // Can a part stand here? Everywhere except on trees, in rocks, houses and water, on another building, and where the enemy comes in.
+    function partSpot(team, { x, z }) {
+      const side = 0.9, near = (g, room) => { const p = g.units[0].model.position; return Math.hypot(p.x - x, p.z - z) < room; };
+      if (Math.abs(x) > WIDTH / 2 - 1.5 || Math.abs(z) > DEPTH / 2 - 1.5) return "noRoom";
+      if (Math.abs(z - team.other.z) < 9) return "partFar";
+      if (DEAD_TREES.some(([tx, tz]) => Math.hypot(tx - x, tz - z) < 1.8)) return "partTree";
+      if (MAP.water && wet(x, z) > -side && !onBridge(x, z)) return "noRoom";
+      if (ROCKS.some(([rx, rz, r]) => Math.hypot(rx - x, rz - z) < r + side)) return "noRoom";
+      if (HOUSES.some((h) => Math.abs(x - h.x) < (h.nx * CELL) / 2 + side && Math.abs(z - h.z) < (h.nz * CELL) / 2 + side)) return "noRoom";
+      return ALL.some((t) => t.groups.some((g) => !g.type.speed && near(g, g.type.part ? GRID - 0.5 : 4))) ? "noRoom" : null;
+    }
+    // Returns what is wrong, or nothing if the part was built. Parts stand in a grid if they can, so that walls fit together.
     function placePart(boss, id, x, z) {
-      const type = BUILDS[id], spot = { x: Math.round(x / GRID) * GRID, z: Math.round(z / GRID) * GRID };
+      const type = BUILDS[id], exact = { x, z }, grid = { x: Math.round(x / GRID) * GRID, z: Math.round(z / GRID) * GRID };
       if (!inWaves() || !PARTS.includes(id)) return "noRoom";
-      if (spot.z * Math.sign(boss.team.z) < GRID) return "partFar";
       if (!canPay(boss, type.price)) return "partPrice";
-      if (partsOf(boss).length >= maxParts()) return "partMany";
-      if (id === "tower" && partsOf(boss, "tower").length >= MOST_TOWERS) return "towerMany";
-      const near = (g, room) => { const p = g.units[0].model.position; return Math.hypot(p.x - spot.x, p.z - spot.z) < room; };
-      if (blocked(spot.x, spot.z, id === "mine" ? 0.3 : 0.8) || boss.team.groups.some((g) => (g.type.part ? near(g, GRID - 0.5) : g.id === "hq" && near(g, 5)))) return "noRoom";
+      const spot = partSpot(boss.team, grid) ? exact : grid, wrong = partSpot(boss.team, spot);
+      if (wrong) return wrong;
       pay(boss, type.price);
       putBuilding(boss, id, spot.x, spot.z);
       sound("buy");
@@ -3940,7 +4045,6 @@
       if (!generalsOn() || !running) return;
       if (powerLeft(boss) > 0) return "power";
       if (id === "stone" && !(Number.isFinite(x) && Number.isFinite(z))) return;
-      if (id === "fist" && troops(boss).length > maxGroups()) return "powerFull";
       boss.powerAt = clock + POWER_TIME;
       x = THREE.MathUtils.clamp(x || 0, -WIDTH / 2, WIDTH / 2);
       z = THREE.MathUtils.clamp(z || 0, -DEPTH / 2, DEPTH / 2);
@@ -4029,6 +4133,7 @@
       closeMenu();
       if (ME.general !== "stone") return order({ does: "power" });
       aiming = !aiming;
+      shelling = false;
       placing = null;
       if (aiming) toast("Tap where the bombs should fall");
       showPowerButton();
@@ -4371,6 +4476,57 @@
       s.life.material = k > 0.5 ? barFront.good : barFront.bad;
     }
 
+    // All troops, buildings and shots that look the same are drawn in one go, so that a phone can handle hundreds of them.
+    // They are not in the scene themselves: just before every picture their places are written into the lists of the crowds.
+    const crowds = new Map(), view = new THREE.Frustum(), viewMatrix = new THREE.Matrix4(), ballOfView = new THREE.Sphere();
+    function makeCrowd(crowd, room) {
+      const mesh = new THREE.InstancedMesh(crowd.shape, crowd.paint, room);
+      if (crowd.mesh) { mesh.instanceMatrix.array.set(crowd.mesh.instanceMatrix.array); dropCrowd(crowd); }
+      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      mesh.frustumCulled = false;
+      mesh.renderOrder = crowd.order;
+      Object.assign(crowd, { mesh, room });
+      scene.add(mesh);
+    }
+    function dropCrowd(crowd) { scene.remove(crowd.mesh); crowd.mesh.dispose(); }
+    function drawOne(part) {
+      let { crowd } = part;
+      if (!crowd || crowd.gone || crowd.paint !== part.material) {
+        const key = `${part.geometry.id} ${part.material.id} ${part.renderOrder}`;
+        crowd = crowds.get(key);
+        if (!crowd) { crowds.set(key, (crowd = { shape: part.geometry, paint: part.material, order: part.renderOrder, count: 0 })); makeCrowd(crowd, 16); }
+        part.crowd = crowd;
+      }
+      if (crowd.count === crowd.room) makeCrowd(crowd, crowd.room * 2);
+      part.matrixWorld.toArray(crowd.mesh.instanceMatrix.array, crowd.count++ * 16);
+    }
+    const drawFlat = (thing) => { if (thing?.visible) { thing.updateMatrixWorld(); drawOne(thing); } };
+    function drawArmies() {
+      for (const crowd of crowds.values()) crowd.count = 0;
+      view.setFromProjectionMatrix(viewMatrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+      for (const u of [...ALL.flatMap(alive), ...fallen]) {
+        ballOfView.set(u.model.position, u.type.chief ? 26 : u.type.kind === "air" ? 18 : u.reach ? SUPPLY + 2 : 8);
+        if (!view.intersectsSphere(ballOfView)) continue;
+        if (u.model.visible) { u.model.updateMatrixWorld(); u.parts.forEach(drawOne); }
+        drawFlat(u.circle);
+        drawFlat(u.shadow);
+        drawFlat(u.reach);
+        if (u.bar.visible) { u.bar.updateMatrixWorld(); u.bar.children.forEach(drawOne); }
+      }
+      for (const g of ALL.flatMap((team) => team.groups)) if (g.arrow.visible) { g.tip.matrixWorld.copy(g.arrow.matrixWorld); drawOne(g.tip); }
+      for (const { mesh } of shots) if (!mesh.parent) { mesh.updateMatrixWorld(); drawOne(mesh); }
+      for (const [key, crowd] of crowds) {
+        const { mesh, count } = crowd;
+        mesh.visible = count > 0;
+        mesh.count = count;
+        if (!count && crowds.size > 250) { dropCrowd(crowd); crowd.gone = true; crowds.delete(key); continue; } // old skins
+        mesh.instanceMatrix.clearUpdateRanges();
+        mesh.instanceMatrix.addUpdateRange(0, count * 16);
+        mesh.instanceMatrix.needsUpdate = count > 0;
+      }
+    }
+    scene.onBeforeRender = drawArmies;
+
     // Returns true while something is still moving.
     function updateGame(dt) {
       if (mode === "royale") {
@@ -4403,14 +4559,17 @@
         updateStorm();
         updateSecrets();
         if (generalsOn()) { updateStrikes(dt); robots().forEach(thinkPower); }
+        thinking = 0;
         for (const boss of robots()) for (const g of groupsOf(boss)) think(g, dt);
         work(dt);
+        searches = 0;
         for (const s of ALL.flatMap(alive)) moveUnit(s, dt);
         keepApart(dt);
         supply(dt);
         heal(dt);
         giveStars();
         const armies = ALL.map(alive);
+        for (const u of armies.flat()) u.post = postOf(u);
         armies.forEach((army, i) => { for (const s of army) if (s.health > 0) fight(s, dt, armies[1 - i]); });
       }
       moveShots(dt);
@@ -4418,7 +4577,7 @@
       if (running) smokeHouses(dt);
       openHouses();
       [...ALL.flatMap(alive), ...fallen].forEach((s) => showUnit(s, dt));
-      fallen = fallen.filter((s) => s.fallen < (s.type.kind === "man" ? 1.6 : s.type.kind === "tank" ? WRECK_TIME : 3.2) || removeUnit(s));
+      fallen = fallen.filter((s) => s.fallen < (s.type.kind === "man" ? 1.6 : s.type.kind === "tank" ? WRECK_TIME : 3.2));
       for (const g of ALL.flatMap((team) => team.groups)) {
         g.arrow.visible = g.type.speed > 0;
         g.sign.visible = ammoOf(g) < 0.15;
@@ -4426,7 +4585,7 @@
         const s = Math.max(0.7, camera.position.distanceTo(g.arrow.position) / (selected.has(g) ? 75 : 115));
         g.arrow.scale.setScalar(s);
         g.arrow.position.y += 2.9 + s + (g.type.kind === "man" ? 0 : 1);
-        g.arrow.material.color.set(selected.has(g) ? "#ffe45c" : g.boss.color);
+        g.tip.material = tipPaint(selected.has(g) ? "#ffe45c" : g.boss.color);
         g.medal.visible = g.stars > 0;
         if (g.stars) g.medal.material = starPaint[g.stars - 1];
       }
@@ -4434,6 +4593,7 @@
         const wide = (56 * 2 * camera.position.distanceTo(sign.position) * Math.tan((camera.fov * Math.PI) / 360)) / innerHeight;
         sign.scale.set(wide, (wide * 80) / 192, 1);
       }
+      showAreas();
       showNumbers();
       showPowerButton();
       showSecret();
@@ -4451,7 +4611,6 @@
 
     function clearShots() {
       [...shots, ...puffs].forEach((o) => scene.remove(o.mesh));
-      fallen.forEach(removeUnit);
       shots = [];
       puffs = [];
       fallen = [];
@@ -4459,7 +4618,7 @@
       target.visible = false;
     }
     function clearTeam(team) {
-      team.groups.forEach((g) => { g.units.forEach(removeUnit); scene.remove(g.arrow); selected.delete(g); });
+      team.groups.forEach((g) => { scene.remove(g.arrow); selected.delete(g); });
       team.groups = [];
     }
 
@@ -6178,6 +6337,7 @@
     $("leave-no").addEventListener("click", () => {
       screen(null);
       if (mode) running = true;
+      if (mode === "royale") holdMouse();
       redraw();
     });
     $("leave-yes").addEventListener("click", () => {
@@ -6274,10 +6434,10 @@
     // ---------- Orders ----------
     // Everything you tell your troops goes through here, so that an online guest can send it to the host.
     const WRONG = {
-      power: "Your general isn't ready yet.", powerFull: "You have too many troops for a Mini Giant.",
+      power: "Your general isn't ready yet.",
       busy: "The digger is already building.", noZone: "Drive the digger to a zone first.", mine: "The zone is already yours.", theirs: "Destroy the enemy's FOB first.",
       taken: "Someone is already building here.", few: "You need the most troops in the zone.", fobPrice: `A FOB costs ${dollars(BUILDS.fob.price)}.`,
-      unsafe: "That house is about to fall!", many: `You can have ${MAX_OUTPOSTS} outposts at most.`, postPrice: `An outpost costs ${dollars(BUILDS.outpost.price)}.`, noRoom: "There is no room here.", partFar: "Build on your own half of the map.", partPrice: "You can't afford it yet.", partMany: "You can't build more parts.", towerMany: `You can have ${MOST_TOWERS} cannon towers at most.`, full: "Not everyone fits on that floor.",
+      unsafe: "That house is about to fall!", postPrice: `An outpost costs ${dollars(BUILDS.outpost.price)}.`, noRoom: "There is no room here.", partFar: "The enemy comes in there. Build a bit closer to you.", partTree: "You can't build on trees.", partPrice: "You can't afford it yet.", full: "Not everyone fits on that floor.",
     };
     const keysOf = (groups) => groups.map((g) => g.key);
     function order(what) {
@@ -6288,7 +6448,7 @@
     // Does what a boss tells its troops. The order may come from another computer, so check everything. Returns what went wrong.
     function obey(boss, { does, keys, x, z, rock, house, level, id }) {
       if (does === "buy") {
-        if (!forSale(boss, id) || !canPay(boss, TYPES[id].price) || troops(boss).length >= maxGroups()) return;
+        if (!forSale(boss, id) || !canPay(boss, TYPES[id].price)) return;
         pay(boss, TYPES[id].price);
         return void addGroup(boss, id);
       }
@@ -6301,7 +6461,13 @@
       if (!units.length) return;
       if (does === "floor" && HOUSES[house]?.unsafe) return "unsafe";
       if (does !== "build") for (const g of groups) g.prey = null;
+      if (does === "shell") { // without a place they stop
+        const area = Number.isFinite(x) && Number.isFinite(z) ? { x: THREE.MathUtils.clamp(x, -WIDTH / 2, WIDTH / 2), z: THREE.MathUtils.clamp(z, -DEPTH / 2, DEPTH / 2) } : null;
+        for (const g of groups) if (g.type.lobs) g.area = area;
+        return;
+      }
       if (does === "wreck") {
+        for (const g of groups) g.area = null;
         if (HOUSES[house] && !HOUSES[house].down) for (const g of groups) goToWreck(g, HOUSES[house]);
         return;
       }
@@ -6916,13 +7082,15 @@
       $("royale").hidden = $("sound").hidden = $("quit").hidden = false;
       for (const input of [stick, looker, trigger]) input.id = null;
       stick.dx = stick.dy = 0;
-      trigger.mouse = false;
+      trigger.mouse = trigger.tap = false;
       held.clear();
       screen(null);
       running = true;
       touching = matchMedia("(pointer: coarse)").matches;
       document.body.classList.toggle("touch", touching);
-      toast(touching ? "Left thumb: walk. Right thumb: look. You shoot by yourself when you aim at someone!" : "W A S D: walk. Mouse: look. Click: shoot. Be the last squad!");
+      toast(touching ? "Left thumb: walk. Right thumb: look. You shoot by yourself when you aim at someone!" : "W A S D: walk. Move the mouse: look around. Click: shoot. Be the last squad!");
+      mouseEdge = 0;
+      holdMouse();
       redraw();
     }
     // Where man number i should stand. The leader is number 0, and the others are a bit in front so that you see them.
@@ -7117,7 +7285,7 @@
     // Your own squad
     function iWalk(s, dt) {
       const key = (...codes) => codes.some((code) => held.has(code)) ? 1 : 0;
-      royale.yaw += (key("ArrowLeft") - key("ArrowRight")) * dt * 2.2;
+      royale.yaw += (key("ArrowLeft") - key("ArrowRight") - mouseEdge) * dt * 2.2;
       let ahead = key("KeyW", "ArrowUp") - key("KeyS", "ArrowDown") - stick.dy, side = key("KeyD") - key("KeyA") + stick.dx;
       const long = Math.hypot(ahead, side);
       if (long > 1) { ahead /= long; side /= long; }
@@ -7126,8 +7294,9 @@
       setEye(s);
       const target = aimedAt();
       if (!!target !== royale.aimed) { royale.aimed = !!target; $("royale-aim").classList.toggle("on", royale.aimed); }
-      const shooting = trigger.id !== null || trigger.mouse || held.has("Space") || (touching && target);
+      const shooting = trigger.id !== null || trigger.mouse || trigger.tap || held.has("Space") || (touching && target);
       if (!shooting || s.reload > 0) return;
+      trigger.tap = false; // a very quick click is one shot
       let point;
       if (target) point = target.man.model.position.clone().setY(1.4);
       else { // how far does the shot get?
@@ -7260,12 +7429,18 @@
     // ---- Fingers, mouse and keys ----
     const turnEye = (dx, dy, speed) => { royale.yaw -= dx * speed; royale.pitch = THREE.MathUtils.clamp(royale.pitch - dy * speed, -0.9, 0.7); };
     const playingRoyale = () => mode === "royale" && running && royale;
+    const mouseHeld = () => document.pointerLockElement === renderer.domElement;
+    let mouseEdge = 0; // -1 or 1 when a free mouse is at the side of the picture: then you keep turning
+    // Browsers can say no to holding the mouse. Then the free mouse turns the eyes instead.
+    function holdMouse() {
+      if (touching || mouseHeld()) return;
+      try { renderer.domElement.requestPointerLock?.()?.catch?.(() => {}); } catch { /* the free mouse works too */ }
+    }
     renderer.domElement.addEventListener("pointerdown", (e) => {
       if (!playingRoyale()) return;
       if (e.pointerType === "mouse") {
-        if (document.pointerLockElement === renderer.domElement || !renderer.domElement.requestPointerLock) { trigger.mouse = e.button === 0; return; }
-        try { renderer.domElement.requestPointerLock()?.catch?.(() => {}); } catch { /* then you drag */ }
-        Object.assign(looker, { id: e.pointerId, x: e.clientX, y: e.clientY });
+        if (e.button === 0) trigger.mouse = trigger.tap = true;
+        holdMouse();
         return;
       }
       touching = true;
@@ -7284,7 +7459,12 @@
     }
     addEventListener("pointermove", (e) => {
       if (!playingRoyale()) return;
-      if (document.pointerLockElement === renderer.domElement) return turnEye(e.movementX, e.movementY, 0.0024);
+      if (e.pointerType === "mouse") {
+        const most = (n) => THREE.MathUtils.clamp(n || 0, -200, 200), held = mouseHeld(), part = e.clientX / innerWidth;
+        turnEye(most(e.movementX), most(e.movementY), held ? 0.0024 : 0.0045);
+        mouseEdge = held || e.target !== renderer.domElement ? 0 : part < 0.06 ? -1 : part > 0.94 ? 1 : 0;
+        return;
+      }
       if (e.pointerId === stick.id) {
         const dx = (e.clientX - stick.x) / 46, dy = (e.clientY - stick.y) / 46, long = Math.max(1, Math.hypot(dx, dy));
         Object.assign(stick, { dx: dx / long, dy: dy / long });
@@ -7304,7 +7484,32 @@
     const ROYALE_KEYS = ["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"];
     addEventListener("keydown", (e) => { if (playingRoyale() && ROYALE_KEYS.includes(e.code)) { held.add(e.code); e.preventDefault(); } });
     addEventListener("keyup", (e) => held.delete(e.code));
-    addEventListener("blur", () => { held.clear(); trigger.mouse = false; });
+    addEventListener("blur", () => { held.clear(); trigger.mouse = false; mouseEdge = 0; });
+    document.documentElement.addEventListener("pointerleave", () => { mouseEdge = 0; });
+    document.addEventListener("pointerlockchange", () => { mouseEdge = 0; });
+
+    // Seen from above, W A S D and the arrows move the map, and Q and E turn it.
+    const MAP_KEYS = ["KeyW", "KeyA", "KeyS", "KeyD", "KeyQ", "KeyE", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
+    const seesMap = () => running && mode && mode !== "royale" && $("shop").hidden;
+    addEventListener("keydown", (e) => {
+      if (!seesMap() || !MAP_KEYS.includes(e.code) || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName)) return;
+      if (!menu.hidden) closeMenu();
+      held.add(e.code);
+      e.preventDefault();
+      redraw();
+    });
+    function moveMap(dt) {
+      if (!held.size) return;
+      if (!seesMap()) return held.clear();
+      const key = (...codes) => codes.some((code) => held.has(code)) ? 1 : 0;
+      const ahead = key("KeyW", "ArrowUp") - key("KeyS", "ArrowDown"), side = key("KeyD", "ArrowRight") - key("KeyA", "ArrowLeft"), turn = key("KeyE") - key("KeyQ");
+      if (!ahead && !side && !turn) return;
+      atHome = false;
+      const angle = controls.getAzimuthalAngle(), distance = controls.getDistance(), go = (distance * 0.8 * dt) / Math.max(1, Math.hypot(ahead, side)), { target } = controls;
+      target.x = THREE.MathUtils.clamp(target.x + (Math.cos(angle) * side - Math.sin(angle) * ahead) * go, -WIDTH / 2, WIDTH / 2);
+      target.z = THREE.MathUtils.clamp(target.z + (-Math.sin(angle) * side - Math.cos(angle) * ahead) * go, -DEPTH / 2, DEPTH / 2);
+      place(distance, controls.getPolarAngle(), angle + turn * dt * 1.6);
+    }
 
     // ---- The menu, and finding players ----
     const royaleCard = () => ({ id: net?.id || randomId(), name: username || "You", skin: save.skin, troop: royaleTroop });
@@ -7798,6 +8003,7 @@
     const PLACES = ["ground", "air", "door", "ladder", "room"];
     let lastStep = 0, lastSent = 0, shotLog = [];
     // Everything you need to draw the game right now
+    let sentGroups = new Map(), allSent = 0, sendPause = 200; // what every group looked like the last time, when everything was sent, and the time between two messages
     function snapshot(newShots) {
       const tenth = (n) => Math.round(n * 10);
       return {
@@ -7807,21 +8013,31 @@
         groups: ALL.flatMap((team) => team.groups.map((g) => [g.key, SEATS.indexOf(g.boss), g.id, g.units.map((u) => {
           const p = u.model.position, { type, house, level = 0 } = u.place;
           return [u.n, tenth(p.x), tenth(p.y), tenth(p.z), Math.ceil(u.health), PLACES.indexOf(type), house ? HOUSES.indexOf(house) : -1, level, Number.isFinite(u.ammo) ? Math.floor(u.ammo) : 0];
-        }), g.stars])),
+        }), g.stars, g.area ? [tenth(g.area.x), tenth(g.area.z)] : 0])),
         jobs: jobs.map((j) => [j.group.key, j.id, tenth(j.place.x), tenth(j.place.z), tenth(j.time), j.zone ? ZONES.indexOf(j.zone) : -1]),
         shots: newShots,
         crates: crates.map((c) => [c.id, tenth(c.x), tenth(c.z), tenth(c.age)]), opened, wave: inWaves() ? [wave.n, tenth(wave.rest), wave.left] : 0, powers, storm: storm.on ? tenth(storm.until - clock) : 0,
       };
     }
     function sendState() {
-      if (performance.now() - lastSent < 200 || !net?.guests?.size) return;
+      if (performance.now() - lastSent < sendPause || !net?.guests?.size) return;
       lastSent = performance.now();
-      send(snapshot(shotLog), true);
+      const state = snapshot(shotLog.slice(-120)), next = new Map(state.groups.map((g) => [g[0], JSON.stringify(g)]));
+      if (clock > 2 && lastSent - allSent < 2000) {
+        state.some = 1;
+        state.gone = [...sentGroups.keys()].filter((key) => !next.has(key));
+        state.groups = state.groups.filter(([key]) => sentGroups.get(key) !== next.get(key));
+      } else allSent = lastSent;
+      sentGroups = next;
+      // About 50 000 letters in a second is what the free server takes
+      sendPause = THREE.MathUtils.clamp(state.groups.reduce((sum, [key]) => sum + next.get(key).length, 0) / 50, 200, 700);
+      send(state, true);
       shotLog = [];
     }
 
     const takeScores = ({ scores }) => { [player.score, enemy.score] = (seat < 2 ? [0, 1] : [1, 0]).map((i) => (Number.isFinite(scores?.[i]) ? scores[i] : 0)); };
     // The guest: make the game look like what the host sent. SEATS says who is who.
+    let glideTime = 0.24, heardAt = 0; // seconds to walk to the next place, a bit longer than the time between two messages
     function showState(state) {
       const num = (n) => (Number.isFinite(n) ? n : 0), first = !player.groups.length && clock < 2, seen = new Set(), units = new Map();
       clock = num(state.clock) / 10;
@@ -7850,7 +8066,11 @@
       if (state.paydays > paydays) toast(`You got ${dollars(nextMoney())}!`);
       paydays = num(state.paydays);
       const known = new Map(ALL.flatMap((team) => team.groups).map((g) => [g.key, g]));
-      for (const [key, t, id, list, stars] of state.groups.slice(0, 200)) {
+      if (mode === "guest") {
+        glideTime = THREE.MathUtils.clamp(((performance.now() - heardAt) / 1000) * 1.2, 0.24, 1);
+        heardAt = performance.now();
+      } else glideTime = 0.24;
+      for (const [key, t, id, list, stars, area] of state.groups.slice(0, 3000)) {
         if (!Object.hasOwn(TYPES, id) && !Object.hasOwn(BUILDS, id)) continue;
         const boss = SEATS[t];
         if (!boss?.on) continue;
@@ -7858,6 +8078,7 @@
         group.key = key;
         if (num(stars) > group.stars) newStar(group, Math.min(3, num(stars)));
         seen.add(group);
+        group.area = Array.isArray(area) ? { x: num(area[0]) / 10, z: num(area[1]) / 10 } : null;
         for (const [n, x, y, z, health, place, house, level, ammo] of list) {
           const u = group.units.find((u) => u.n === n);
           if (!u) continue;
@@ -7870,13 +8091,19 @@
           if (fresh) u.model.position.copy(u.to);
           u.start = u.model.position.clone();
           u.part = 0;
-          units.set(`${key}:${n}`, u);
         }
         if (fresh && id === "fob") { const zone = ZONES.find((zone) => inZone(zone, group.units[0].model.position)); if (zone) zone.fob = group; }
         if (fresh && boss === ME && group.type.speed) { selected.clear(); selected.add(group); }
       }
-      for (const u of ALL.flatMap(alive)) if (u.seen !== state) hurt(u, Infinity);
+      // some = only the groups that have changed were sent, and the lost ones are in gone
+      const gone = new Set(Array.isArray(state.gone) ? state.gone : []);
+      for (const u of ALL.flatMap(alive)) {
+        if (u.seen !== state && (state.some !== 1 || seen.has(u.group) || gone.has(u.group.key))) hurt(u, Infinity);
+        else units.set(`${u.group.key}:${u.n}`, u);
+      }
       for (const [a, b, hit] of state.shots.slice(0, 160)) {
+        const spot = /^a(-?\d+),(-?\d+)$/.exec(b);
+        if (spot && units.has(a)) { lob(units.get(a), { x: Number(spot[1]) / 10, z: Number(spot[2]) / 10 }); continue; }
         const from = units.get(a), foe = units.get(b), house = /^h\d+$/.test(b) ? HOUSES[Number(b.slice(1))] : null;
         if (from && (foe || house)) shoot(from, foe, !!hit, house);
       }
@@ -7919,7 +8146,7 @@
       for (const u of ALL.flatMap(alive)) {
         if (!u.to) continue;
         const p = u.model.position, x = p.x, z = p.z, y = p.y;
-        u.part = Math.min(1, u.part + dt / 0.24);
+        u.part = Math.min(1, u.part + dt / glideTime);
         p.lerpVectors(u.start, u.to, u.part);
         const go = Math.hypot(p.x - x, p.y - y, p.z - z);
         if (go > 0.001) u.walked += go;
@@ -8024,7 +8251,7 @@
       for (const title of list.querySelectorAll("h3")) title.hidden = !list.querySelector(`button[data-kind=${title.dataset.kind}]:not([hidden])`);
     }
     // In the tutorial you can only buy one digger, so that the money lasts.
-    const canBuy = (id) => forSale(ME, id) && TYPES[id].price <= ME.purse && troops(ME).length < maxGroups() && (mode !== "tutorial" || (id === "digger" && lesson >= 2 && !digger()));
+    const canBuy = (id) => forSale(ME, id) && TYPES[id].price <= ME.purse && (mode !== "tutorial" || (id === "digger" && lesson >= 2 && !digger()));
     function buy(id) {
       if (!canBuy(id)) return;
       order({ does: "buy", id });
@@ -8076,6 +8303,8 @@
       }
       const shots100 = (g) => Math.ceil(ammoOf(g) * 20) * 5;
       const life = (g) => Math.ceil((g.units.reduce((sum, u) => sum + u.health, 0) / (g.type.health * g.type.count)) * 20) * 5;
+      // With a big army there is one button for every kind of troop
+      if (mine.length > MOST_CHIPS) return showKinds(mine, life, shots100);
       const now = mine.map((g) => `${g.key}:${life(g)}:${shots100(g)}:${g.stars}:${selected.has(g)}`).join();
       if (now === chipsNow) return;
       chipsNow = now;
@@ -8099,6 +8328,32 @@
       });
       row.replaceChildren(...(mine.length > 1 ? [all] : []), ...chips);
     }
+    const MOST_CHIPS = 14;
+    function showKinds(mine, life, shots100) {
+      const kinds = new Map();
+      for (const g of mine) kinds.has(g.id) ? kinds.get(g.id).push(g) : kinds.set(g.id, [g]);
+      const mean = (list, of) => Math.ceil(list.reduce((sum, g) => sum + of(g), 0) / list.length / 5) * 5, isOn = (list) => list.every((g) => selected.has(g));
+      const now = [...kinds].map(([id, list]) => `${id}:${list.length}:${mean(list, life)}:${mean(list, shots100)}:${isOn(list)}`).join();
+      if (now === chipsNow) return;
+      chipsNow = now;
+      const row = $("chips"), old = new Map([...row.children].map((c) => [c.dataset.key, c]));
+      const all = old.get("all") || chip("all", "All", () => { selected.clear(); troops(ME).forEach((g) => selected.add(g)); });
+      all.setAttribute("aria-pressed", isOn(mine));
+      row.replaceChildren(all, ...[...kinds].map(([id, list]) => {
+        const c = old.get(`kind-${id}`) || chip(`kind-${id}`, `All: ${list[0].type.name}`, () => {
+          const these = troops(ME).filter((g) => g.id === id), on = isOn(these), again = on && selected.size === these.length;
+          if (!choosingMany()) selected.clear();
+          for (const g of these) choosingMany() && on ? selected.delete(g) : selected.add(g);
+          if (again && !choosingMany() && these.length) lookAt(middle(these[0].units), close());
+        }, list[0].type.picture);
+        c.setAttribute("aria-pressed", isOn(list));
+        c.lastChild.style.width = `${mean(list, life)}%`;
+        c.children[1].style.width = list[0].type.weapon.ammo ? `${mean(list, shots100)}%` : 0;
+        c.querySelector("em").textContent = `×${list.length}`;
+        c.classList.toggle("empty", mean(list, shots100) < 15);
+        return c;
+      }));
+    }
     // The build buttons show when a digger is chosen.
     // The parts of your base. Tap one, and then tap the ground where you want it.
     let placing = null;
@@ -8121,18 +8376,37 @@
       button.append({ wire: "Wire", tower: "Tower" }[id] || BUILDS[id].name, price);
       button.addEventListener("click", () => {
         placing = placing === id ? null : id;
-        aiming = false;
+        aiming = shelling = false;
         closeMenu();
         if (placing) toast("Tap the ground where you want it");
       });
       $("fort").append(button);
     }
     $("wave-now").addEventListener("click", () => order({ does: "next" }));
-    const myDiggers = () => [...selected].filter((g) => g.id === "digger");
+    const myDiggers = () => [...selected].filter((g) => g.id === "digger"), myGuns = () => [...selected].filter((g) => g.type.lobs && g.boss === ME);
+    function startShelling(on = true) {
+      shelling = on;
+      shellAt = null;
+      if (!on) return;
+      aiming = false;
+      placing = null;
+      closeMenu();
+      toast("Tap where the shells should fall. It can be anywhere!");
+    }
+    $("shell-area").addEventListener("click", () => startShelling(!shelling));
+    $("shell-stop").addEventListener("click", () => { startShelling(false); order({ does: "shell", keys: keysOf(myGuns()) }); });
     function showBuild() {
-      const diggers = myDiggers(), show = running && diggers.length > 0;
+      const diggers = myDiggers(), guns = myGuns(), show = running && diggers.length + guns.length > 0;
       if ($("build").hidden === show) $("build").hidden = !show;
-      if (!show) return;
+      if (!guns.length || !running) { shelling = false; shellAt = null; }
+      $("build-fob").hidden = $("build-outpost").hidden = !diggers.length;
+      $("shell-area").hidden = !guns.length;
+      $("shell-stop").hidden = !guns.some((g) => g.area);
+      if (guns.length) {
+        $("shell-area").setAttribute("aria-pressed", shelling);
+        setText("shell-area", shelling ? "Tap the map!" : guns.some((g) => g.area) ? "Move the square" : "Place a square to shell");
+      }
+      if (!show || !diggers.length) return;
       const busy = diggers.every(jobOf), job = jobOf(diggers[0]);
       const waits = job && job.zone && !job.route.length && !most(job.zone, player);
       setText("build-fob", busy && job.id === "fob" ? (waits ? "Too few troops!" : `Building ${Math.floor((job.time / job.type.time) * 100)} %`) : `Build FOB (${dollars(BUILDS.fob.price)})`);
@@ -8281,6 +8555,10 @@
       return best;
     }
 
+    function groundAt(clientX, clientY) {
+      ray.setFromCamera(new THREE.Vector2((clientX / innerWidth) * 2 - 1, 1 - (clientY / innerHeight) * 2), camera);
+      return ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), new THREE.Vector3());
+    }
     function press(clientX, clientY, touch = false) {
       if (!running || mode === "replay" || mode === "royale") return;
       if (aiming) {
@@ -8288,6 +8566,12 @@
         const at = ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), new THREE.Vector3());
         aiming = false;
         if (at) order({ does: "power", x: at.x, z: at.z });
+        return;
+      }
+      if (shelling) {
+        const at = groundAt(clientX, clientY);
+        startShelling(false);
+        if (at) order({ does: "shell", keys: keysOf(myGuns()), x: at.x, z: at.z });
         return;
       }
       if (placing) {
@@ -8334,8 +8618,19 @@
       fingers.add(e.pointerId);
       // Two fingers or the right mouse button move the camera, they are never a press.
       finger = fingers.size === 1 && e.button === 0 ? { x: e.clientX, y: e.clientY } : null;
+      // Hold on your artillery to place its square
+      const held = finger, gun = held && running && mode !== "royale" && mode !== "replay" ? groupAt(e.clientX, e.clientY, e.pointerType !== "mouse") : null;
+      if (gun?.type.lobs) setTimeout(() => {
+        if (finger !== held || !running || !gun.units.length) return;
+        finger = null;
+        selected.clear();
+        selected.add(gun);
+        startShelling();
+        redraw();
+      }, 450);
     });
     addEventListener("pointermove", (e) => {
+      if (shelling && e.pointerType === "mouse") { shellAt = groundAt(e.clientX, e.clientY); redraw(); }
       if (finger && Math.hypot(e.clientX - finger.x, e.clientY - finger.y) > 9) finger = null;
     });
     addEventListener("pointerup", (e) => {
@@ -8444,7 +8739,7 @@
     start();
 
     // For testing from the browser console.
-    window.game = { get royale() { return royale; }, startRoyale, robotWalks, squadType, royaleTroops, royaleRobot, held, endRoyale, camera, cleanOwn, useOwn, ownFits, get own() { return own; }, showSecret, get secretNext() { return secretNext; }, set secretNext(v) { secretNext = v; }, SECRETS, TROPHIES, tierOf, showProfile, showClan, readClans, playReplay, get best() { return bestMoment; }, WEEKLY, SKINS, BUILDS, showWeekly, GENERALS, usePower, get storm() { return storm; }, setStorm, get strikes() { return strikes; }, get story() { return story; }, nextStep, nextLine, showBrief, goals, cleanStory, talk, get crates() { return crates; }, addCrate, openCrate, say, cleanUpgrades, typeFor, placePart, partsOf, baseOf, startWave, sendAttackers, waveArmy, CAMPAIGN, showCampaign, startAlone, showUpgrades, showWaves, get rules() { return rules; }, get wave() { return wave; }, set nextCrate(t) { nextCrate = t; }, get task() { return task; }, cleanSave, joinSaves, coins, offersNow, addWon, otherDevice, checkDevices, isPlaying, changeSave, syncSave, lookUp, changeLock, guardAccount, makeAccount, openAccount, replaceAccount, accountKeys, isReplaced, goodRecord, get account() { return account; }, canSee, postOf, insideHouse, keepApart, layerOf, bulk, roomSpots, standing, weather, explosion, get puffs() { return puffs.length; }, camera, moveShots, heal, showShop, winXp, lossXp, robotFor, line: () => line, invite: () => invite, ammoOf, SUPPLY, ITEMS, showItems, screen, levelOf, loadMap, wet, MAPS, home, LEVELS, skinsOfTheDay, SKINS, RARITY, photos, showSkins, startMatch, finish, order, search, checkAccount, robotsBuy, ME, MATE, FOE, FOE2, BOSSES, bossesOn, groupsOf, hurt, hurtHouse, fallDown, giveStars, goToWreck, missionsNow, missionCount, missionDone, count, MISSIONS, yearMissions, yearCount, yearDone, payYear, showMissions, readTop, searchDuo, startDuo, joinDays, prizeCoins, get seat() { return seat; }, net: () => net, set topics([a, b]) { ACCOUNTS = a; ARMY = b; }, set hurry(s) { if (net) net.until = Date.now() + s * 1000; }, get save() { return save; }, think, updateZones, openHouses, fight, build, BUILDS, troops, findPath, controls, ZONES, player, enemy, alive, TYPES, HOUSES, ROCKS, OPEN, blocked, selected, goToGround, goToCover, goToFloor, addGroup, buy, closeShop, robotShopping, newGame, updateGame, redraw,
+    window.game = { partSpot, lob, press, startShelling, crowds, get shots() { return shots; }, get shelling() { return shelling; }, DEAD_TREES, snapshot, get royale() { return royale; }, startRoyale, robotWalks, squadType, royaleTroops, royaleRobot, held, endRoyale, camera, cleanOwn, useOwn, ownFits, get own() { return own; }, showSecret, get secretNext() { return secretNext; }, set secretNext(v) { secretNext = v; }, SECRETS, TROPHIES, tierOf, showProfile, showClan, readClans, playReplay, get best() { return bestMoment; }, WEEKLY, SKINS, BUILDS, showWeekly, GENERALS, usePower, get storm() { return storm; }, setStorm, get strikes() { return strikes; }, get story() { return story; }, nextStep, nextLine, showBrief, goals, cleanStory, talk, get crates() { return crates; }, addCrate, openCrate, say, cleanUpgrades, typeFor, placePart, partsOf, baseOf, startWave, sendAttackers, waveArmy, CAMPAIGN, showCampaign, startAlone, showUpgrades, showWaves, get rules() { return rules; }, get wave() { return wave; }, set nextCrate(t) { nextCrate = t; }, get task() { return task; }, cleanSave, joinSaves, coins, offersNow, addWon, otherDevice, checkDevices, isPlaying, changeSave, syncSave, lookUp, changeLock, guardAccount, makeAccount, openAccount, replaceAccount, accountKeys, isReplaced, goodRecord, get account() { return account; }, canSee, postOf, insideHouse, keepApart, layerOf, bulk, roomSpots, standing, weather, explosion, get puffs() { return puffs.length; }, camera, moveShots, heal, showShop, winXp, lossXp, robotFor, line: () => line, invite: () => invite, ammoOf, SUPPLY, ITEMS, showItems, screen, levelOf, loadMap, wet, MAPS, home, LEVELS, skinsOfTheDay, SKINS, RARITY, photos, showSkins, startMatch, finish, order, search, checkAccount, robotsBuy, ME, MATE, FOE, FOE2, BOSSES, bossesOn, groupsOf, hurt, hurtHouse, fallDown, giveStars, goToWreck, missionsNow, missionCount, missionDone, count, MISSIONS, yearMissions, yearCount, yearDone, payYear, showMissions, readTop, searchDuo, startDuo, joinDays, prizeCoins, get seat() { return seat; }, net: () => net, set topics([a, b]) { ACCOUNTS = a; ARMY = b; }, set hurry(s) { if (net) net.until = Date.now() + s * 1000; }, get save() { return save; }, think, updateZones, openHouses, fight, build, BUILDS, troops, findPath, controls, ZONES, player, enemy, alive, TYPES, HOUSES, ROCKS, OPEN, blocked, selected, goToGround, goToCover, goToFloor, addGroup, buy, closeShop, robotShopping, newGame, updateGame, redraw,
       get state() { return { mode, running, clock, paydays, money: ME.purse, enemyPurse: FOE.purse, jobs, duo, seat, foeName }; }, set running(value) { running = value; }, set money(value) { ME.purse = value; } };
   </script>
 </body>
