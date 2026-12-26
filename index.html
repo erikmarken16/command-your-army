@@ -47,7 +47,7 @@
       position: fixed; left: calc(12px + env(safe-area-inset-left)); right: calc(12px + env(safe-area-inset-right)); bottom: calc(70px + env(safe-area-inset-bottom));
       display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; pointer-events: none; padding: 3px;
     }
-    #build { position: fixed; left: calc(15px + env(safe-area-inset-left)); bottom: calc(136px + env(safe-area-inset-bottom)); display: flex; gap: 8px; }
+    #build { position: fixed; left: calc(15px + env(safe-area-inset-left)); bottom: calc(136px + env(safe-area-inset-bottom)); display: flex; flex-wrap: wrap-reverse; gap: 8px; max-width: calc(100% - 170px); }
     #many { position: fixed; right: calc(15px + env(safe-area-inset-right)); bottom: calc(136px + env(safe-area-inset-bottom)); }
     @media (max-width: 560px) { #many { bottom: calc(194px + env(safe-area-inset-bottom)); } } /* above the build buttons */
     #many[hidden], #talk[hidden], #talk-list[hidden] { display: none; }
@@ -111,7 +111,12 @@
     .trophy.bronze i { border-color: #e09a5a; background: #8a5a2f; }
     .trophy.silver i { border-color: #fff; background: #8f9aa3; }
     .trophy.gold i { border-color: #fff3b0; background: #d9a514; }
-    #clan-name[hidden], #clan-join[hidden], #clan-leave[hidden], #clan-members-title[hidden] { display: none; }
+    .war { display: grid; gap: 6px; margin: 8px 0; padding: 12px; border-radius: 10px; background: #1d2b1f; box-shadow: 0 0 0 2px #c4452f; }
+    .war b { font-size: 1.15rem; }
+    .war strong { color: #ffd24a; font-size: 1.5rem; }
+    .war .tools { grid-template-columns: 1fr 1fr; }
+    #war-ask { grid-template-columns: 1fr 1fr; }
+    #war-ask[hidden], #clan-name[hidden], #clan-join[hidden], #clan-leave[hidden], #clan-members-title[hidden] { display: none; }
     .menu-more { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     #card .menu-more button { padding: 8px 4px; font-size: 0.95rem; }
     .menu-more [hidden] { display: none; }
@@ -127,14 +132,20 @@
     #general-list img { grid-row: 1 / 4; width: 92px; height: 84px; object-fit: cover; border-radius: 8px; background: #1d2b1f; }
     #general-list i { color: #ffd24a; font-style: normal; font-size: 1rem; }
     #general-list small { font-weight: normal; line-height: 1.3; }
-    #fort { position: fixed; left: calc(12px + env(safe-area-inset-left)); bottom: calc(136px + env(safe-area-inset-bottom)); display: flex; flex-wrap: wrap; gap: 6px; max-width: min(560px, calc(100% - 160px)); pointer-events: none; }
+    #fort { position: fixed; left: calc(12px + env(safe-area-inset-left)); top: calc(112px + env(safe-area-inset-top)); display: flex; flex-flow: column wrap; align-items: flex-start; align-content: flex-start; gap: 6px; max-height: calc(100dvh - 440px); pointer-events: none; } /* at the top, far away from the buttons of the troops */
+    @media (min-width: 900px) and (min-height: 521px) { #fort { max-height: calc(100dvh - 310px); } }
+    @media (max-height: 520px) { #fort { flex-flow: row wrap; max-height: none; max-width: calc(100% - 180px); } }
     #fort button { pointer-events: auto; min-height: 46px; padding: 4px 9px; background: #e0a52c; color: #1d2b1f; font-size: 0.85rem; }
+    #fort button[hidden] { display: none; }
     #fort small { display: block; font-weight: normal; }
     #fort .poor { background: #8d7a4a; }
     #fort button[aria-pressed="true"] { background: #ffe45c; box-shadow: 0 0 0 3px #fff; }
     #fort #wave-now { background: #e0604c; }
     #goal { color: #8fe08f; }
     #build button { background: #e0a52c; color: #1d2b1f; }
+    @media (max-width: 560px), (max-height: 520px) { #build { gap: 6px; } #build button { min-height: 42px; padding: 4px 9px; font-size: 0.8rem; } }
+    @media (max-height: 520px) and (max-width: 760px) { #build { flex-wrap: nowrap; } #build button { padding: 4px 6px; font-size: 0.7rem; white-space: nowrap; } }
+    @media (max-height: 520px) and (max-width: 760px) { #talk { bottom: auto; top: calc(112px + env(safe-area-inset-top)); right: calc(90px + env(safe-area-inset-right)); } #talk-list { bottom: auto; top: calc(164px + env(safe-area-inset-top)); right: calc(90px + env(safe-area-inset-right)); } }
     #build button[hidden] { display: none; }
     #build button[aria-pressed="true"] { background: #ffe45c; box-shadow: 0 0 0 3px #fff; }
     #build button:disabled { background: #5d5a48; color: #f4efe0; cursor: default; }
@@ -261,10 +272,10 @@
     #speech-go { grid-column: 1 / 3; background: #ffd24a; color: #1d2b1f; }
     .told #guide { pointer-events: auto; cursor: pointer; width: auto; max-width: min(460px, calc(100% - 152px)); left: 50%; transform: translateX(-50%); }
     .told #toast { top: calc(136px + env(safe-area-inset-top)); }
-    .up { display: grid; grid-template-columns: 84px 1fr 1fr; align-items: center; gap: 6px 8px; padding: 8px; border-radius: 8px; background: #1d2b1f; }
-    .up img { grid-row: 1 / 3; width: 84px; aspect-ratio: 3 / 2; object-fit: contain; }
-    .up b { grid-column: 2 / 4; text-align: left; }
-    #card .up button { display: grid; gap: 1px; padding: 6px 4px; font-size: 0.9rem; }
+    .up { display: grid; grid-template-columns: 72px 1fr 1fr 1fr; align-items: center; gap: 6px 8px; padding: 8px; border-radius: 8px; background: #1d2b1f; }
+    .up img { grid-row: 1 / 3; width: 72px; aspect-ratio: 3 / 2; object-fit: contain; }
+    .up b { grid-column: 2 / 5; text-align: left; }
+    #card .up button { display: grid; gap: 1px; padding: 6px 2px; font-size: 0.85rem; min-width: 0; }
     .up i { color: #ffd24a; font-style: normal; letter-spacing: 1px; }
     .up small { font-weight: normal; }
     .missions { display: grid; gap: 8px; }
@@ -342,7 +353,7 @@
   <div id="counts"><span id="next"></span><span id="money"></span><span id="score" title="First to 100 wins"><b id="mine"></b> – <b id="theirs"></b></span><span id="goal" hidden></span><span id="storm" hidden></span></div>
   <div id="toast" role="status" hidden></div>
   <div id="build" hidden><button id="build-fob" type="button"></button><button id="build-outpost" type="button"></button><button id="shell-area" type="button" aria-pressed="false" hidden></button><button id="shell-stop" type="button" hidden>Stop shelling</button></div>
-  <div id="fort" hidden><button id="wave-now" type="button" hidden>Start the wave</button></div>
+  <div id="fort" hidden><button id="fort-open" type="button" aria-pressed="false" hidden>Build</button><button id="wave-now" type="button" hidden>Start the wave</button></div>
   <button id="many" type="button" aria-pressed="false" title="Or hold Shift" hidden>Select more</button>
   <button id="talk" type="button" aria-expanded="false" hidden>Say …</button>
   <div id="talk-list" hidden></div>
@@ -511,14 +522,17 @@
           <li>In 2 vs 2 you can tap <b>Say …</b> to send a quick message to your friend. A robot friend listens too!</li>
           <li>A plane drops a <b>crate</b> in the middle of the map every minute. The first soldier or vehicle there gets money or free troops.</li>
           <li><b>Defend your base</b>: tap Wall, Wire, Mine or Tower, and then almost anywhere on the ground, but not on trees. Build as much as you can pay for. Wire slows soldiers down, and mines blow up. Your own troops can walk through your walls. Everything gets repaired after each wave.</li>
+          <li>You can build walls, wire, mines and towers in normal matches too. Tap <b>Build</b> on the map.</li>
+          <li><b>Planes</b> are so fast that most shots miss them. Buy something that is made for aircraft, like Sky hunters, an Anti-air tank or a Fighter jet, or build an <b>Air tower</b>. Those can't shoot at the ground.</li>
           <li>The <b>campaign</b> is a story with 12 missions. Every mission has three stars. The yellow lights show where to go, and you can tap the yellow box at the top to look there.</li>
-          <li><b>Upgrade troops</b> with coins for better shots or more health. Upgrades don't count against other players, so it's fair.</li>
+          <li><b>Upgrade troops</b> with coins for better shots, more health or a lower price. Upgrades don't count against other players, so it's fair.</li>
           <li>Your <b>general</b> has a super power. When the button with the face is yellow, tap it! You choose your general in the menu.</li>
           <li>Watch out for <b>storms</b>! Nobody sees far in a sandstorm or fog, vehicles are slow in a snowstorm, and lightning hits helicopters in a thunderstorm.</li>
           <li>In <b>Battle Royale</b> you see through the eyes of your soldier. Walk with W A S D or your left thumb, look with the mouse or your right thumb, and stay inside the zone.</li>
           <li>Beat the <b>boss of the week</b> and get a skin that you can only get that week. After a match you can watch the coolest moment again.</li>
           <li>Do the <b>secret mission</b> in the purple line before the time runs out and you get $600. The enemy has the same mission!</li>
           <li><b>Build your own map</b> in the menu and challenge a friend on it. Start a <b>clan</b> and collect points together.</li>
+          <li><b>Clan war</b>: pick another clan under Clan. The war starts when everyone in both clans has said yes, and lasts for 2 days. All XP you get gives war points, and beating someone from the other clan online gives 200 extra. Then you fight on a giant map, first to 1,000 points. The clan with the most points per player wins.</li>
           <li>Do the <b>daily missions</b> to get extra coins. The <b>yearly missions</b> are super hard, but each one gives you 20,000 coins.</li>
           <li><b>Medics</b> heal soldiers and <b>repair trucks</b> fix vehicles close to them.</li>
           <li>Boats and submarines only go in water. They get ammo in their harbor.</li>
@@ -624,11 +638,13 @@
         <p id="clan-text"></p>
         <input id="clan-name" maxlength="20" placeholder="Name of the clan" aria-label="Name of the clan" autocomplete="off">
         <button id="clan-join" class="yes" type="button">Join or start</button>
+        <div id="clan-wars"></div>
         <h2 id="clan-members-title">Members</h2>
         <ol id="clan-members" class="ranks"></ol>
         <h2>The best clans</h2>
         <p id="clan-note" role="status"></p>
         <ol id="clan-list" class="ranks"></ol>
+        <div id="war-ask" class="tools" hidden><input id="war-name" maxlength="20" placeholder="Clan to fight" aria-label="Clan to fight" autocomplete="off"><button id="war-go" type="button">Start a clan war</button></div>
         <p>Everyone who plays can see the names of the clans and the members.</p>
         <button id="clan-leave" type="button">Leave the clan</button>
         <button id="clan-back" type="button">Back</button>
@@ -669,7 +685,7 @@
 
   <script type="module">
     // Increase this number on every upload.
-    const VERSION = 18;
+    const VERSION = 19;
     const $ = (id) => document.getElementById(id);
     const number = (n) => n.toLocaleString("en-US"), dollars = (n) => `$${number(n)}`;
     $("version").textContent = `Version ${VERSION}`;
@@ -684,7 +700,9 @@
     }
 
     // ---------- The maps (1 = one meter, 0,0 is the middle) ----------
-    const WIDTH = 200, DEPTH = 120;
+    const WIDE = 200, DEEP = 120; // all maps, except the ones for a clan war: they are WAR_SIZE times as wide and as deep
+    const WAR_SIZE = 2;
+    let WIDTH = WIDE, DEPTH = DEEP; // the map right now
     const CELL = 2;           // houses are built from squares, 2 x 2 meters
     const FLOOR = 2.6;        // height of one floor
     const THICK = 0.25;       // wall thickness
@@ -768,7 +786,7 @@
       const rocks = twice([[-88, -8, 1.9], [-58, 14, 1.8], [-30, -8, 2], [-14, -34, 1.8], [-8, 8, 1.7], [-44, 44, 1.9], [-70, -40, 1.8], [-12, 38, 1.7], [-52, -14, 1.7], [-90, 30, 1.8]]);
       const allHouses = houses.flatMap(([x, z, floors, color], i) => [1, -1].map((k) => ({ x: x * k, z: z * k, nx: 5, nz: 4, floors, broken: [i % 2 ? k : -k, k], color })));
       for (let tries = 0; tries < 900 && trees.length < 130; tries++) {
-        const x = (rand() - 0.5) * (WIDTH - 6), z = (rand() - 0.5) * (DEPTH - 6), size = 0.9 + rand() * 0.6;
+        const x = (rand() - 0.5) * (WIDE - 6), z = (rand() - 0.5) * (DEEP - 6), size = 0.9 + rand() * 0.6;
         if (Math.abs(z) > 47 && Math.abs(x) < 34) continue; // room for the armies to start
         const far = (list, room) => list.every(([a, b]) => [[a, b], [-a, -b]].every(([p, q]) => Math.hypot(p - x, q - z) > room));
         if (toRoad(x, z) < 5 || !far(zones, ZONE_SIZE + 4) || !far(rocks, 5) || !far(trees, 5.5) || Math.hypot(x, z) < 4 || allHouses.some((h) => Math.abs(x - h.x) < 10 && Math.abs(z - h.z) < 10)) continue;
@@ -779,6 +797,13 @@
         look: { grass: "#5f9a3c", weather: "rain", ground: "#5e7a3a", road: ["#6b5535", "#7d6642"], spots: ["rgba(70,104,42,0.4)", "rgba(118,138,66,0.3)", "rgba(84,74,44,0.25)"], dust: ["rgba(86,112,50,0.35)", "rgba(112,132,64,0.3)"], roof: "#8d957c", sky: "#9db8a0", side: "#4d3d28", jungle: true,
           light: { sky: "#e4f2dc", ground: "#5c6b3c", power: 1.6, sun: "#fff4cf", sunPower: 2.1 } },
       };
+    }
+    // A clan war is fought in a town of 16 blocks, 400 x 240 meters, with 17 zones. Every block has four of the six houses.
+    function warTown({ look }) {
+      const places = [-150, -50, 50, 150].flatMap((x, i) => [-90, -30, 30, 90].map((z, j) => [x, z, (i + j) % 2 ? -1 : 1, (i * 3 + j) % 3 - 1]));
+      const zones = [[0, 0], ...[[100, 57], [100, -63], [185, 57], [185, -63], [50, 25.5], [50, -34.5], [50, 85.5], [50, -94.5]].flatMap(([x, z]) => [[x, z], [-x, z]])];
+      const big = town(places, zones, look), clear = ([x, z]) => Math.abs(x) > 24 || Math.abs(z) < DEEP * WAR_SIZE / 2 - 12; // room for the armies to start
+      return { ...big, size: WAR_SIZE, houses: big.houses.filter((_, i) => ![2, 3].includes(i % BLOCK_HOUSES.length)), trees: big.trees.filter(clear), rocks: big.rocks.filter(clear) };
     }
     const TOWN_ZONES = [[0, 0], [-85, -3], [85, -3], [-50, -34.5], [50, -34.5], [-50, 25.5], [50, 25.5]];
     const MAPS = {
@@ -792,12 +817,17 @@
         { grass: "#4c5a4a", weather: "night", ground: "#7d8494", spots: ["rgba(86,92,108,0.35)", "rgba(142,150,168,0.25)", "rgba(100,108,126,0.3)"], dust: ["rgba(120,128,146,0.35)", "rgba(136,144,160,0.3)"], roof: "#a3a9b8", sky: "#141a2b", side: "#3a3f4d", night: true,
           light: { sky: "#93a7e0", ground: "#4a4a5e", power: 1.25, sun: "#aebfff", sunPower: 1.15 } }),
     };
+    // They are not in the lists of maps: you get one when two clans at war meet
+    const warMap = (id) => (["winter", "night"].includes(id) ? `war-${id}` : "war-city");
+    for (const id of ["city", "winter", "night"]) Object.defineProperty(MAPS, warMap(id), { value: warTown(MAPS[id]), enumerable: false });
     const MAP_NAMES = { city: "Desert town", sea: "Sea and lakes", winter: "Winter town", jungle: "Jungle", night: "Night city" };
     // What is on the map right now. useMap fills them again.
     let MAP = MAPS.city;
     const HOUSES = [], ROCKS = [], DEAD_TREES = [], CRATERS = [];
     function useMap(id) {
       MAP = MAPS[id];
+      WIDTH = WIDE * (MAP.size || 1);
+      DEPTH = DEEP * (MAP.size || 1);
       for (const [list, items] of [[HOUSES, MAP.houses], [ROCKS, MAP.rocks], [DEAD_TREES, MAP.trees], [CRATERS, MAP.craters]]) list.splice(0, list.length, ...items);
     }
     useMap("city");
@@ -820,11 +850,11 @@
     // Is there room for it?
     function ownFits(own, list, item) {
       const box = ownBox(list, item), edge = list === "zones" ? 2 : 5;
-      if (Math.abs(box.x) + box.w > WIDTH / 2 - edge || Math.abs(box.z) + box.d > DEPTH / 2 - (list === "zones" ? 6 : 14)) return false;
+      if (Math.abs(box.x) + box.w > WIDE / 2 - edge || Math.abs(box.z) + box.d > DEEP / 2 - (list === "zones" ? 6 : 14)) return false;
       return !ownClash(box, ownTwin(box)) && !ownBoxes(own).some((other) => ownClash(box, other));
     }
     function cleanOwn(m) {
-      const spot = (item, n) => Array.isArray(item) && item.length >= n && item.slice(0, n).every((v) => Number.isInteger(v) && Math.abs(v) <= WIDTH), many = (list, most) => (Array.isArray(m?.[list]) ? m[list].slice(0, most) : []);
+      const spot = (item, n) => Array.isArray(item) && item.length >= n && item.slice(0, n).every((v) => Number.isInteger(v) && Math.abs(v) <= WIDE), many = (list, most) => (Array.isArray(m?.[list]) ? m[list].slice(0, most) : []);
       const own = { time: Math.max(0, Number(m?.time) || 0), look: Object.hasOwn(OWN_LOOKS, m?.look) ? m.look : "city", zones: [], houses: [], rocks: [], trees: [], roads: [] };
       for (const zone of many("zones", 3)) if (spot(zone, 2) && ownFits(own, "zones", zone)) own.zones.push([zone[0], zone[1]]);
       if (own.zones.length < 3) own.zones = OWN_ZONES.map((zone) => [...zone]);
@@ -832,7 +862,7 @@
         const size = list === "houses" ? 3 : 2;
         if (spot(item, size) && (size < 3 || OWN_HOUSES[item[2]]) && ownFits(own, list, item)) own[list].push(item.slice(0, size));
       }
-      for (const road of many("roads", OWN_MOST.roads)) if (spot(road, 4) && Math.abs(road[1]) <= DEPTH / 2 && Math.abs(road[3]) <= DEPTH / 2) own.roads.push(road.slice(0, 4));
+      for (const road of many("roads", OWN_MOST.roads)) if (spot(road, 4) && Math.abs(road[1]) <= DEEP / 2 && Math.abs(road[3]) <= DEEP / 2) own.roads.push(road.slice(0, 4));
       return own;
     }
     function ownMap(own) {
@@ -1099,7 +1129,7 @@
 
     // Sand, dust, cracks, roads and water are painted on one picture.
     function groundTexture() {
-      const k = Math.min(20, renderer.capabilities.maxTextureSize / WIDTH);
+      const more = (WIDTH / WIDE) ** 2, k = Math.min(20 / (WIDTH / WIDE), renderer.capabilities.maxTextureSize / WIDTH); // a phone can't have a bigger picture
       const c = document.createElement("canvas"), rand = seeded(4242);
       c.width = WIDTH * k;
       c.height = DEPTH * k;
@@ -1117,7 +1147,7 @@
       };
       g.fillStyle = MAP.look.ground;
       g.fillRect(-WIDTH / 2, -DEPTH / 2, WIDTH, DEPTH);
-      blobs(520, MAP.look.spots, 3.4);
+      blobs(520 * more, MAP.look.spots, 3.4);
       g.lineCap = "butt";
       g.lineJoin = "round";
       const [side, middle] = MAP.look.road || ["#9d9482", "#85827b"];
@@ -1139,11 +1169,11 @@
         g.stroke();
       }
       g.setLineDash([]);
-      blobs(280, MAP.look.dust, 1.8); // sand blown over the roads
+      blobs(280 * more, MAP.look.dust, 1.8); // sand blown over the roads
       // Cracks
       g.strokeStyle = "rgba(70,62,50,0.45)";
       g.lineWidth = 0.07;
-      for (let i = 0; i < 360; i++) {
+      for (let i = 0; i < 360 * more; i++) {
         let [x, y] = spot(), a = rand() * 6.3;
         g.beginPath();
         g.moveTo(x, y);
@@ -1207,7 +1237,7 @@
     // Pebbles and dry grass, only to look at
     function buildLitter() {
       const rand = seeded(4242), { grass, ground } = MAP.look;
-      for (let k = 0; k < 420; k++) {
+      for (let k = 0; k < 420 * (WIDTH / WIDE); k++) {
         const x = (rand() - 0.5) * (WIDTH - 3), z = (rand() - 0.5) * (DEPTH - 3);
         if (wet(x, z) > -1.5 || HOUSES.some((h) => Math.abs(x - h.x) < h.nx + 0.5 && Math.abs(z - h.z) < h.nz + 0.5)) continue;
         if (k % 3 === 0) { chunk(rand, 0.16 + rand() * 0.22, shade(ground, 0.72), x, 0.05, z); continue; }
@@ -1246,9 +1276,9 @@
     scene.add(sun);
 
     const paint = new THREE.MeshLambertMaterial({ vertexColors: true });
-    const land = new THREE.Mesh(new THREE.PlaneGeometry(WIDTH, DEPTH).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial());
+    const land = new THREE.Mesh(new THREE.PlaneGeometry(WIDE, DEEP).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial());
     land.receiveShadow = true;
-    const earth = new THREE.Mesh(new THREE.BoxGeometry(WIDTH, 2, DEPTH), new THREE.MeshLambertMaterial());
+    const earth = new THREE.Mesh(new THREE.BoxGeometry(WIDE, 2, DEEP), new THREE.MeshLambertMaterial());
     earth.position.y = -1.02;
     scene.add(land, earth);
     let mapMeshes = [];
@@ -1262,6 +1292,12 @@
       };
       for (const mesh of mapMeshes) { scene.remove(mesh); mesh.geometry.dispose(); }
       mapMeshes = [];
+      const big = WIDTH / WIDE;
+      for (const mesh of [land, earth]) mesh.scale.set(big, 1, big);
+      sun.position.set(-52, 112, 48).multiplyScalar(big);
+      Object.assign(sun.shadow.camera, { left: -115 * big, right: 115 * big, top: 95 * big, bottom: -95 * big, far: 280 * big });
+      sun.shadow.camera.updateProjectionMatrix();
+      earth.position.y = big > 1 ? -1.6 : -1.02; // seen from far away, two surfaces close to each other get stripes
       parts = mapParts = [];
       HOUSES.forEach(buildHouse);
       ROCKS.forEach(buildRock);
@@ -1290,7 +1326,7 @@
 
     // ---------- Camera ----------
     const TILT = 0.55; // 0 = straight down, bigger = more from the side
-    const camera = new THREE.PerspectiveCamera(40, 1, 2, 900);
+    const camera = new THREE.PerspectiveCamera(40, 1, 2, 1800);
     const controls = new MapControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.12;
@@ -1321,7 +1357,7 @@
       do {
         distance += 1;
         place(distance, TILT, azimuth);
-      } while (!fits() && distance < 600);
+      } while (!fits() && distance < 1200);
       controls.maxDistance = distance * 1.15;
       controls.update();
       atHome = true;
@@ -1377,7 +1413,7 @@
 
     // What decides the match. kind: "points" = first to goal zone points, "waves" = defend your base (last = how many waves, 0 = no end,
     // boss = how strong the Giant is in the last wave), "story" = a mission in the campaign (zones = are there zones to take?).
-    const POINT_RULES = { kind: "points", goal: 100 };
+    const POINT_RULES = { kind: "points", goal: 100 }, WAR_RULES = { kind: "points", goal: 1000 }; // WAR_RULES = when two clans at war meet
     let rules = POINT_RULES, walls = []; // walls = where the walls stand right now
     const inWaves = () => rules.kind === "waves", noZones = () => rules.kind === "royale" || inWaves() || (rules.kind === "story" && !rules.zones);
     let story = null; // the mission in the campaign that you play now, see setStory
@@ -1426,23 +1462,50 @@
     more("medic", "man", "Medics", "Two medics. They heal soldiers close to them.", [180, 1, 2], [100, 5, 0.8, 20], ["bullet", 12, 0.9, 30, 0], [1, 0.1, 0.2, 0.1, 0.1], { heals: { kind: "man", speed: 6 } });
     more("mg", "man", "Machine gunners", "Two soldiers who shoot super fast.", [270, 1, 2], [120, 4.2, 0.8, 26], ["bullet", 14, 0.28, 120, 0], [1, 0.12, 0.35, 0.2, 0.15]);
     more("flame", "man", "Flamethrowers", "Three soldiers. Super strong, but only up close.", [270, 1, 3], [150, 5.6, 0.8, 14], ["flame", 28, 0.35, 90, 0], [1, 0.4, 0.1, 0.8, 0.3]);
-    more("sky", "man", "Sky hunters", "Three soldiers. The best against helicopters.", [270, 1, 3], [100, 4.8, 0.8, 34], ["rocket", 85, 3, 12, 0], [0.12, 0.25, 1.2, 0.2, 0.3]);
+    more("sky", "man", "Sky hunters", "Three soldiers with rockets. Only shoot at aircraft.", [270, 1, 3], [100, 4.8, 0.8, 34], ["rocket", 85, 3, 12, 0], [0, 0, 1.3, 0, 0]);
     more("mortar", "man", "Mortar team", "Two soldiers. Bombs that hit everyone close by.", [360, 1, 2], [100, 4, 0.8, 44], ["shell", 65, 2.7, 16, 45], [1, 0.7, 0, 1, 0.5]);
     more("commando", "man", "Commandos", "Four tough and fast soldiers.", [450, 1, 4], [160, 6.5, 0.8, 26], ["bullet", 24, 0.75, 60, 0], [1, 0.3, 0.4, 0.4, 0.2]);
     more("bike", "tank", "Motorbikes", "Two motorbikes. The first ones to every zone.", [180, 1, 2], [110, 12, 1.1, 20], ["bullet", 12, 0.4, 80, 0], [1, 0.1, 0.4, 0.1, 0.2]);
     more("car", "tank", "Armored car", "Fast and tough. Good against soldiers.", [450, 2, 1], [520, 7.5, 1.8, 27], ["bullet", 24, 0.35, 110, 0], [1, 0.35, 0.6, 0.3, 0.5]);
     more("repair", "tank", "Repair truck", "Fixes tanks and cars close to it.", [270, 1, 1], [350, 7, 1.7, 10], ["bullet", 0, 1, 0, 0], [0, 0, 0, 0, 0], { heals: { kind: "tank", speed: 28 }, weapon: UNARMED });
-    more("aa", "tank", "Anti-air tank", "Four guns that shoot down helicopters.", [450, 2, 1], [480, 5.5, 1.8, 36], ["bullet", 22, 0.25, 140, 0], [0.5, 0.15, 1.2, 0.15, 0.4]);
+    more("aa", "tank", "Anti-air tank", "Four quick guns. Only shoots at aircraft.", [450, 2, 1], [480, 5.5, 1.8, 36], ["bullet", 24, 0.25, 140, 0], [0, 0, 1.3, 0, 0]);
     more("flametank", "tank", "Flame tank", "Burns everything that comes too close.", [540, 3, 1], [820, 5.2, 1.9, 16], ["flame", 42, 0.3, 100, 0], [1, 0.6, 0.1, 1, 0.4]);
     more("arty", "tank", "Artillery", "Place a square anywhere on the map, and it shells the square.", [630, 2, 1], [400, 3.2, 2, 55], ["shell", 180, 3.6, 14, 60], [1, 1, 0, 1.2, 0.8], { lobs: true });
     more("rockets", "tank", "Rocket truck", "Fires lots of rockets. Breaks easily.", [720, 2, 1], [340, 6, 2, 44], ["rocket", 80, 0.9, 26, 30], [0.8, 0.9, 0.3, 1, 0.9]);
     more("laser", "tank", "Laser tank", "A secret weapon. Good against everything.", [1080, 4, 1], [850, 4.5, 2.1, 34], ["laser", 60, 0.8, 45, 0], [1, 1, 1, 1, 1]);
     more("mega", "tank", "Mega tank", "The biggest tank in the game. Super slow.", [1620, 6, 1], [2200, 2.8, 2.9, 33], ["shell", 165, 2, 30, 60], [1, 1, 0.3, 1, 1]);
     more("drone", "air", "Drones", "Three small and quick drones.", [270, 1, 3], [75, 12, 1.1, 18], ["bullet", 9, 0.35, 90, 0], [1, 0.25, 0.6, 0.25, 0.3], { scale: 1 });
-    more("jet", "air", "Jump jet", "The fastest of all. Best against aircraft.", [720, 3, 1], [380, 16, 2.4, 30], ["rocket", 75, 1.4, 22, 10], [0.6, 0.9, 1.4, 0.8, 0.9], { scale: 1 });
+    more("jet", "air", "Jump jet", "Fast, and it can stand still in the air.", [720, 3, 1], [380, 16, 2.4, 30], ["rocket", 75, 1.4, 22, 10], [0.6, 0.9, 1, 0.8, 0.9], { scale: 1 });
     more("giant", "air", "Giant helicopter", "Two rotors and a mountain of rockets.", [1260, 6, 1], [950, 7, 3.2, 29], ["rocket", 72, 0.8, 45, 20], [0.8, 1, 0.7, 0.9, 1], { scale: 1.1 });
     more("speed", "sea", "Speedboat", "Cheap, and super fast on the water.", [180, 0, 1], [200, 13, 1.7, 24], ["bullet", 13, 0.3, 110, 0], [1, 0.2, 0.7, 0.2, 0.8]);
     more("battle", "sea", "Battleship", "Huge guns that reach far in over land.", [1350, 0, 1], [1600, 4, 3.4, 48], ["shell", 130, 1.8, 36, 50], [0.9, 1, 0.5, 1, 1]);
+    more("shield", "man", "Shield soldiers", "Three soldiers behind big shields. Hard to beat.", [270, 1, 3], [260, 4.2, 0.8, 18], ["bullet", 14, 0.6, 50, 0], [1, 0.12, 0.2, 0.2, 0.12]);
+    more("grenade", "man", "Grenadiers", "Three soldiers who throw grenades at groups.", [270, 1, 3], [100, 5, 0.8, 20], ["shell", 45, 2, 14, 35], [1, 0.6, 0, 1, 0.4]);
+    more("flakman", "man", "Flak gunners", "Two soldiers with a flak gun. Only shoot at aircraft.", [270, 1, 2], [110, 4.4, 0.8, 36], ["bullet", 20, 0.22, 110, 0], [0, 0, 1.2, 0, 0]);
+    more("engineer", "man", "Engineers", "Two soldiers. They fix vehicles close to them.", [270, 1, 2], [100, 5, 0.8, 18], ["bullet", 10, 0.9, 30, 0], [1, 0.1, 0.2, 0.1, 0.1], { heals: { kind: "tank", speed: 14 } });
+    more("ninja", "man", "Ninjas", "Three super fast soldiers. Deadly up close.", [360, 1, 3], [120, 8.5, 0.8, 11], ["bullet", 55, 0.6, 60, 0], [1, 0.15, 0.1, 0.2, 0.1]);
+    more("lasermen", "man", "Laser troopers", "Two soldiers with laser guns. Good against everything.", [450, 1, 2], [120, 5, 0.8, 30], ["laser", 45, 1, 24, 0], [1, 0.9, 0.8, 0.6, 0.8]);
+    more("jugger", "man", "Heavy trooper", "One huge soldier with a huge gun.", [450, 3, 1], [800, 3.4, 1.1, 26], ["bullet", 26, 0.18, 160, 0], [1, 0.25, 0.4, 0.3, 0.2], { scale: 1.5 });
+    more("ambulance", "tank", "Ambulance", "Heals soldiers close to it, faster than medics.", [270, 1, 1], [350, 8, 1.7, 10], ["bullet", 0, 1, 0, 0], [0, 0, 0, 0, 0], { heals: { kind: "man", speed: 12 }, weapon: UNARMED });
+    more("buggy", "tank", "Rocket buggy", "Drives up, fires rockets and drives away.", [360, 1, 1], [240, 10.5, 1.5, 26], ["rocket", 70, 1.8, 16, 10], [0.4, 1, 0.4, 0.8, 0.7]);
+    more("carrier", "tank", "Armored carrier", "Slow and tough. Counts as five in a zone.", [540, 5, 1], [1100, 5.5, 2.1, 24], ["bullet", 15, 0.3, 130, 0], [1, 0.2, 0.5, 0.2, 0.3]);
+    more("sam", "tank", "Missile truck", "Missiles that reach super far. Only shoots at aircraft.", [630, 2, 1], [360, 6.2, 2, 52], ["rocket", 130, 1.3, 16, 0], [0, 0, 1.3, 0, 0]);
+    more("hunter", "tank", "Tank hunter", "Low, with a long gun. The best against tanks.", [720, 2, 1], [620, 5, 2, 40], ["shell", 210, 3, 14, 10], [0.4, 1.3, 0.1, 0.9, 1]);
+    more("tesla", "tank", "Lightning tank", "Shoots lightning at everything close to it.", [900, 3, 1], [900, 4.8, 2, 20], ["laser", 55, 0.3, 80, 0], [1, 0.9, 0.7, 0.8, 0.8]);
+    more("rail", "tank", "Railgun tank", "One shot from very far away hurts a lot.", [1170, 3, 1], [700, 3.8, 2.2, 60], ["laser", 330, 4, 10, 0], [0.8, 1.1, 0.2, 1, 1]);
+    // Planes. They never stand still: they fly around the place you send them to, and attack what is close to it. Only weapons made for
+    // aircraft (flak) hit them well. They can not hold zones. round = shoots in all directions, hidden = only seen from close by.
+    more("prop", "air", "Propeller plane", "Old but quick, with machine guns.", [360, 0, 1], [160, 19, 2, 26], ["bullet", 13, 0.16, 160, 0], [1, 0.25, 0.6, 0.2, 0.3], { scale: 1, plane: true });
+    more("medheli", "air", "Rescue helicopter", "Heals soldiers close to it, everywhere on the map.", [360, 1, 1], [300, 10, 2.2, 10], ["bullet", 0, 1, 0, 0], [0, 0, 0, 0, 0], { heals: { kind: "man", speed: 9 }, weapon: UNARMED, scale: 0.85 });
+    more("rocketdrone", "air", "Rocket drones", "Two drones with rockets for tanks.", [360, 1, 2], [90, 11, 1.2, 24], ["rocket", 45, 2, 12, 0], [0.5, 1, 0.3, 0.8, 0.8], { scale: 1.1 });
+    more("fighter", "air", "Fighter jet", "The fastest of all. Only shoots at aircraft.", [540, 0, 1], [260, 28, 2.4, 34], ["rocket", 110, 1.3, 14, 0], [0, 0, 1.3, 0, 0], { scale: 1, plane: true });
+    more("strike", "air", "Attack plane", "A flying cannon. Super strong against tanks.", [810, 0, 1], [380, 22, 2.6, 30], ["bullet", 40, 0.18, 120, 0], [0.8, 0.9, 0.3, 0.6, 0.8], { scale: 1, plane: true });
+    more("bomber", "air", "Bomber", "Drops big bombs on everything under it.", [990, 0, 1], [420, 18, 3.2, 12], ["bomb", 200, 0.9, 14, 70], [1, 1, 0, 1.3, 1], { scale: 1, plane: true, round: true });
+    more("stealth", "air", "Stealth bomber", "Nearly invisible, until it drops its bombs.", [1350, 0, 1], [300, 26, 3, 12], ["bomb", 320, 1.2, 10, 80], [1, 1, 0, 1.3, 1], { scale: 1, plane: true, round: true, hidden: true });
+    more("gunship", "air", "Flying fortress", "A giant plane with cannons on all sides.", [1440, 0, 1], [850, 13, 3.4, 32], ["shell", 85, 1.1, 50, 35], [0.9, 0.9, 0.2, 1, 0.9], { scale: 1.1, plane: true, round: true });
+    more("torpedo", "sea", "Torpedo boat", "Quick, and dangerous for big ships.", [360, 0, 1], [260, 12, 1.8, 26], ["rocket", 130, 2.6, 10, 0], [0, 0, 0, 0.3, 1.4]);
+    more("flakboat", "sea", "Flak boat", "Guards the sky over the water. Only shoots at aircraft.", [450, 0, 1], [480, 7.5, 2.2, 40], ["bullet", 24, 0.2, 150, 0], [0, 0, 1.3, 0, 0]);
+    more("missile", "sea", "Missile ship", "Rockets that reach far in over land.", [900, 0, 1], [600, 6, 2.6, 56], ["rocket", 120, 1.5, 20, 40], [0.8, 1, 0.4, 1, 1]);
     // Medics and repair trucks help everyone this close to them.
     const HEAL = 10;
     const KINDS = { man: "Soldiers", tank: "Vehicles", air: "Aircraft", sea: "Boats" };
@@ -1464,6 +1527,8 @@
     BUILDS.mine = { name: "Mine", price: 80, points: 0, count: 1, kind: "base", health: 50, speed: 0, size: 0.8, range: 1, part: true, quiet: true, weapon: UNARMED };
     BUILDS.tower = { name: "Cannon tower", price: 450, points: 0, count: 1, kind: "base", health: 900, speed: 0, size: 1.8, range: 34, part: true, supply: true,
       weapon: { shot: "shell", damage: 95, reload: 1.9, splash: 35, vs: { man: 0.8, tank: 1, air: 0.7, base: 0.5, sea: 0.8 } } };
+    BUILDS.airtower = { name: "Air tower", price: 300, points: 0, count: 1, kind: "base", health: 700, speed: 0, size: 1.8, range: 42, part: true, supply: true,
+      weapon: { shot: "bullet", damage: 24, reload: 0.2, splash: 0, vs: { man: 0, tank: 0, air: 1.3, base: 0, sea: 0 } } };
     // The boss. It drives straight over everything, houses too.
     BUILDS.boss = { name: "THE GIANT", price: 6000, points: 0, count: 1, kind: "tank", health: 12000, speed: 1.7, size: 5, range: 38, crusher: true, chief: true,
       weapon: { shot: "shell", damage: 170, reload: 1, splash: 80, vs: { man: 0.9, tank: 1, air: 0.6, base: 0.8, sea: 1 } } };
@@ -1482,10 +1547,13 @@
     BUILDS.radar = goalBuilding("Radar", 500, 900, 2);
     BUILDS.camp = goalBuilding("Camp", 500, 1100, 3);
     BUILDS.factory = goalBuilding("Factory", 1200, 2600, 4.2);
-    const PARTS = ["wall", "wire", "mine", "tower"], GRID = 3; // build as many as you can pay for
+    // flak = made for aircraft: hits nothing else, but hits planes well. Everybody else mostly misses planes.
+    for (const type of [...Object.values(TYPES), ...Object.values(BUILDS)]) { const { man, tank, air, sea } = type.weapon.vs; type.flak = air > 0 && !man && !tank && !sea; }
+    const DODGE = 0.25;
+    const PARTS = ["wall", "wire", "mine", "tower", "airtower"], GRID = 3; // build as many as you can pay for
     const START_MONEY = 2000, INCOME = 1000, ZONE_MONEY = 200, INCOME_TIME = 30;
     const robotGroups = () => (duo ? 30 : 60); // only robots stop buying somewhere. People can have as many troops as they can pay for
-    const CHEAPEST = Math.min(...Object.values(TYPES).map((type) => type.price));
+    const cheapest = () => Math.min(...Object.keys(TYPES).filter((id) => forSale(ME, id)).map((id) => priceFor(ME, id)));
     // Every POINT_TIME seconds both teams get one point for each zone they own. The first to WIN_POINTS wins.
     const POINT_TIME = 5, WIN_POINTS = 100;
     // How well the robot plays. It always has the same money, troops and aim as you.
@@ -1504,13 +1572,21 @@
       sky: { level: 5, price: 200 }, mortar: { level: 6, price: 250 }, commando: { level: 9, price: 300 },
       bike: { level: 2, price: 100 }, jeep: { level: 3, price: 100 }, car: { level: 5, price: 200 }, repair: { level: 6, price: 200 }, aa: { level: 7, price: 250 },
       flametank: { level: 8, price: 300 }, arty: { level: 9, price: 350 }, rockets: { level: 10, price: 400 }, laser: { level: 14, price: 700 }, mega: { level: 15, price: 1000 },
+      grenade: { level: 3, price: 150 }, shield: { level: 4, price: 200 }, flakman: { level: 3, price: 100 }, engineer: { level: 6, price: 200 }, ninja: { level: 7, price: 250 },
+      lasermen: { level: 10, price: 400 }, jugger: { level: 12, price: 500 },
+      ambulance: { level: 5, price: 200 }, buggy: { level: 4, price: 200 }, carrier: { level: 8, price: 300 }, sam: { level: 9, price: 350 }, hunter: { level: 10, price: 400 },
+      tesla: { level: 12, price: 600 }, rail: { level: 16, price: 1000 },
+      prop: { level: 3, price: 150 }, medheli: { level: 6, price: 200 }, rocketdrone: { level: 7, price: 250 }, fighter: { level: 6, price: 300 }, strike: { level: 9, price: 400 },
+      bomber: { level: 11, price: 600 }, gunship: { level: 15, price: 900 }, stealth: { level: 17, price: 1200 },
+      torpedo: { level: 6, price: 150, needs: "sea" }, flakboat: { level: 8, price: 250, needs: "sea" }, missile: { level: 10, price: 400, needs: "sea" },
       drone: { level: 5, price: 200 }, jet: { level: 11, price: 450 }, giant: { level: 13, price: 600 },
       boat: { level: 2, price: 100, needs: "sea" }, sub: { level: 3, price: 200, needs: "sea" }, speed: { level: 4, price: 100, needs: "sea" }, battle: { level: 12, price: 500, needs: "sea" },
     };
-    // Upgrades for coins: [better shots, more health], up to MOST_UPGRADES steps each. Every step gives UPGRADE more.
+    // Upgrades for coins: [better shots, more health, lower price], up to MOST_UPGRADES steps each. Every step gives UPGRADE more, or CHEAPER off the price.
     // They only count when no other player is against you, so online matches are fair.
-    const UPGRADE = 0.1, MOST_UPGRADES = 5, upgradePrice = (step) => 300 * (step + 1);
-    const cleanUpgrades = (list) => Object.fromEntries(Object.keys(TYPES).map((id) => [id, [0, 1].map((i) => (i || TYPES[id].weapon.damage ? Math.min(MOST_UPGRADES, Math.max(0, Math.floor(Number(list?.[id]?.[i])) || 0)) : 0))]).filter(([, [a, b]]) => a || b));
+    const CHEAPER = 0.05, UPGRADE = 0.1, MOST_UPGRADES = 5, upgradePrice = (step) => 300 * (step + 1);
+    const cleanUpgrades = (list) => Object.fromEntries(Object.keys(TYPES).map((id) => [id, [0, 1, 2].map((i) => (i || TYPES[id].weapon.damage ? Math.min(MOST_UPGRADES, Math.max(0, Math.floor(Number(list?.[id]?.[i])) || 0)) : 0))]).filter(([, steps]) => steps.some((n) => n)));
+    const priceFor = (boss, id) => Math.round((TYPES[id].price * (1 - CHEAPER * (boss.boost?.[id]?.[2] || 0))) / 5) * 5; // what this boss pays in the match
     const upgradeCoins = (list) => Object.values(list).flat().reduce((sum, steps) => { for (let k = 0; k < steps; k++) sum += upgradePrice(k); return sum; }, 0);
     // Can this boss buy it in the match? Boats need water.
     const forSale = (boss, id) => Object.hasOwn(TYPES, id) && (!ITEMS[id] || boss.items.includes(id)) && !(noZones() && id === "digger") && (TYPES[id].kind !== "sea" || !!MAP.water);
@@ -1997,6 +2073,18 @@
           box(1.7, 1, 1.8, c.cloth, 0, 5.05, -0.1);
           box(1.2, 0.3, 1.2, c.dark, 0, 5.65, -0.2);
           add(new THREE.CylinderGeometry(0.2, 0.24, 2.8, 8).rotateX(Math.PI / 2), DARK, 0, 5.05, 2);
+        }),
+      };
+      if (id === "airtower") return {
+        body: make(() => {
+          for (const x of [-1, 1]) for (const z of [-1, 1]) limb([x * 1.2, 0, z * 1.2], [x * 0.8, 4, z * 0.8], 0.14, "#6f7376");
+          for (const y of [1.2, 2.6]) box(2, 0.14, 2, "#8b877c", 0, y, 0);
+          add(new THREE.CylinderGeometry(1.5, 1.5, 0.3, 14), c.light, 0, 4.1, 0);
+        }),
+        turret: make(() => {
+          box(1.1, 0.9, 1.1, c.cloth, 0, 4.7, 0);
+          for (const x of [-0.75, 0.75]) for (const y of [4.7, 5.05]) limb([x, y, 0], [x, y + 1, 2], 0.08, DARK);
+          add(new THREE.CylinderGeometry(0.6, 0.2, 0.25, 12).rotateX(1), WHITE, 0, 5.5, -0.5);
         }),
       };
       if (id === "radar") return {
@@ -2502,6 +2590,175 @@
         for (const x of [-0.3, 0.3]) tube(0.14, 2.6, DARK, x, 3.45, 1.5);
       }),
     };
+    // A plane, seen from the side it is long in z. wing = how far out, back = how much the wings point backwards
+    function planeBody(c, { long, r, wing, wide, back = 0, tail = true, nose = c.light }) {
+      add(new THREE.CapsuleGeometry(r, long - r * 2, 5, 12).rotateX(Math.PI / 2), c.cloth);
+      add(new THREE.SphereGeometry(r * 1.02, 12, 8).scale(1, 0.95, 1.2), nose, 0, 0, long / 2 - r * 0.9);
+      ball(r * 0.75, "#2c5266", 0, r * 0.62, long * 0.2, 0.9, 0.8, 1.9);
+      for (const side of [-1, 1]) {
+        add(new THREE.BoxGeometry(wing, 0.16, wide).rotateY(side * back), c.dark, side * (wing / 2 + r * 0.4), 0, -back * wing * 0.35);
+        ball(0.32, WHITE, side * (wing * 0.72), 0.02, -back * wing * 0.55, 1, 0.35, 1); // a white mark
+        if (tail) add(new THREE.BoxGeometry(wing * 0.36, 0.12, wide * 0.55).rotateY(side * back), c.dark, side * wing * 0.2, 0.05, -long * 0.42);
+      }
+      if (tail) slab([[-0.5, 0], [0.55, 0], [-0.1, 1.3], [-0.6, 1.3]], 0.16, c.light, 0, r * 0.5, -long * 0.4, 0.04);
+    }
+    const flame = (x, y, z, r) => { tube(r * 1.15, 0.5, DARK, x, y, z + 0.2); add(new THREE.ConeGeometry(r, r * 2.4, 9).rotateX(-Math.PI / 2), FIRE, x, y, z - r); };
+    const spinner = (x, y, z, r = 0.95) => { add(new THREE.CylinderGeometry(r, r, 0.05, 16).rotateX(Math.PI / 2), "#c9c5b8", x, y, z); ball(0.2, RED_CROSS, x, y, z + 0.08); };
+    const missile = (x, y, z, long = 1.4, r = 0.13) => { tube(r, long, WHITE, x, y, z); add(new THREE.ConeGeometry(r, r * 3, 8).rotateX(Math.PI / 2), RED_CROSS, x, y, z + long / 2 + r * 1.4); };
+    Object.assign(TROOP_SHAPES, {
+      shield: man({ gun: () => { box(1.05, 1.5, 0.14, "#5d6b78", 0, 1, 0.85); box(0.7, 0.2, 0.08, "#bfe6f5", 0, 1.45, 0.92); box(0.5, 0.12, 0.06, WHITE, 0, 0.95, 0.94); box(0.1, 0.14, 0.7, DARK, 0.5, 1.35, 0.9); } }),
+      grenade: man({ body: () => { for (const x of [-0.25, 0, 0.25]) ball(0.1, "#3f5a34", x, 1.02, 0.34); }, gun: () => { ball(0.17, "#3f5a34", 0.12, 1.2, 0.72); box(0.08, 0.12, 0.08, "#c9a23a", 0.12, 1.4, 0.72); } }),
+      flakman: man({ gun: () => {
+        for (const x of [0.02, 0.28]) { tube(0.06, 1.5, DARK, x, 1.25, 0.9); tube(0.1, 0.2, "#4a4d48", x, 1.25, 1.65); }
+        box(0.5, 0.26, 0.5, "#5a5f3c", 0.15, 1.18, 0.4);
+        add(new THREE.TorusGeometry(0.17, 0.03, 5, 12), "#e3bd4a", 0.15, 1.5, 0.7);
+      } }),
+      engineer: man({ bald: true, back: true, body: () => {
+        add(new THREE.SphereGeometry(0.38, 14, 6, 0, 6.2832, 0, 1.5), "#f0b429", 0, 1.87, -0.03);
+        add(new THREE.CylinderGeometry(0.39, 0.44, 0.07, 14), "#f0b429", 0, 1.89, 0.03);
+        box(0.55, 0.4, 0.25, "#c4452f", 0, 1.2, -0.42);
+      }, gun: () => { box(0.1, 0.1, 0.75, "#9ba1a5", 0.12, 1.14, 0.65); for (const x of [0.02, 0.22]) box(0.08, 0.1, 0.24, "#9ba1a5", x, 1.14, 1.1); } }),
+      ninja: man({ bald: true, back: true, body: () => {
+        add(new THREE.SphereGeometry(0.345, 14, 9), "#1f2226", 0, 1.76, -0.03);
+        box(0.46, 0.13, 0.1, SKIN, 0, 1.73, 0.29);
+        for (const x of [-0.11, 0.11]) ball(0.05, "#1b1b1b", x, 1.73, 0.35);
+        add(new THREE.CylinderGeometry(0.355, 0.355, 0.09, 14), RED_CROSS, 0, 1.88, -0.03);
+        limb([0.05, 1.86, -0.36], [0.16, 1.62, -0.62], 0.05, RED_CROSS);
+        limb([-0.35, 0.95, -0.36], [0.3, 1.75, -0.36], 0.05, WOOD);
+      }, gun: () => { limb([0.12, 1.12, 0.6], [0.12, 1.45, 1.5], 0.04, "#dfe6ea", 0.02); box(0.2, 0.06, 0.06, "#e3bd4a", 0.12, 1.14, 0.66); } }),
+      lasermen: man({ body: () => box(0.3, 0.3, 0.12, "#6ff0ff", 0, 1.3, -0.54), gun: () => { box(0.15, 0.2, 0.8, WHITE, 0.13, 1.18, 0.55); for (const z of [0.7, 0.9, 1.1]) tube(0.12, 0.07, "#6ff0ff", 0.13, 1.18, z); ball(0.1, "#6ff0ff", 0.13, 1.18, 1.28); } }),
+      jugger: man({ body: (c) => {
+        for (const side of [-1, 1]) ball(0.24, c.light, side * 0.42, 1.48, 0, 1, 0.8, 1);
+        box(0.6, 0.45, 0.14, "#5d6166", 0, 1.22, 0.28);
+      }, gun: () => {
+        tube(0.17, 0.6, DARK, 0.15, 1.1, 0.6);
+        for (let k = 0; k < 5; k++) tube(0.045, 1, "#4a4d48", 0.15 + Math.sin(k * 1.257) * 0.1, 1.1 + Math.cos(k * 1.257) * 0.1, 1.2);
+        box(0.4, 0.4, 0.4, "#c4452f", 0.15, 0.85, 0.4);
+      } }),
+      ambulance: vehicle(() => {
+        wheels(0.85, 0.5, [1.25, -1.35]);
+        box(1.8, 1.1, 1.2, WHITE, 0, 1.2, 1.35);
+        box(1.5, 0.5, 0.1, "#1f3440", 0, 1.5, 1.97);
+        box(1.9, 1.6, 2.7, WHITE, 0, 1.45, -0.6);
+        cross(0, 2.27, -0.6, 1.3);
+        for (const side of [-1, 1]) { box(0.06, 0.8, 0.25, RED_CROSS, side * 0.97, 1.55, -0.6); box(0.06, 0.25, 0.8, RED_CROSS, side * 0.97, 1.55, -0.6); box(0.4, 0.2, 0.25, side < 0 ? RED_CROSS : "#3f7fd9", side * 0.45, 1.85, 1.3); }
+      }),
+      buggy: vehicle((c) => {
+        wheels(0.95, 0.55, [1.2, -1.2]);
+        hull(c, 1, 0.5, 1, 2.9);
+        for (const side of [-1, 1]) { limb([side * 0.5, 1, 0.6], [side * 0.5, 1.9, -0.1], 0.07, DARK); limb([side * 0.5, 1, -1.1], [side * 0.5, 1.9, -0.1], 0.07, DARK); }
+        ball(0.28, SKIN, 0, 1.45, 0);
+        add(new THREE.SphereGeometry(0.34, 12, 6, 0, 6.2832, 0, 1.5), c.light, 0, 1.5, 0);
+      }, (c) => { for (const x of [-0.45, 0.45]) for (const y of [2.1, 2.5]) missile(x, y, 0.1, 1.5, 0.17); box(1.2, 0.8, 0.7, c.dark, 0, 2.3, -0.4); }),
+      carrier: vehicle((c) => {
+        wheels(1.15, 0.52, [1.8, 0.6, -0.6, -1.8]);
+        slab([[-2.5, 0.6], [1.9, 0.6], [2.7, 1.2], [1.9, 2.1], [-2.4, 2.1]], 2, c.cloth);
+        box(1.5, 0.3, 0.12, "#1f3440", 0, 1.78, 2.22);
+        for (const side of [-1, 1]) for (const z of [-1.6, -0.6, 0.4]) box(0.08, 0.3, 0.5, "#1f3440", side * 1.02, 1.65, z);
+        box(1.2, 0.12, 1.4, c.light, 0, 2.15, -1.3);
+      }, (c) => { roundTop(0.55, c.dark, 2.15, 0.5, 0.8, 1); barrel(0, 2.35, 1, 2.1, 0.08); antenna(0.5, 2.1, -0.8); }),
+      sam: vehicle((c) => {
+        wheels(0.95, 0.5, [1.8, 0, -1.2]);
+        box(1.7, 0.3, 4.6, DARK, 0, 0.85, 0);
+        box(1.9, 1.3, 1.2, c.cloth, 0, 1.6, 1.7);
+        box(1.6, 0.5, 0.1, "#1f3440", 0, 1.85, 2.32);
+      }, (c) => {
+        box(0.9, 0.7, 0.9, c.dark, 0, 1.4, -1);
+        for (const x of [-0.6, 0, 0.6]) { limb([x, 1.6, -1.8], [x, 3.1, 0.6], 0.22, WHITE); add(new THREE.ConeGeometry(0.22, 0.7, 9).rotateX(Math.PI / 2 - 0.56), RED_CROSS, x, 3.28, 0.9); }
+      }),
+      hunter: vehicle((c) => {
+        for (const side of [-1, 1]) { track(side * 1.15, 0.62, 0.85, 4.4, c.dark, c.light); box(0.8, 0.1, 4.2, c.cloth, side * 1.15, 0.9, 0); }
+        slab([[-2, 0.4], [1.7, 0.4], [2.2, 0.8], [0.5, 1.7], [-1.5, 1.7], [-2.1, 1]], 1.7, c.cloth);
+        antenna(-0.6, 1.7, -1.2);
+      }, () => barrel(0, 1.2, 1.3, 4.6, 0.15)),
+      tesla: vehicle((c) => { tracks(1.15, 0.8, 4); hull(c, 1.85, 0.4, 1.36, 3.9); }, (c) => {
+        add(new THREE.CylinderGeometry(0.75, 0.9, 0.4, 14), c.dark, 0, 1.55, 0);
+        limb([0, 1.6, 0], [0, 3.2, 0], 0.25, "#b9743a", 0.15);
+        for (const [y, r] of [[2, 0.55], [2.4, 0.46], [2.8, 0.37]]) add(new THREE.TorusGeometry(r, 0.1, 6, 16).rotateX(Math.PI / 2), "#e09a4f", 0, y, 0);
+        ball(0.5, "#9fe8ff", 0, 3.5, 0);
+      }),
+      rail: vehicle((c) => { for (const side of [-1, 1]) track(side * 1.25, 0.7, 0.95, 4.8, c.dark, c.light); hull(c, 2, 0.4, 1.45, 4.7); }, (c) => {
+        box(1.6, 0.9, 2, c.light, 0, 1.95, -0.6);
+        for (const x of [-0.26, 0.26]) box(0.2, 0.34, 4.6, "#4a4d48", x, 2.05, 2.3);
+        for (let k = 0; k < 4; k++) box(0.75, 0.5, 0.16, "#6ff0ff", 0, 2.05, 0.9 + k * 1);
+      }),
+      prop: (c) => ({ body: make(() => {
+        planeBody(c, { long: 4.4, r: 0.55, wing: 3, wide: 1.1, nose: "#e3bd4a" });
+        spinner(0, 0, 2.3, 1.1);
+        for (const side of [-1, 1]) tube(0.07, 0.9, DARK, side * 1.1, -0.05, 0.7);
+      }) }),
+      fighter: (c) => ({ body: make(() => {
+        planeBody(c, { long: 5.6, r: 0.5, wing: 2.4, wide: 1.5, back: 0.55 });
+        add(new THREE.ConeGeometry(0.42, 1.4, 12).rotateX(Math.PI / 2), c.light, 0, 0, 3.2);
+        for (const side of [-1, 1]) { missile(side * 1.7, -0.22, -0.4, 1.5); box(0.4, 0.55, 1.6, c.dark, side * 0.55, -0.1, 0.2); }
+        flame(0, 0, -2.9, 0.38);
+      }) }),
+      strike: (c) => ({ body: make(() => {
+        planeBody(c, { long: 5.6, r: 0.62, wing: 3.4, wide: 1.4 });
+        tube(0.17, 1.2, DARK, 0, -0.35, 2.9);
+        for (const side of [-1, 1]) {
+          tube(0.42, 1.5, c.light, side * 0.85, 0.75, -1.5);
+          tube(0.34, 0.1, DARK, side * 0.85, 0.75, -0.72);
+          for (const x of [1.4, 2.2]) missile(side * x, -0.26, 0.2, 1.1);
+          for (let k = 0; k < 3; k++) add(new THREE.ConeGeometry(0.1, 0.3, 4).rotateX(Math.PI), WHITE, side * (0.3 + k * 0.03), -0.42, 2.45 - k * 0.24); // teeth
+          ball(0.1, WHITE, side * 0.5, 0.12, 2.45);
+        }
+      }) }),
+      bomber: (c) => ({ body: make(() => {
+        planeBody(c, { long: 7.4, r: 0.85, wing: 4.6, wide: 1.8, back: 0.15 });
+        for (const side of [-1, 1]) for (const x of [1.7, 3.2]) { tube(0.34, 1.6, c.light, side * x, -0.1, 0.7 - x * 0.12); spinner(side * x, -0.1, 1.6 - x * 0.12, 0.85); }
+        for (const z of [-0.6, 0.6]) add(new THREE.CapsuleGeometry(0.28, 0.7, 3, 8).rotateX(Math.PI / 2), "#33372f", 0, -0.95, z);
+      }) }),
+      stealth: () => ({ body: make(() => {
+        const g = new THREE.ExtrudeGeometry(new THREE.Shape([[0, 2.4], [4.6, -1.3], [3.6, -2], [2.4, -1.1], [1.2, -2], [0, -1.2], [-1.2, -2], [-2.4, -1.1], [-3.6, -2], [-4.6, -1.3]].map(([x, y]) => new THREE.Vector2(x, y))), { depth: 0.2, bevelEnabled: true, bevelThickness: 0.1, bevelSize: 0.1, bevelOffset: -0.1, bevelSegments: 1 });
+        add(g.rotateX(Math.PI / 2), "#2b2f36");
+        ball(0.75, "#3a3f48", 0, 0, 0.4, 1, 0.6, 2);
+        ball(0.4, "#e3a53a", 0, 0.28, 1.2, 1.2, 0.6, 1);
+        for (const side of [-1, 1]) ball(0.4, "#3a3f48", side * 1.2, 0.02, -0.2, 0.9, 0.6, 1.8);
+      }) }),
+      gunship: (c) => ({ body: make(() => {
+        planeBody(c, { long: 8.4, r: 1.05, wing: 5, wide: 1.9 });
+        for (const side of [-1, 1]) {
+          for (const x of [1.9, 3.7]) { tube(0.4, 1.7, c.light, side * x, 0.1, 0.8); spinner(side * x, 0.1, 1.75, 1); }
+          for (const z of [-1.6, 0, 1.4]) add(new THREE.CylinderGeometry(0.14, 0.14, 1.3, 9).rotateZ(Math.PI / 2 - side * 0.25), DARK, side * 1.45, -0.35, z);
+        }
+        roundTop(0.5, c.light, 1, -1.4, 0.8, 1);
+        for (const x of [-0.15, 0.15]) tube(0.07, 1.1, DARK, x, 1.25, -0.7);
+      }) }),
+      rocketdrone: (c) => ({ body: make(() => {
+        box(0.8, 0.4, 1, c.cloth);
+        ball(0.17, RED_CROSS, 0, 0, 0.52);
+        for (const turn of [0.785, -0.785]) add(new THREE.BoxGeometry(0.14, 0.1, 2.6).rotateY(turn), c.dark, 0, 0.12, 0);
+        for (const x of [-0.92, 0.92]) for (const z of [-0.92, 0.92]) add(new THREE.CylinderGeometry(0.52, 0.52, 0.05, 12), c.light, x, 0.28, z);
+        for (const x of [-0.34, 0.34]) missile(x, -0.32, 0.1, 0.9, 0.11);
+      }) }),
+      medheli: () => { const h = helicopterShapes({ cloth: WHITE, dark: RED_CROSS, light: RED_CROSS }, false), low = h.body; return { ...h, body: low }; },
+      torpedo: vehicle((c) => {
+        slab([[-2, 0], [1.6, 0], [2.7, 0.8], [-2, 0.8]], 1.4, c.cloth);
+        box(1.1, 0.7, 1.1, WHITE, 0, 1.1, -0.5);
+        box(0.9, 0.3, 0.08, "#1f3440", 0, 1.2, 0.08);
+        for (const side of [-1, 1]) { tube(0.2, 2.2, DARK, side * 0.85, 0.85, 0.4); ball(0.2, RED_CROSS, side * 0.85, 0.85, 1.5); }
+        antenna(0, 1.4, -0.8, 1);
+      }),
+      flakboat: vehicle((c) => {
+        slab([[-2.6, 0], [2, 0], [3.4, 1], [-2.6, 1]], 1.9, c.cloth);
+        box(1.3, 1, 1.4, WHITE, 0, 1.5, -1.5);
+        box(1.1, 0.3, 0.08, "#1f3440", 0, 1.7, -0.78);
+        add(new THREE.CylinderGeometry(0.55, 0.2, 0.25, 12).rotateX(1), WHITE, 0, 2.4, -1.5);
+      }, (c) => {
+        add(new THREE.CylinderGeometry(0.6, 0.75, 0.5, 14), c.dark, 0, 1.3, 0.8);
+        for (const x of [-0.4, -0.15, 0.15, 0.4]) limb([x, 1.5, 0.9], [x, 2.6, 2.5], 0.07, DARK);
+      }),
+      missile: vehicle((c) => {
+        slab([[-3.4, -0.1], [2.6, -0.1], [4.3, 1.1], [-3.4, 1.1]], 2.1, c.cloth);
+        box(1.5, 1.2, 1.8, WHITE, 0, 1.7, -1.9);
+        box(1.3, 0.35, 0.08, "#1f3440", 0, 2, -0.98);
+        antenna(0.3, 2.3, -2.2, 1.5);
+      }, (c) => {
+        box(1.7, 0.6, 1.4, c.dark, 0, 1.45, 0.7);
+        for (const x of [-0.6, -0.2, 0.2, 0.6]) { limb([x, 1.6, 0.2], [x, 2.6, 1.9], 0.16, WHITE); ball(0.17, RED_CROSS, x, 2.65, 2); }
+      }),
+    });
     TROOP_SHAPES.boss = vehicle((c) => {
       for (const side of [-1, 1]) {
         box(2, 2.4, 11, "#34332f", side * 3.4, 1.2, 0);
@@ -2596,7 +2853,7 @@
         extra.arms = new THREE.Mesh(shapes.arms, paint);
         extra.arms.position.y = SHOULDER;
         model.add(extra.arms);
-        model.scale.setScalar(1.2); // a bit big, so they are easy to see on a phone
+        model.scale.setScalar(1.2 * (type.scale || 1)); // a bit big, so they are easy to see on a phone
       } else if (id === "digger") {
         extra.arm = new THREE.Mesh(shapes.arm, paint);
         extra.arm.position.set(0.35, 1.5, 0.7);
@@ -2889,7 +3146,7 @@
 
     // How much room a unit takes, and who can bump into whom. Soldiers in houses and on ladders are not counted.
     const bulk = ({ type }) => (type.kind === "man" ? 0.45 : type.size * 0.78);
-    const layerOf = (u) => (u.type.quiet ? "" : u.place.type === "air" ? "air" : u.place.type !== "ground" ? "" : u.type.kind === "sea" ? "sea" : "ground");
+    const layerOf = (u) => (u.type.quiet || u.type.plane ? "" : u.place.type === "air" ? "air" : u.place.type !== "ground" ? "" : u.type.kind === "sea" ? "sea" : "ground");
     // How easy it is to push away: buildings never move, those who stand still only a little, and soldiers are lighter than tanks.
     const lightness = (u) => (!u.type.speed || u.type.crusher ? 0 : (u.route.length ? 1 : 0.15) * (u.type.kind === "man" ? 5 : 2 / u.type.size));
 
@@ -2960,7 +3217,62 @@
       if (way.length) s.route.splice(0, 1, ...way.slice(0, -1).map((q) => step(q.x, 0, q.z, ground)), next);
     }
 
+    // Planes shoot straight ahead, but some have guns or bombs for all directions
+    function inFront(s, { x, z }) {
+      const p = s.model.position;
+      return !!s.type.round || Math.abs(turnTo(0, Math.atan2(x - p.x, z - p.z) - s.model.rotation.y, 4)) < 0.5;
+    }
+    // What a plane attacks: something good close to the place it guards
+    const GUARD = 38;
+    function preyOf(s) {
+      if (!s.type.weapon.damage || s.ammo < 1) return null;
+      const { prey } = s.group, p = s.model.position, me = postOf(s);
+      if (prey && !prey.down) return { model: { position: prey }, health: 1, house: prey };
+      let best = null, most = 0;
+      for (const f of alive(s.team.other)) {
+        const q = f.model.position, use = power(s.type, f.type.kind) * worth(f.type);
+        if (!use || f.type.quiet || f.health <= 0 || Math.hypot(q.x - s.home.x, q.z - s.home.z) > GUARD) continue;
+        if ((f.group.id === "sub" || (f.type.hidden && !s.type.flak)) && !(clock - f.shotAt < 4) && gap(me, postOf(f)) > SPOT_SUB) continue;
+        const value = (use * (f === s.hunt ? 1.5 : 1)) / (15 + Math.hypot(q.x - p.x, q.z - p.z));
+        if (value > most) { most = value; best = f; }
+      }
+      return best;
+    }
+    // Planes are always on the move. They dive at what they attack, fly past it and turn around. With nothing to attack they fly in circles.
+    function flyPlane(s, dt) {
+      const p = s.model.position, { rotation } = s.model, next = s.route[0], { speed } = s.type, storming = s.slow > clock ? 0.6 : 1;
+      let goal = null;
+      if (next) {
+        s.home = goal = { x: next.x, z: next.z };
+        s.hunt = null;
+        s.away = 0;
+        if (Math.hypot(next.x - p.x, next.z - p.z) < 10) s.route.shift();
+      } else {
+        s.home ??= { x: p.x, z: p.z };
+        if (clock > (s.lookAt || 0)) { s.lookAt = clock + 0.4 + Math.random() * 0.3; s.hunt = preyOf(s); }
+        const lost = Math.abs(p.x) > WIDTH / 2 + 12 || Math.abs(p.z) > DEPTH / 2 + 12;
+        if (lost) goal = s.home;
+        else if (s.hunt?.health > 0) {
+          const q = s.hunt.model.position, d = Math.hypot(q.x - p.x, q.z - p.z);
+          if (d < (s.type.weapon.shot === "bomb" ? 3 : 7)) s.away = clock + 26 / speed;
+          if (!(clock < s.away)) goal = q;
+        } else {
+          const side = s.n % 2 ? -1 : 1, r = Math.max(9, speed / 2), a = Math.atan2(p.x - s.home.x, p.z - s.home.z) + side * 0.7;
+          goal = { x: s.home.x + Math.sin(a) * r, z: s.home.z + Math.cos(a) * r };
+        }
+      }
+      if (goal) rotation.y = turnTo(rotation.y, Math.atan2(goal.x - p.x, goal.z - p.z), dt * 2.4);
+      const go = speed * storming * dt;
+      p.x += Math.sin(rotation.y) * go;
+      p.z += Math.cos(rotation.y) * go;
+      p.y = ease(p.y, ALT + 5, dt * 8);
+      s.place = air;
+      s.walked += go;
+      animate(s, true, dt);
+    }
+
     function moveUnit(s, dt) {
+      if (s.type.plane) return flyPlane(s, dt);
       const p = s.model.position;
       findWayAgain(s);
       let moving = false, left = dt;
@@ -3013,6 +3325,7 @@
       const p = s.model.position;
       s.aim = Math.atan2(x - p.x, z - p.z);
       s.aimedAt = clock;
+      if (s.type.plane) return inFront(s, { x, z });
       if (s.type.kind !== "man" && !s.turret) return true;
       if (s.type.kind === "man" && s.moving) return true;
       const now = s.model.rotation.y + (s.turret ? s.turret.rotation.y : 0);
@@ -3050,6 +3363,11 @@
         const speedUp = (pace - (s.wasPace ?? pace)) / Math.max(dt, 0.001);
         s.wasPace = pace;
         const rock = s.type.weapon.shot === "shell" && since < 0.5 ? Math.sin((since / 0.5) * Math.PI) * 0.07 * (1 - since) : 0, way = s.aim - rotation.y;
+        if (s.type.plane) { // planes lie on the side when they turn
+          rotation.x = 0;
+          rotation.z = ease(rotation.z, THREE.MathUtils.clamp(-turn * 0.4, -0.95, 0.95), dt * 2.5);
+          return;
+        }
         rotation.x = ease(rotation.x, flies ? pace * 0.24 : THREE.MathUtils.clamp(-speedUp * 0.035, -0.06, 0.06) - rock * Math.cos(way), dt * (flies ? 0.6 : 1.2));
         rotation.z = ease(rotation.z, flies ? THREE.MathUtils.clamp(-turn * 0.2, -0.35, 0.35) : rock * Math.sin(way), dt * (flies ? 0.8 : 1.2));
       }
@@ -3088,7 +3406,7 @@
     // A post is a place to stand and shoot from.
     function postOf(s) {
       const { x, y, z } = s.model.position, inside = s.place.type === "room" || s.place.type === "door";
-      return { x, y, z, kind: s.type.kind, range: s.type.range, house: inside ? s.place.house : null, level: s.place.level || 0, deep: s.group.id === "sub" && !(clock - s.shotAt < 4) };
+      return { x, y, z, kind: s.type.kind, range: s.type.range, house: inside ? s.place.house : null, level: s.place.level || 0, deep: (s.group.id === "sub" || s.type.hidden) && !(clock - s.shotAt < 4), plane: s.type.plane, flak: s.type.flak };
     }
     // You see further from a house.
     const rangeOf = (post) => (post.range + (post.house && post.level > 0 ? 7 : 0)) * sight;
@@ -3120,7 +3438,7 @@
 
     function canSee(a, b) {
       const far = gap(a, b);
-      if (far > rangeOf(a) || (b.deep && far > SPOT_SUB)) return false;
+      if (far > rangeOf(a) || (b.deep && !(b.plane && a.flak) && far > SPOT_SUB)) return false;
       if (a.house && a.house === b.house) return a.level === b.level;
       return !HOUSES.some((h) => insideHouse(a, b, h) > (h === a.house || h === b.house ? WINDOW : 0.05));
     }
@@ -3137,10 +3455,11 @@
       }
       return 0;
     }
-    const hitChance = (team, a, b) => team.aim * (1 - (0.35 * gap(a, b)) / rangeOf(a)) * (1 - shelter(a, b));
+    const hitChance = (team, a, b) => team.aim * (1 - (0.35 * gap(a, b)) / rangeOf(a)) * (1 - shelter(a, b)) * (b.plane && !a.flak ? DODGE : 1);
 
     // Shots and smoke
     const SHOTS = {
+      bomb: { shape: new THREE.CapsuleGeometry(0.28, 0.8, 3, 8).rotateX(Math.PI / 2), paint: new THREE.MeshBasicMaterial({ color: "#33372f" }), speed: 30 },
       bullet: { shape: new THREE.BoxGeometry(0.09, 0.09, 1.1), paint: new THREE.MeshBasicMaterial({ color: "#fff0a0" }), speed: 85 },
       shell: { shape: new THREE.BoxGeometry(0.24, 0.24, 1.1), paint: new THREE.MeshBasicMaterial({ color: "#ffb84a" }), speed: 75 },
       flame: { shape: new THREE.IcosahedronGeometry(0.38, 0), paint: new THREE.MeshBasicMaterial({ color: "#ff9a3a" }), speed: 24 },
@@ -3299,7 +3618,7 @@
       s.aim = Math.atan2(b.x - a.x, b.z - a.z);
       s.shotAt = s.aimedAt = clock;
       if (!s.moving && !s.turret && s.type.kind !== "man") s.model.rotation.y = s.aim;
-      const big = s.type.crusher, reach = big ? 8.6 : { man: 1.2, tank: 2.8, air: 1.8, base: 1.6, sea: 2.6 }[s.type.kind];
+      const big = s.type.crusher, reach = big ? 8.6 : weapon.shot === "bomb" ? 0 : { man: 1.2, tank: 2.8, air: 1.8, base: 1.6, sea: 2.6 }[s.type.kind];
       const from = new THREE.Vector3(a.x + Math.sin(s.aim) * reach, a.y + (big ? 4.8 : { air: -0.6, base: 4.8 }[s.type.kind] ?? 1.5), a.z + Math.cos(s.aim) * reach);
       const to = new THREE.Vector3(b.x, b.y + (b.kind === "air" ? 0 : 1.3), b.z);
       if (!hit) to.add(house ? new THREE.Vector3(0, Math.random() * 3 - 1.5, 0) : new THREE.Vector3(Math.random() - 0.5, Math.random() * 0.4 - 0.5, Math.random() - 0.5).multiplyScalar((foe?.type.size || 1) * 3));
@@ -3314,6 +3633,7 @@
     // The flash in front of the gun. Big guns also blow smoke forward and dust off the ground, rockets leave smoke behind, and bullets drop their shell.
     function muzzle(s, { x, y, z }, shot) {
       const fx = Math.sin(s.aim), fz = Math.cos(s.aim), few = puffs.length > MOST_PUFFS * 0.55;
+      if (shot === "bomb") return;
       if (shot === "laser") return puff(x, y, z, 0.8, "#6ff0ff", 0.12);
       puff(x, y, z, shot === "bullet" ? 0.3 : 0.75, "#fff1b0", 0.07);
       puff(x + fx * 0.35, y, z + fz * 0.35, shot === "bullet" ? 0.2 : 0.55, "#ffb53a", 0.11);
@@ -3416,7 +3736,8 @@
         // How good it would be without anything in between. The slow checks are only for those that can beat the best one so far.
         const score = power(s.type, f.type.kind) * worth(f.type) * s.team.aim * (1 - (0.35 * far) / most) * (1.3 - (0.3 * f.health) / f.type.health);
         if (score <= best || !canSee(me, post)) continue;
-        const real = score * (1 - shelter(me, post));
+        if (s.type.plane && !inFront(s, f.model.position)) continue;
+        const real = score * (1 - shelter(me, post)) * (post.plane && !s.type.flak ? DODGE : 1);
         if (real > best) { best = real; foe = f; }
       }
       if (foe) {
@@ -3511,6 +3832,7 @@
     function moveShots(dt) {
       for (const shot of shots) {
         if (shot.high) { flyShell(shot, dt); continue; }
+        if (shot.foe?.type?.plane && shot.foe.health > 0) { shot.to.copy(shot.foe.model.position); shot.mesh.lookAt(shot.to); } // follows the plane
         const { mesh, to, look, type, foe, near } = shot, d = mesh.position.distanceTo(to), { weapon } = type;
         if (weapon.shot === "rocket" && (shot.smoke -= dt) <= 0) {
           puff(mesh.position.x, mesh.position.y, mesh.position.z, 0.4, "#d9d5ca", 0.45);
@@ -3529,7 +3851,7 @@
         }
         else if (weapon.shot === "flame") puff(to.x, to.y, to.z, 1.1, Math.random() < 0.5 ? "#ffcf5a" : "#e8803a", 0.4);
         else if (weapon.shot === "laser") puff(to.x, to.y, to.z, 0.8, "#6ff0ff", 0.3);
-        else explosion(to.x, to.y, to.z, type.price > 800 && weapon.shot === "shell" ? 2 : 1.4);
+        else explosion(to.x, to.y, to.z, weapon.shot === "bomb" ? 3.2 : type.price > 800 && weapon.shot === "shell" ? 2 : 1.4);
         if (shot.then !== undefined) { shot.then?.(); continue; } // Battle Royale
         if (watching()) continue; // the host decides who gets hurt
         const power = 1 + STAR_POWER * shot.by.stars;
@@ -3603,7 +3925,7 @@
       const climbing = post.house && post.level > 0, h = post.house;
       const end = climbing ? { x: cellX(h, h.ladderAt), z: front(h) + 0.6 } : post;
       const seconds = Math.hypot(end.x - here.x, end.z - here.z) / type.speed, y = type.kind === "air" ? ALT : 0;
-      const at = (x, y, z) => ({ x, y, z, kind: type.kind, range: type.range, house: null, level: 0 });
+      const at = (x, y, z) => ({ x, y, z, kind: type.kind, range: type.range, plane: type.plane, flak: type.flak, house: null, level: 0 });
       let sum = 0;
       for (const k of [0.33, 0.67, 1]) sum += (threat(type, at(here.x + (end.x - here.x) * k, y, here.z + (end.z - here.z) * k), foes) * seconds) / 3;
       if (climbing) sum += threat(type, at(end.x, post.y / 2, end.z), foes) * (post.y / 3.2 + 2);
@@ -3621,7 +3943,7 @@
     }
 
     function placesFor(group, foes, you) {
-      const { type, units } = group, base = { kind: type.kind, range: type.range, house: null, level: 0, y: 0 };
+      const { type, units } = group, base = { kind: type.kind, range: type.range, plane: type.plane, flak: type.flak, house: null, level: 0, y: 0 };
       const options = [];
       if (type.kind === "man") {
         const close = foes.reduce((a, b) => (gap(postOf(a), postOf(units[0])) < gap(postOf(b), postOf(units[0])) ? a : b)).model.position;
@@ -3708,45 +4030,47 @@
     function robotShopping(boss, money) {
       const { team, level } = boss, mine = groupsOf(boss);
       const diggers = mine.filter((g) => g.id === "digger").length, free = noZones() ? 0 : ZONES.filter((zone) => zone.owner !== team).length;
-      if (money >= TYPES.digger.price && free && diggers < (free > 3 && mine.length > 3 ? level.diggers : 1)) {
+      if (money >= priceFor(boss, "digger") && free && diggers < (free > 3 && mine.length > 3 ? level.diggers : 1)) {
         addGroup(boss, "digger");
-        money -= TYPES.digger.price;
+        money -= priceFor(boss, "digger");
       }
       const trucks = mine.filter((g) => g.id === "truck").length, armed = troops(boss).filter((g) => g.type.weapon.ammo).length;
-      if (money >= TYPES.truck.price && armed > 3 + trucks * 4 && trucks < level.trucks) {
+      if (money >= priceFor(boss, "truck") && armed > 3 + trucks * 4 && trucks < level.trucks) {
         addGroup(boss, "truck");
-        money -= TYPES.truck.price;
+        money -= priceFor(boss, "truck");
       }
-      if (money >= TYPES.repair.price && forSale(boss, "repair") && !mine.some((g) => g.id === "repair") && mine.filter((g) => g.type.kind === "tank" && g.type.weapon.ammo).length > 2) {
+      if (money >= priceFor(boss, "repair") && forSale(boss, "repair") && !mine.some((g) => g.id === "repair") && mine.filter((g) => g.type.kind === "tank" && g.type.weapon.ammo).length > 2) {
         addGroup(boss, "repair");
-        money -= TYPES.repair.price;
+        money -= priceFor(boss, "repair");
       }
       const share = { man: 0.1, tank: 0.1, air: 0.1, base: 0.1, sea: 0.1 };
       for (const g of team.other.groups) share[g.type.kind] += g.type.worth || g.type.price;
       const total = Object.values(share).reduce((a, b) => a + b);
       for (let buys = level.buys; buys > 0 && troops(boss).length < robotGroups(); buys--) {
-        const can = Object.entries(TYPES).filter(([id, t]) => t.price <= money && t.weapon.damage && forSale(boss, id));
+        const can = Object.entries(TYPES).filter(([id, t]) => priceFor(boss, id) <= money && t.weapon.damage && forSale(boss, id));
         if (!can.length) break;
         const chance = can.map(([id, t]) => {
           const beats = Object.entries(share).reduce((sum, [kind, value]) => sum + t.weapon.vs[kind] * (value / total), 0);
+          if (t.flak) return share.air < 1 ? 0 : 0.2 + (3 * level.clever * share.air) / total; // only when there is something to shoot down
           return (0.25 + beats) ** level.clever * (id === "soldiers" ? 0.7 : t.kind === "sea" ? 0.6 : 1); // boats can not take zones
         });
         let pickAt = Math.random() * chance.reduce((a, b) => a + b);
-        const at = chance.findIndex((c) => (pickAt -= c) <= 0), id = can[Math.max(0, at)][0];
+        const at = chance.findIndex((c) => c && (pickAt -= c) <= 0), id = can[Math.max(0, at)][0];
         addGroup(boss, id);
-        money -= TYPES[id].price;
+        money -= priceFor(boss, id);
       }
       return money;
     }
 
     // ---------- Zones ----------
     // Build a FOB in a zone to own it. You need most points there while you build. It is yours until the FOB is destroyed.
-    const ZONES = MAP.zones.map(([x, z]) => ({ x, z, r: ZONE_SIZE, owner: null, fob: null, points: [0, 0] }));
+    const ZONES = [], zonePool = []; // the zones of this map, and all zones that were ever made
     const inZone = (zone, p) => Math.hypot(p.x - zone.x, p.z - zone.z) < zone.r;
     const zonesOf = (team) => ZONES.filter((zone) => zone.owner === team).length;
     const nextMoney = () => INCOME + ZONE_MONEY * zonesOf(player);
     const NOBODY = "#f4efe0";
-    for (const zone of ZONES) {
+    function makeZone() {
+      const zone = { x: 0, z: 0, r: ZONE_SIZE, owner: null, fob: null, points: [0, 0] };
       zone.paint = new THREE.MeshBasicMaterial({ color: NOBODY });
       zone.fill = new THREE.MeshBasicMaterial({ color: NOBODY, transparent: true, opacity: 0.22, depthWrite: false });
       const edge = new THREE.Mesh(new THREE.RingGeometry(zone.r - 0.35, zone.r, 48).rotateX(-Math.PI / 2), zone.paint);
@@ -3766,10 +4090,16 @@
         sign.position.set(x, 1.5, z - zone.r);
       };
       zone.show = (on) => { edge.visible = floor.visible = sign.visible = on; };
-      zone.move([zone.x, zone.z]);
       sign.renderOrder = 4;
       scene.add(edge, floor, sign);
+      zonePool.push(zone);
     }
+    function placeZones() {
+      while (zonePool.length < MAP.zones.length) makeZone();
+      ZONES.splice(0, ZONES.length, ...zonePool.slice(0, MAP.zones.length));
+      zonePool.forEach((zone, i) => { zone.show(i < ZONES.length); if (i < ZONES.length) zone.move(MAP.zones[i]); });
+    }
+    placeZones();
 
     // Changes to another map. Call newGame after it.
     function loadMap(id) {
@@ -3778,7 +4108,7 @@
       useMap(id);
       buildMap();
       buildPaths();
-      ZONES.forEach((zone, i) => zone.move(MAP.zones[i]));
+      placeZones();
     }
 
     function drawSign(zone) {
@@ -4081,13 +4411,16 @@
       if (HOUSES.some((h) => Math.abs(x - h.x) < (h.nx * CELL) / 2 + side && Math.abs(z - h.z) < (h.nz * CELL) / 2 + side)) return "noRoom";
       return ALL.some((t) => t.groups.some((g) => !g.type.speed && near(g, g.type.part ? GRID - 0.5 : 4))) ? "noRoom" : null;
     }
+    const fortsOn = () => inWaves() || (rules.kind === "points" && mode !== "tutorial");
     // Returns what is wrong, or nothing if the part was built. Parts stand in a grid if they can, so that walls fit together.
     function placePart(boss, id, x, z) {
       const type = BUILDS[id], exact = { x, z }, grid = { x: Math.round(x / GRID) * GRID, z: Math.round(z / GRID) * GRID };
-      if (!inWaves() || !PARTS.includes(id)) return "noRoom";
+      if (!fortsOn() || !PARTS.includes(id)) return "noRoom";
       if (!canPay(boss, type.price)) return "partPrice";
       const spot = partSpot(boss.team, grid) ? exact : grid, wrong = partSpot(boss.team, spot);
       if (wrong) return wrong;
+      const room = type.weapon.damage ? 18 : 6; // not right beside the enemy
+      if (!inWaves() && alive(boss.team.other).some((u) => !u.type.quiet && u.type.kind !== "air" && Math.hypot(u.model.position.x - spot.x, u.model.position.z - spot.z) < room)) return "partClose";
       pay(boss, type.price);
       putBuilding(boss, id, spot.x, spot.z);
       sound("buy");
@@ -4141,7 +4474,7 @@
     // n = which wave, rest = seconds until the next one starts, left = groups left, queue = those who have not come yet
     let wave = { n: 0, rest: 0, left: 0, since: 0, next: 0, queue: [] };
     // From which wave a troop can come
-    const WAVE_TROOPS = { soldiers: 1, bike: 2, light: 2, bazooka: 3, jeep: 3, scout: 4, mg: 4, flame: 5, heavy: 6, drone: 6, car: 7, mortar: 7, attack: 8, commando: 9, flametank: 9, rockets: 10, jet: 11, laser: 13, giant: 14, mega: 15 };
+    const WAVE_TROOPS = { soldiers: 1, bike: 2, light: 2, bazooka: 3, jeep: 3, scout: 4, mg: 4, flame: 5, heavy: 6, drone: 6, car: 7, mortar: 7, attack: 8, commando: 9, flametank: 9, rockets: 10, jet: 11, laser: 13, giant: 14, mega: 15, shield: 4, grenade: 5, buggy: 5, prop: 6, ninja: 7, carrier: 8, strike: 10, hunter: 10, jugger: 11, bomber: 12, tesla: 13, rail: 15, gunship: 16, stealth: 17 };
     const survived = () => Math.max(0, wave.rest > 0 ? wave.n : wave.n - 1);
     const waveMoney = (n) => 500 + 120 * n;
     const chief = () => rules.bossId || "boss", chiefComes = () => `${BUILDS[chief()].name.toUpperCase()} IS COMING!`;
@@ -4595,7 +4928,7 @@
     // Snow falls in the winter town, sand blows in the desert town, seagulls fly over the sea, it rains in the jungle
     // and searchlights sweep over the night city.
     const flakes = { snow: 1300, sand: 220, rain: 700 };
-    const flakePlaces = new Float32Array(1300 * 3).map((_, i) => (Math.random() - 0.5) * [WIDTH, 0, DEPTH][i % 3] + (i % 3 === 1 ? Math.random() * 34 : 0));
+    const flakePlaces = new Float32Array(1300 * 3).map((_, i) => (Math.random() - 0.5) * [WIDE, 0, DEEP][i % 3] + (i % 3 === 1 ? Math.random() * 34 : 0));
     const sky = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ map: spotPicture, transparent: true, depthWrite: false, size: 0.9 }));
     sky.geometry.setAttribute("position", new THREE.BufferAttribute(flakePlaces, 3));
     sky.frustumCulled = false;
@@ -4622,12 +4955,14 @@
         l.beam.visible = l.pool.visible = kind === "night";
         if (kind !== "night") continue;
         l.turn += dt * 0.22;
-        const x = l.x * 0.45 + Math.sin(l.turn) * 38, z = l.z * 0.4 + Math.sin(l.turn * 1.6 + 1) * 24;
+        const big = WIDTH / WIDE, x = (l.x * 0.45 + Math.sin(l.turn) * 38) * big, z = (l.z * 0.4 + Math.sin(l.turn * 1.6 + 1) * 24) * big;
+        l.beam.position.set(l.x * big, 26, l.z * big);
         l.pool.position.set(x, 0.09, z);
         l.beam.lookAt(x, 0, z);
         l.beam.scale.set(1, 1, l.beam.position.distanceTo(l.pool.position));
       }
       sky.visible = !!flakes[kind];
+      sky.scale.set(WIDTH / WIDE, 1, DEPTH / DEEP);
       for (const gull of gulls) {
         gull.visible = kind === "gulls";
         if (!gull.visible) continue;
@@ -4644,7 +4979,7 @@
       for (let i = 0; i < many * 3; i += 3) {
         flakePlaces[i] += dt * fast * (snow ? 1.2 : rain ? 2 : 9 + (i % 7));
         flakePlaces[i + 1] -= dt * (snow ? 3 + (i % 5) * 0.4 : rain ? 26 + (i % 6) : 0.15);
-        if (flakePlaces[i] > WIDTH / 2) flakePlaces[i] -= WIDTH;
+        if (flakePlaces[i] > WIDE / 2) flakePlaces[i] -= WIDE;
         if (flakePlaces[i + 1] < 0.2) flakePlaces[i + 1] += snow || rain ? 34 : 7;
       }
       sky.geometry.attributes.position.needsUpdate = true;
@@ -4957,6 +5292,13 @@
     // Coins left = coins won minus the price of everything bought. That makes it easy to join saves from two devices.
     const cleanGeneral = (id) => (["stone", "nova", "fist"].includes(id) ? id : "stone");
     const cleanClan = (c) => ({ name: typeof c?.name === "string" && NAME_PATTERN.test(c.name) ? c.name : "", from: Math.max(0, Math.floor(Number(c?.from)) || 0), time: Math.max(0, Number(c?.time) || 0) });
+    // war = what you said yes to: the other clan, when, when the war began, and all XP you got since then as [time, XP].
+    const cleanLog = (list) => (Array.isArray(list) ? list : []).filter((e) => Array.isArray(e) && Number.isSafeInteger(e[0]) && Number.isSafeInteger(e[1]) && e[0] > 0 && e[1] > 0 && e[1] < 100000).map(([t, n]) => [t, n]).sort((a, b) => a[0] - b[0]).slice(-200);
+    const cleanWar = (w) => {
+      const good = [w?.clan, w?.foe].every((name) => typeof name === "string" && NAME_PATTERN.test(name)), at = (k) => Math.max(0, Math.floor(Number(w?.[k])) || 0);
+      return good ? { clan: w.clan, foe: w.foe, time: at("time"), start: at("start"), paid: at("paid"), no: at("no"), log: cleanLog(w.log) } : { clan: "", foe: "", time: at("time"), start: 0, paid: 0, no: 0, log: [] };
+    };
+    const joinWar = (a, b) => (a.time !== b.time || a.foe !== b.foe ? newest(a, b) : { ...a, start: Math.max(a.start, b.start), paid: Math.max(a.paid, b.paid), log: [...new Map([...a.log, ...b.log].map((e) => [e.join(), e])).values()] });
     const newest = (a, b) => (!a ? b : !b ? a : a.time >= b.time ? a : b);
     const cleanItems = (list) => Object.keys(ITEMS).filter((id) => Array.isArray(list) && list.includes(id));
     const mapFor = (map, items) => (map === "city" || (ITEMS[map]?.map && items.includes(map)) ? map : "city");
@@ -4983,6 +5325,7 @@
         general: cleanGeneral(s?.general),
         myMap: s?.myMap ? cleanOwn(s.myMap) : null,
         clan: cleanClan(s?.clan),
+        war: cleanWar(s?.war),
         upgrades: cleanUpgrades(s?.upgrades),
         campaign: Math.min(99, Math.max(0, Math.floor(Number(s?.campaign)) || 0)), // how many missions in the campaign are done
         story: cleanStory(s?.story),
@@ -5299,14 +5642,14 @@
       } catch { /* no internet */ }
     }
 
-    const joinUpgrades = (a, b) => Object.fromEntries([...Object.keys(a), ...Object.keys(b)].map((id) => [id, [0, 1].map((i) => Math.max(a[id]?.[i] || 0, b[id]?.[i] || 0))]));
+    const joinUpgrades = (a, b) => Object.fromEntries([...Object.keys(a), ...Object.keys(b)].map((id) => [id, [0, 1, 2].map((i) => Math.max(a[id]?.[i] || 0, b[id]?.[i] || 0))]));
     function joinSaves(a, b) {
       const by = {};
       for (const id of new Set([...Object.keys(a.by), ...Object.keys(b.by)])) by[id] = Object.fromEntries(COUNTS.map((k) => [k, Math.max(a.by[id]?.[k] ?? 0, b.by[id]?.[k] ?? 0)]));
       const paid = { ...a.paid, ...b.paid };
       for (const id of a.owned) if (b.owned.includes(id)) paid[id] = Math.min(a.paid[id], b.paid[id]);
       const when = ({ rolls }) => Date.parse(rolls.day.replaceAll("-", "/")) || 0, rolls = when(a) === when(b) ? { day: a.rolls.day, n: Math.max(a.rolls.n, b.rolls.n) } : when(a) > when(b) ? a.rolls : b.rolls;
-      return cleanSave({ ...joinDays(a, b), general: a.general, myMap: newest(a.myMap, b.myMap), clan: newest(a.clan, b.clan), upgrades: joinUpgrades(a.upgrades, b.upgrades), campaign: Math.max(a.campaign, b.campaign), story: joinStory(a.story, b.story), waves: Math.max(a.waves, b.waves), top: a.top.time > b.top.time ? a.top : b.top, by, paid, rolls, owned: [...a.owned, ...b.owned], skin: a.skin !== "blue" ? a.skin : b.skin, items: [...a.items, ...b.items], map: a.map !== "city" ? a.map : b.map });
+      return cleanSave({ ...joinDays(a, b), general: a.general, myMap: newest(a.myMap, b.myMap), clan: newest(a.clan, b.clan), war: joinWar(a.war, b.war), upgrades: joinUpgrades(a.upgrades, b.upgrades), campaign: Math.max(a.campaign, b.campaign), story: joinStory(a.story, b.story), waves: Math.max(a.waves, b.waves), top: a.top.time > b.top.time ? a.top : b.top, by, paid, rolls, owned: [...a.owned, ...b.owned], skin: a.skin !== "blue" ? a.skin : b.skin, items: [...a.items, ...b.items], map: a.map !== "city" ? a.map : b.map });
     }
     // A save written by version 9 has only sums. What it got from newer devices is taken away, so that nothing counts twice.
     const SENT_KEY = "commandArmySent:"; // set when wins counted by device have been on the server
@@ -5345,6 +5688,7 @@
       change(save);
       const won = Object.fromEntries(COUNTS.map((k) => [k, save[k] - before[k]]));
       if (COUNTS.some((k) => won[k])) addWon(save, won);
+      if (won.xp > 0) fightWar(won.xp);
       keepSave();
       syncSave();
     }
@@ -5387,6 +5731,7 @@
 
     // [noise or tone, from pitch, to pitch, seconds, how loud, shortest time between two]
     const SOUNDS = {
+      bomb: ["sine", 1100, 380, 0.7, 0.12, 0.35],
       bullet: ["noise", 3200, 900, 0.07, 0.35, 0.07], shell: ["noise", 900, 120, 0.3, 0.9, 0.09], rocket: ["noise", 600, 2200, 0.35, 0.4, 0.12],
       flame: ["noise", 700, 400, 0.25, 0.25, 0.15], laser: ["sawtooth", 1500, 250, 0.16, 0.2, 0.08], boom: ["noise", 480, 50, 0.6, 1.1, 0.1],
       buy: ["triangle", 520, 780, 0.12, 0.4, 0.05], money: ["triangle", 780, 1170, 0.22, 0.4, 0.5], good: ["triangle", 440, 880, 0.4, 0.5, 0.3], bad: ["triangle", 440, 190, 0.45, 0.5, 0.3],
@@ -5449,6 +5794,7 @@
       $("dare").textContent = username ? "Challenge a player" : "Challenge a player (log in first)";
       $("new-code").hidden = !username;
       $("log").textContent = username ? "Log out" : "Log in";
+      showWarNews();
       $("teach").className = store.get("commandArmyTaught") ? "" : "yes"; // easy to find the first time
       const level = levelOf(save.xp), from = xpFor(level), to = xpFor(level + 1);
       $("xp").firstChild.style.width = `${((save.xp - from) / (to - from)) * 100}%`;
@@ -5512,24 +5858,24 @@
     }
     // ---- Upgrades ----
     function showUpgrades() {
-      $("upgrade-coins").textContent = `You have ${number(coins())} coins. Every step gives 10% more. Upgrades work against robots and in waves, but not against other players. That keeps it fair.`;
+      $("upgrade-coins").textContent = `You have ${number(coins())} coins. Every step gives 10% better shots or health, or makes the troop 5% cheaper in the match. Upgrades work against robots and in waves, but not against other players. That keeps it fair.`;
       const mine = Object.keys(TYPES).filter((id) => !ITEMS[id] || save.items.includes(id));
       $("upgrade-list").replaceChildren(...mine.map((id) => {
-        const row = document.createElement("div"), image = document.createElement("img"), title = document.createElement("b"), steps = save.upgrades[id] || [0, 0];
+        const row = document.createElement("div"), image = document.createElement("img"), title = document.createElement("b"), steps = save.upgrades[id] || [0, 0, 0];
         row.className = "up";
         image.src = TYPES[id].picture;
         image.alt = "";
         title.textContent = TYPES[id].name;
-        row.append(image, title, ...["Shots", "Health"].map((name, i) => {
+        row.append(image, title, ...["Shots", "Health", "Price"].map((name, i) => {
           const button = document.createElement("button"), dots = document.createElement("i"), price = document.createElement("small"), full = steps[i] >= MOST_UPGRADES, unarmed = !i && !TYPES[id].weapon.damage;
           button.type = "button";
           button.dataset.up = `${id}:${i}`;
           button.disabled = full || unarmed || coins() < upgradePrice(steps[i]);
           dots.textContent = "●".repeat(steps[i]) + "○".repeat(MOST_UPGRADES - steps[i]);
           price.textContent = unarmed ? "No gun" : full ? "Full!" : `${number(upgradePrice(steps[i]))} coins`;
-          button.append(name, dots, price);
+          button.append(i === 2 ? dollars(priceFor({ boost: save.upgrades }, id)) : name, dots, price);
           button.addEventListener("click", () => {
-            const now = save.upgrades[id] || [0, 0];
+            const now = save.upgrades[id] || [0, 0, 0];
             if (now[i] >= MOST_UPGRADES || coins() < upgradePrice(now[i])) return showUpgrades();
             changeSave((s) => { s.upgrades = { ...s.upgrades, [id]: now.map((n, k) => (k === i ? n + 1 : n)) }; });
             sound("buy");
@@ -5936,6 +6282,7 @@
         boss.robot = !!card?.robot && mode !== "guest";
         if (!card) return;
         boss.name = card.name || "";
+        boss.clan = card.clan || "";
         boss.items = card.items || [];
         boss.general = card.general || Object.keys(GENERALS)[Math.floor(Math.random() * 3)];
         boss.boost = i > 1 || cards.slice(2).some((c) => c && !c.robot) ? {} : card.up || {};
@@ -5971,7 +6318,7 @@
       if (kind === "tutorial") return startTeaching();
       if (kind !== "robot") {
         running = true;
-        toast(inWaves() ? `You and ${MATE.name} defend the base together!` : duo ? `You and ${MATE.name} against ${foeName}!` : `You're up against ${foeName}, level ${foe.foeLevel}!`);
+        toast(rules === WAR_RULES ? `CLAN WAR! You against ${foeName} from ${FOE.clan}. First to 1,000 points wins!` : inWaves() ? `You and ${MATE.name} defend the base together!` : duo ? `You and ${MATE.name} against ${foeName}!` : `You're up against ${foeName}, level ${foe.foeLevel}!`);
         robotsBuy();
       }
       if (story) {
@@ -5998,24 +6345,27 @@
       $("shop").hidden = true;
       $("sound").hidden = $("quit").hidden = true;
       if (task || inWaves()) return finishMission(won, why, left, was, time);
-      const xp = won ? winXp(player.score, enemy.score) : left || clock < LOSS_TIME ? 0 : lossXp(player.score), before = levelOf(save.xp);
+      const part = WIN_POINTS / rules.goal, [mine, theirs] = [player.score, enemy.score].map((n) => Math.floor(n * part)), times = rules === WAR_RULES ? 3 : 1;
+      const xp = times * (won ? winXp(mine, theirs) : left || clock < LOSS_TIME ? 0 : lossXp(mine)), before = levelOf(save.xp);
       if (xp) changeSave((s) => {
         s.xp += xp;
         if (won) { s.wins += 1; s.earned += WIN_COINS; }
       });
+      const beaten = won && xp && (was === "host" || was === "guest") && save.war.foe && [FOE, FOE2].some((boss) => boss.on && !boss.robot && nameKey(boss.clan || "") === nameKey(save.war.foe));
+      if (beaten) changeSave(() => fightWar(WAR_BONUS));
       if (was !== "tutorial" && xp) {
         count("match", 1);
-        count("score", player.score);
+        count("score", mine);
         if (won) {
           count("win", 1);
           if (was !== "robot" || hard) count("hard", 1);
           if (duo) count("duo", 1);
-          if (player.score - enemy.score >= 40) count("lead", 1);
+          if (mine - theirs >= 40) count("lead", 1);
         }
         flushStats();
         syncSave();
       }
-      const level = levelOf(save.xp), news = level > before ? `You reached level ${level}! ` : "";
+      const level = levelOf(save.xp), news = `${level > before ? `You reached level ${level}! ` : ""}${beaten ? `You beat someone from ${save.war.foe}: ${WAR_BONUS} extra war points! ` : ""}`;
       result(won ? "You won!" : "You lost!", `${news}${why}The score was ${player.score} – ${enemy.score}. ${won ? `You got ${WIN_COINS} coins and ${xp} XP. ` : xp ? `You got ${xp} XP. ` : ""}The match took ${time} and you beat ${beatenBy(ME)} enemies.${newPrizes ? ` Missions gave you ${number(newPrizes)} coins!` : ""}`);
       newPrizes = 0;
     }
@@ -6541,7 +6891,7 @@
         return;
       }
       if (story) {
-        if (!troops(ME).length && ME.purse >= CHEAPEST) needTroops();
+        if (!troops(ME).length && ME.purse >= cheapest()) needTroops();
         if (rules.zones && !troops(FOE).length) FOE.purse = robotShopping(FOE, FOE.purse);
         return;
       }
@@ -6553,7 +6903,7 @@
         if (Math.max(player.score, enemy.score) >= rules.goal && player.score !== enemy.score) return finish(player.score > enemy.score);
       }
       if (clock < 3) return;
-      if (!troops(ME).length && ME.purse >= CHEAPEST) needTroops();
+      if (!troops(ME).length && ME.purse >= cheapest()) needTroops();
       for (const boss of robots()) if (!troops(boss).length) boss.purse = robotShopping(boss, boss.purse);
     }
     function needTroops() {
@@ -6671,7 +7021,7 @@
       power: "Your general isn't ready yet.",
       busy: "The digger is already building.", noZone: "Drive the digger to a zone first.", mine: "The zone is already yours.", theirs: "Destroy the enemy's FOB first.",
       taken: "Someone is already building here.", few: "You need the most troops in the zone.", fobPrice: `A FOB costs ${dollars(BUILDS.fob.price)}.`,
-      unsafe: "That house is about to fall!", postPrice: `An outpost costs ${dollars(BUILDS.outpost.price)}.`, noRoom: "There is no room here.", partFar: "The enemy comes in there. Build a bit closer to you.", partTree: "You can't build on trees.", partPrice: "You can't afford it yet.", full: "Not everyone fits on that floor.",
+      unsafe: "That house is about to fall!", postPrice: `An outpost costs ${dollars(BUILDS.outpost.price)}.`, noRoom: "There is no room here.", partFar: "The enemy comes in there. Build a bit closer to you.", partTree: "You can't build on trees.", partClose: "Too close to the enemy.", partPrice: "You can't afford it yet.", full: "Not everyone fits on that floor.",
     };
     const keysOf = (groups) => groups.map((g) => g.key);
     function order(what) {
@@ -6682,8 +7032,8 @@
     // Does what a boss tells its troops. The order may come from another computer, so check everything. Returns what went wrong.
     function obey(boss, { does, keys, x, z, rock, house, level, id }) {
       if (does === "buy") {
-        if (!forSale(boss, id) || !canPay(boss, TYPES[id].price)) return;
-        pay(boss, TYPES[id].price);
+        if (!forSale(boss, id) || !canPay(boss, priceFor(boss, id))) return;
+        pay(boss, priceFor(boss, id));
         return void addGroup(boss, id);
       }
       if (does === "place" && Number.isFinite(x) && Number.isFinite(z)) return placePart(boss, id, x, z);
@@ -6795,8 +7145,8 @@
         });
       } catch { $("search-note").textContent = closed ? "Couldn't reach the server." : "Couldn't reach other players. You'll play against a robot."; }
     }
-    const card = () => ({ ...(net?.own ? { own: net.own } : {}), name: username, skin: save.skin, items: save.items, up: save.upgrades, general: save.general, map: net?.map || save.map, level: myLevel() }); // the host decides the map, but a challenge is on the map of the one who asked
-    const readCard = (m) => ({ own: m.own ? cleanOwn(m.own) : null, name: NAME_PATTERN.test(m.name) ? m.name : "Someone", skin: Object.hasOwn(SKINS, m.skin) ? m.skin : "blue", items: cleanItems(m.items), up: cleanUpgrades(m.up), general: cleanGeneral(m.general), map: Object.hasOwn(MAPS, m.map) ? m.map : "city", level: cleanLevel(m.level) });
+    const card = () => ({ ...(net?.own ? { own: net.own } : {}), name: username, skin: save.skin, items: save.items, up: save.upgrades, clan: save.clan.name, war: warFoe(), general: save.general, map: net?.map || save.map, level: myLevel() }); // the host decides the map, but a challenge is on the map of the one who asked
+    const readCard = (m) => ({ own: m.own ? cleanOwn(m.own) : null, name: NAME_PATTERN.test(m.name) ? m.name : "Someone", skin: Object.hasOwn(SKINS, m.skin) ? m.skin : "blue", items: cleanItems(m.items), up: cleanUpgrades(m.up), clan: NAME_PATTERN.test(m.clan) ? m.clan : "", war: NAME_PATTERN.test(m.war) ? m.war : "", general: cleanGeneral(m.general), map: Object.hasOwn(MAPS, m.map) ? m.map : "city", level: cleanLevel(m.level) });
     const askFoe = (me) => { if (me.state === "ask") send({ type: "ask", ...card() }); };
 
     function meet(me, { id, version, level }) {
@@ -6813,11 +7163,11 @@
         hangUp();
         return backToDare(message.why === "busy" ? `${who} is busy right now.` : `${who} doesn't want to play right now.`);
       }
-      if (type === "ask" && me.state === "play" && mode === "guest" && from === me.foe) return send({ type: "yes", ...card() }); // the first yes got lost
+      if (type === "ask" && me.state === "play" && mode === "guest" && from === me.foe) return send({ type: "yes", big: rules === WAR_RULES, ...card() }); // the first yes got lost
       if (type === "ask" && me.state === "search" && typeof from === "string" && /^[0-9a-f]{16}$/.test(from)) {
         me.foe = from;
         begin(me, "guest", message);
-        return send({ type: "yes", ...card() });
+        return send({ type: "yes", big: rules === WAR_RULES, ...card() });
       }
       const guest = me.guests?.get(from);
       if (!guest && (me.guests || from !== me.foe)) return;
@@ -6861,8 +7211,10 @@
       const foe = readCard(message);
       const own = me.dare || me.own ? me.own : null;
       if (own) useOwn(own);
-      startMatch(kind, { ...foe, map: own ? "custom" : kind === "host" ? me.map || save.map : foe.map, foeLevel: foe.level });
+      startMatch(kind, { ...foe, map: own ? "custom" : kind === "host" ? me.map || save.map : foe.map, foeLevel: foe.level, ...(kind === "host" && message.big === true ? { rules: WAR_RULES, map: warMap(me.map || save.map) } : kind === "guest" && isBig(me, foe) ? { rules: WAR_RULES, map: warMap(foe.map) } : {}) });
     }
+    // Are these two from clans that are at war with each other? The guest decides, and says so in the "yes".
+    const isBig = (me, foe) => !me.own && !foe.own && !!foe.clan && !!foe.war && !!save.clan.name && same(foe.war, save.clan.name) && same(warFoe(), foe.clan);
 
     // Once a second: is the other one still there?
     function watch(me) {
@@ -7085,13 +7437,14 @@
         if (line !== me) return client.end();
         me.client = client;
         const mine = `${ARMY}call/${nameKey(me.name)}`;
-        client.on("connect", () => { client.subscribe([mine, `${ARMY}line/${me.id}`]); postTop(); });
+        client.on("connect", () => { client.subscribe([mine, `${ARMY}line/${me.id}`]); hearWar(); postTop(); });
         client.on("message", (topic, data) => {
           if (line !== me) return;
           let message;
           try { message = JSON.parse(data.toString()); } catch { return; }
           if (!message || typeof message !== "object") return;
-          if (topic === mine) called(message);
+          if (topic.startsWith(`${ARMY}war/`)) heardWar(topic, message);
+          else if (topic === mine) called(message);
           else answered(message);
         });
       } catch { /* no internet: nobody can challenge you */ }
@@ -7224,7 +7577,7 @@
     const ROYALE_WAIT = 25, ROYALE_HOLD = 20, ROYALE_SHRINK = 150, ROYALE_BIG = 118, ROYALE_SMALL = 7, ROYALE_END = 195;
     const SQUAD_HEALTH = 480, SQUAD_POWER = 62, EYE = 2.15, ROYALE_MAPS = ["city", "winter", "jungle", "night"], ROYALE_NAMES = { 1: "1st", 2: "2nd", 3: "3rd", 4: "4th" };
     const ROYALE_PRIZES = { 1: [150, 120], 2: [60, 60], 3: [30, 30], 4: [10, 15] }; // coins and XP
-    const royaleTroops = () => Object.keys(TYPES).filter((id) => TYPES[id].kind === "man" && TYPES[id].weapon.damage > 0 && !TYPES[id].heals);
+    const royaleTroops = () => Object.keys(TYPES).filter((id) => TYPES[id].kind === "man" && TYPES[id].weapon.damage > 0 && !TYPES[id].heals && !TYPES[id].flak);
     let royale = null, royaleTroop = store.get("commandArmyRoyale") || "soldiers";
     const held = new Set(); // keys that are pressed
     const stick = { id: null, x: 0, y: 0, dx: 0, dy: 0 }, looker = { id: null, x: 0, y: 0 }, trigger = { id: null, mouse: false };
@@ -7864,8 +8217,8 @@
     const ownTall = () => innerWidth < innerHeight; // on a phone held upright the map is turned
     function drawOwn() {
       const c = $("own-canvas"), tall = ownTall(), g = c.getContext("2d"), map = ownMap(own), k = 5;
-      c.width = (tall ? DEPTH : WIDTH) * k;
-      c.height = (tall ? WIDTH : DEPTH) * k;
+      c.width = (tall ? DEEP : WIDE) * k;
+      c.height = (tall ? WIDE : DEEP) * k;
       g.fillStyle = map.look.ground;
       g.fillRect(0, 0, c.width, c.height);
       g.translate(c.width / 2, c.height / 2);
@@ -7877,7 +8230,7 @@
       g.lineWidth = 3.6;
       for (const road of roads) { g.beginPath(); road.forEach((p) => g.lineTo(...p)); g.stroke(); }
       g.fillStyle = "rgba(255,255,255,0.18)";
-      for (const side of [-1, 1]) g.fillRect(-WIDTH / 2, side > 0 ? DEPTH / 2 - 14 : -DEPTH / 2, WIDTH, 14);
+      for (const side of [-1, 1]) g.fillRect(-WIDE / 2, side > 0 ? DEEP / 2 - 14 : -DEEP / 2, WIDE, 14);
       g.lineWidth = 0.8;
       for (const [i, [x, z]] of map.zones.entries()) { g.strokeStyle = "#fff"; g.fillStyle = i ? "rgba(255,228,92,0.35)" : "rgba(255,255,255,0.3)"; g.beginPath(); g.arc(x, z, ZONE_SIZE, 0, 7); g.fill(); g.stroke(); }
       for (const h of map.houses) {
@@ -7924,8 +8277,8 @@
     // Where on the map is this finger?
     function ownSpot(e) {
       const box = $("own-canvas").getBoundingClientRect(), a = (e.clientX - box.left) / box.width - 0.5, b = (e.clientY - box.top) / box.height - 0.5;
-      const [x, z] = ownTall() ? [-b * WIDTH, a * DEPTH] : [a * WIDTH, b * DEPTH], within = (v, most) => Math.round(THREE.MathUtils.clamp(v, -most, most));
-      return { x: within(x, WIDTH / 2), z: within(z, DEPTH / 2) };
+      const [x, z] = ownTall() ? [-b * WIDE, a * DEEP] : [a * WIDE, b * DEEP], within = (v, most) => Math.round(THREE.MathUtils.clamp(v, -most, most));
+      return { x: within(x, WIDE / 2), z: within(z, DEEP / 2) };
     }
     const ownNear = (list, { x, z }) => own[list].flatMap((item, i) => [1, -1].map((side) => ({ i, side, list, d: list === "roads" ? roadGap(item.map((v) => v * side), x, z) : Math.hypot(item[0] * side - x, item[1] * side - z) }))).sort((a, b) => a.d - b.d)[0];
     function roadGap([ax, az, bx, bz], x, z) {
@@ -7948,7 +8301,7 @@
       }
       const list = ownTool.startsWith("house") ? "houses" : ownTool === "rock" ? "rocks" : "trees", item = list === "houses" ? [x, z, Number(ownTool.at(-1))] : [x, z];
       if (own[list].length >= OWN_MOST[list]) return ownNote(`You can have ${OWN_MOST[list] * 2} ${list} at most.`);
-      if (!ownFits(own, list, item)) return ownNote(Math.abs(z) > DEPTH / 2 - 14 ? "The armies start here, so it has to be empty." : "Too close to something else. Tanks must be able to pass.");
+      if (!ownFits(own, list, item)) return ownNote(Math.abs(z) > DEEP / 2 - 14 ? "The armies start here, so it has to be empty." : "Too close to something else. Tanks must be able to pass.");
       own[list].push(item);
       ownChanged();
     }
@@ -8059,29 +8412,197 @@
     const goodMember = (e, clan, key) => NAME_PATTERN.test(e?.name) && nameKey(e.name) === key && NAME_PATTERN.test(e.clan) && encodeURIComponent(nameKey(e.clan)) === clan && Number.isSafeInteger(e.points) && e.points >= 0 && typeof e.pub === "string" && e.pub.length < 200;
     // Returns the best clans, with their members. Only lines with the right signature count.
     async function readClans() {
-      const client = await connect({ reconnectPeriod: 0 }), entries = new Map(), records = new Map();
+      const client = await connect({ reconnectPeriod: 0 }), entries = new Map(), records = new Map(), votes = new Map(), own = save.clan.name && encodeURIComponent(nameKey(save.clan.name));
       try {
         client.on("message", (topic, data) => {
-          const [kind, a, b] = topic.slice(ARMY.length).split("/");
+          const [kind, a, b, c] = topic.slice(ARMY.length).split("/");
           let value;
           try { value = JSON.parse(data.toString()); } catch { return; }
           if (kind === "clan" && entries.size < 3000 && goodMember(value, a, b) && !(entries.get(b)?.time > value.time)) entries.set(b, value); // you can only be in one clan
+          if (kind === "war" && votes.size < 1000 && goodVote(value, a, b, c)) votes.set(topic, value);
           if (kind === "account" && goodRecord(value)) records.set(a, value);
         });
         await new Promise((ready, fail) => { client.on("connect", ready); client.on("error", fail); setTimeout(() => fail(new Error("too slow")), 10000); });
-        client.subscribe(`${ARMY}clan/+/+`);
+        client.subscribe([`${ARMY}clan/+/+`, ...(own ? warTopics(own) : [])]);
         await pause(1500);
         const clans = new Map();
         for (const e of entries.values()) clans.set(nameKey(e.clan), [...(clans.get(nameKey(e.clan)) || []), e]);
         const sum = (list) => list.reduce((n, e) => n + e.points, 0), mine = nameKey(save.clan.name);
-        const best = [...clans].sort((a, b) => sum(b[1]) - sum(a[1])).filter(([key], i) => i < 12 || key === mine), names = best.flatMap(([, list]) => list).slice(0, 200);
-        if (names.length) client.subscribe(names.map((e) => accountTopic(e.name)));
+        const close = new Set([mine, ...[...votes.values()].flatMap((v) => [nameKey(v.clan), nameKey(v.foe)])]); // your clan, and those it may fight
+        const best = [...clans].sort((a, b) => close.has(b[0]) - close.has(a[0]) || sum(b[1]) - sum(a[1])).filter(([key], i) => i < 12 || close.has(key)), names = [...best.flatMap(([, list]) => list).slice(0, 200), ...votes.values()].slice(0, 400);
+        if (names.length) client.subscribe([...new Set(names.map((e) => accountTopic(e.name)))]);
         await pause(names.length ? 1300 : 0);
         const real = new Set();
-        await Promise.all(names.map(async (e) => { if (records.get(nameKey(e.name))?.pub === e.pub && (await isSigned(e, clanText(e), e.sign))) real.add(e); }));
-        return best.map(([key, list]) => { const members = list.filter((e) => real.has(e)).sort((a, b) => b.points - a.points); return { key, name: members[0]?.clan, members, points: sum(members) }; }).filter((c) => c.members.length).sort((a, b) => b.points - a.points);
+        await Promise.all(names.map(async (e) => { if (records.get(nameKey(e.name))?.pub === e.pub && (await isSigned(e, (e.say ? voteText : clanText)(e), e.sign))) real.add(e); }));
+        const list = best.map(([key, list]) => { const members = list.filter((e) => real.has(e)).sort((a, b) => b.points - a.points); return { key, name: members[0]?.clan, members, points: sum(members) }; }).filter((c) => c.members.length).sort((a, b) => b.points - a.points);
+        return { list, votes: [...votes.values()].filter((v) => real.has(v)), all: new Map([...clans].map(([key, [e]]) => [key, e.clan])) };
       } finally { client.end(); }
     }
+
+    // ---------- Clan wars ----------
+    // Everyone says yes or no with a signed line on the server: war/<clan>/<the other clan>/<name>. There is nobody who decides on the server,
+    // so every page works out the same thing from those lines. A war starts when everyone in both clans has said yes, and a "no" stops it:
+    // then everyone has to say yes again. After a war both clans rest for a day, so that everyone has time to see how it went.
+    const DAY = 86400000, WAR_TIME = 2 * DAY, WAR_REST = DAY, WAR_ASK = 7 * DAY, WAR_BONUS = 200, WAR_WIN = 3000, WAR_LOSS = 500;
+    const same = (a, b) => nameKey(a) === nameKey(b);
+    const lastNo = (votes) => Math.max(0, ...votes.map((v) => (v.say === "no" ? v.time : v.no))); // a yes remembers the no before it, so that it is not forgotten when that player says yes
+    const warTopics = (own) => [`${ARMY}war/${own}/+/+`, `${ARMY}war/+/${own}/+`];
+    const voteTopic = (clan, foe) => `${ARMY}war/${encodeURIComponent(nameKey(clan))}/${encodeURIComponent(nameKey(foe))}/${nameKey(username)}`;
+    const voteText = (v) => ["war", nameKey(v.clan), nameKey(v.foe), nameKey(v.name), v.say, v.time, v.start, v.no, v.log.join(";")].join(":");
+    const goodVote = (v, a, b, key) => [v?.name, v?.clan, v?.foe].every((name) => typeof name === "string" && NAME_PATTERN.test(name)) && nameKey(v.name) === key && encodeURIComponent(nameKey(v.clan)) === a && encodeURIComponent(nameKey(v.foe)) === b &&
+      ["yes", "no"].includes(v.say) && Number.isSafeInteger(v.time) && v.time < Date.now() + 300000 && Number.isSafeInteger(v.start) && Number.isSafeInteger(v.no) && v.no <= v.time && Array.isArray(v.log) && v.log.length <= 200 && cleanLog(v.log).length === v.log.length && typeof v.pub === "string" && v.pub.length < 200;
+    const myWar = () => (save.war.foe && save.clan.name && same(save.war.clan, save.clan.name) ? save.war : null);
+    // The clan you are at war with right now. If your page has not worked it out yet, it is enough that someone in the other clan says that the war has begun.
+    function warFoe() {
+      const w = myWar();
+      if (!w) return "";
+      const start = w.start || Math.max(0, ...[...warCalls.values()].filter((v) => same(v.clan, w.foe) && v.say === "yes" && v.start >= w.time).map((v) => v.start));
+      return start && Date.now() < start + WAR_TIME ? w.foe : "";
+    }
+    const warOn = (w) => !!w?.start && Date.now() < w.start + WAR_TIME;
+    function fightWar(points) {
+      const w = myWar();
+      if (w && (!w.start || warOn(w))) w.log = [...w.log, [Date.now(), points]].slice(-200);
+    }
+    let warSent = "";
+    async function sendVote(vote) {
+      const mine = account;
+      if (!mine || !line?.client?.connected) return false;
+      const entry = { ...vote, name: username, pub: mine.record.pub };
+      entry.sign = await sign(mine, voteText(entry));
+      if (mine !== account || !line?.client?.connected) return false;
+      line.client.publish(voteTopic(entry.clan, entry.foe), JSON.stringify(entry), { retain: true, qos: 1 });
+      return true;
+    }
+    async function postWar() {
+      const w = myWar();
+      if (!w) return;
+      const { clan, foe, time, start, no, log } = w, now = JSON.stringify([username, clan, foe, time, start, no, log]);
+      if (now === warSent) return;
+      if (await sendVote({ clan, foe, say: "yes", time, start, no, log })) warSent = now;
+    }
+    // Works out how it stands between your clan and another one. Null = nobody wants a war.
+    function warWith(foe, { list, votes }) {
+      const now = Date.now(), keys = [nameKey(save.clan.name), foe], all = keys.map((key, i) => votes.filter((v) => same(v.clan, key) && same(v.foe, keys[1 - i])));
+      const over = (v) => v.start && v.start + WAR_TIME + WAR_REST < now, last = Math.max(0, ...all.flat().filter(over).map((v) => v.start + WAR_TIME));
+      const live = all.map((side) => side.filter((v) => v.time > last && !over(v))), began = live.map((side) => Math.min(...side.filter((v) => v.start).map((v) => v.start)));
+      const name = votes.flatMap((v) => (same(v.clan, foe) ? [v.clan] : same(v.foe, foe) ? [v.foe] : []))[0] || foe;
+      let start = began.every(Number.isFinite) ? Math.max(...began) : 0, sides;
+      if (!start) {
+        const no = lastNo(live.flat()), yes = live.map((side) => side.filter((v) => v.say === "yes" && v.time > no && v.time > now - WAR_ASK));
+        if (!yes.flat().length) return null;
+        sides = keys.map((key, i) => { const members = list.find((c) => c.key === key)?.members || []; return { members, waiting: members.filter((m) => !yes[i].some((v) => same(v.name, m.name))) }; });
+        if (sides.some((s) => !s.members.length || s.waiting.length)) return { foe, name, start: 0, sides, said: yes[0].some((v) => same(v.name, username)) };
+        start = Math.max(...yes.flat().map((v) => v.time));
+      }
+      const end = start + WAR_TIME;
+      sides = live.map((side) => {
+        const fighters = side.filter((v) => v.say === "yes" && v.time <= start).map((v) => ({ name: v.name, points: v.log.reduce((sum, [t, n]) => sum + (t >= start && t <= end && t < now + 300000 ? n : 0), 0) })).sort((a, b) => b.points - a.points);
+        return { fighters, points: Math.round(fighters.reduce((sum, f) => sum + f.points, 0) / Math.max(1, fighters.length)) };
+      });
+      return { foe, name, start, end, sides, over: now >= end };
+    }
+    function warsNow(data) {
+      const foes = new Set(data.votes.map((v) => nameKey(same(v.clan, save.clan.name) ? v.foe : v.clan)));
+      foes.delete(nameKey(save.clan.name));
+      return [...foes].map((foe) => warWith(foe, data)).filter(Boolean).sort((a, b) => b.start - a.start);
+    }
+    // When the war has begun your line says so, and when it is over you get your coins, once.
+    function tendWar(wars) {
+      const w = myWar(), war = w && wars.find((x) => x.start && same(x.foe, w.foe) && w.time <= x.start);
+      if (!war) return;
+      if (w.start !== war.start) changeSave((s) => { s.war.start = war.start; });
+      postWar();
+      if (!war.over || myWar().paid || !war.sides[0].fighters.some((f) => same(f.name, username) && f.points)) return;
+      changeSave((s) => { s.war.paid = war.start; s.earned += war.sides[0].points > war.sides[1].points ? WAR_WIN : WAR_LOSS; });
+    }
+    async function sayWar(answer, foe) {
+      const clan = save.clan.name, old = myWar(), no = lastNo([...warCalls.values()].filter((v) => same(v.clan, foe) || same(v.foe, foe))), time = Math.max(Date.now(), no + 1);
+      $("clan-note").textContent = "Sending …";
+      if (!line?.client?.connected) return void ($("clan-note").textContent = "Couldn't reach the server. Try again.");
+      $("clan-wars").replaceChildren(); // no more answers until this one is sent
+      $("war-ask").hidden = true;
+      if (old && !same(old.foe, foe) && !old.start) line.client.publish(voteTopic(clan, old.foe), "", { retain: true, qos: 1 }); // you can only want one war at a time
+      if (answer === "yes") {
+        changeSave((s) => { s.war = { clan, foe, time, start: 0, paid: 0, no, log: [] }; });
+        await postWar();
+      } else {
+        store.set(`commandArmyNo:${nameKey(username)}:${nameKey(foe)}`, String(time));
+        if (old && same(old.foe, foe)) changeSave((s) => { s.war = cleanWar({ time }); });
+        await sendVote({ clan, foe, say: "no", time, start: 0, no, log: [] });
+      }
+      await pause(500);
+      showWarNews();
+      showClan(answer === "yes" ? "You said yes!" : "You said no. There is no war.");
+    }
+    const left = (ms) => { const hours = Math.max(1, Math.ceil(ms / 3600000)); return hours < 24 ? `${hours} ${hours === 1 ? "hour" : "hours"}` : `${Math.floor(hours / 24)} d ${hours % 24} h`; };
+    function showWars(wars) {
+      const make = (tag, text) => { const e = document.createElement(tag); e.textContent = text; return e; }, busy = wars.some((w) => w.start);
+      $("clan-wars").replaceChildren(...wars.filter((w) => w.start || !busy).slice(0, 4).map((w) => {
+        const card = make("div", ""), [us, them] = w.sides;
+        card.className = "war";
+        if (!w.start) {
+          const waiting = [...us.waiting, ...them.waiting].map((m) => m.name), count = us.members.length + them.members.length, tools = make("div", ""), no = make("button", "No");
+          card.append(make("b", `War against ${w.name}?`), make("span", `Everyone in both clans has to say yes. ${count - waiting.length} of ${count} have.`));
+          if (waiting.length) card.append(make("span", `Waiting for ${waiting.slice(0, 8).join(", ")}${waiting.length > 8 ? ` and ${waiting.length - 8} more` : ""}.`));
+          tools.className = "tools";
+          no.type = "button";
+          no.addEventListener("click", () => sayWar("no", w.name));
+          if (!w.said) { const yes = make("button", "Yes, war!"); yes.type = "button"; yes.className = "yes"; yes.addEventListener("click", () => sayWar("yes", w.name)); tools.append(yes); }
+          tools.append(no);
+          card.append(tools);
+          return card;
+        }
+        const won = us.points - them.points, me = us.fighters.find((f) => same(f.name, username));
+        card.append(make("b", !w.over ? `WAR against ${w.name}!` : won > 0 ? `You won the war against ${w.name}!` : won < 0 ? `${w.name} won the war.` : `The war against ${w.name} was a draw.`), make("strong", `${number(us.points)} – ${number(them.points)}`));
+        card.append(make("span", w.over ? (me?.points ? `You got ${number(won > 0 ? WAR_WIN : WAR_LOSS)} coins.` : "You need to get points in the war to win coins.") : `Points per player. ${left(w.end - Date.now())} left. ${me ? "Play matches to get points!" : "You joined after it began, so you can fight in the next one."}`));
+        const rows = document.createElement("ol");
+        rows.className = "ranks";
+        rows.append(...us.fighters.slice(0, 20).map((f) => clanRow(f.name, `${number(f.points)} war points`, f === me)));
+        card.append(rows);
+        if (!w.over && me) {
+          const tools = make("div", "");
+          tools.className = "tools";
+          tools.append(...them.fighters.slice(0, 8).map((f) => {
+            const button = make("button", `Fight ${f.name}`);
+            button.type = "button";
+            button.addEventListener("click", () => { clanTurn += 1; ownDare = null; $("dare-name").value = f.name; screen("dare"); findPlayer(); });
+            return button;
+          }));
+          card.append(make("span", "Fight them on the giant map, first to 1,000 points:"), tools);
+        }
+        return card;
+      }));
+      $("war-ask").hidden = busy;
+    }
+    // Lights up the button in the menu when someone wants a war and you have not answered.
+    const warCalls = new Map();
+    function hearWar() {
+      warCalls.clear();
+      if (save.clan.name && line?.client?.connected) line.client.subscribe(warTopics(encodeURIComponent(nameKey(save.clan.name))));
+    }
+    function heardWar(topic, v) {
+      const [, a, b, c] = topic.slice(ARMY.length).split("/");
+      if (warCalls.size < 300 && goodVote(v, a, b, c)) { warCalls.set(topic, v); showWarNews(); }
+    }
+    function showWarNews() {
+      const clan = save.clan.name, w = myWar(), resting = w?.start && Date.now() < w.start + WAR_TIME + WAR_REST;
+      const asked = !!clan && !resting && [...warCalls.values()].some((v) => {
+        if (![v.clan, v.foe].some((name) => same(name, clan))) return false;
+        const other = same(v.clan, clan) ? v.foe : v.clan, no = lastNo([...warCalls.values()].filter((x) => same(x.clan, other) || same(x.foe, other))); // after a no everyone has to answer again
+        return v.time > no && v.say === "yes" && !v.start && !same(v.name, username) && v.time > Date.now() - WAR_ASK && !(w && same(w.foe, other) && w.time > no) && v.time > Number(store.get(`commandArmyNo:${nameKey(username)}:${nameKey(other)}`) || 0);
+      });
+      $("clan").textContent = warOn(w) ? "Clan: at war!" : asked ? "Clan: war?" : "Clan";
+      $("clan").className = asked || warOn(w) ? "yes" : "";
+    }
+    $("war-go").addEventListener("click", () => {
+      const foe = $("war-name").value.trim(), found = clansSeen.get(nameKey(foe));
+      if (!found) return void ($("clan-note").textContent = "There is no clan with that name.");
+      if (same(foe, save.clan.name)) return void ($("clan-note").textContent = "That is your own clan.");
+      $("war-name").value = "";
+      sayWar("yes", found);
+    });
+    let clansSeen = new Map();
     function clanRow(title, text, me) {
       const row = document.createElement("li"), name = document.createElement("b"), info = document.createElement("span");
       name.textContent = title;
@@ -8097,11 +8618,16 @@
       $("clan-name").hidden = $("clan-join").hidden = !username || !!clan;
       $("clan-leave").hidden = !clan;
       $("clan-members-title").hidden = !clan;
+      if (!clan) { $("war-ask").hidden = true; $("clan-wars").replaceChildren(); }
       $("clan-members").replaceChildren(...(clan ? [clanRow(username, `${number(clanPoints())} points`, true)] : []));
       $("clan-note").textContent = note || "Loading …";
       try {
-        const clans = await readClans();
+        const data = await readClans(), clans = data.list, wars = clan ? warsNow(data) : [];
         if (turn !== clanTurn) return;
+        clansSeen = data.all;
+        tendWar(wars);
+        if (clan) showWars(wars);
+        showWarNews();
         const mine = clans.find((c) => c.key === nameKey(clan));
         if (mine) $("clan-members").replaceChildren(...mine.members.slice(0, 20).map((e) => clanRow(e.name, `${number(e.points)} points`, nameKey(e.name) === nameKey(username))));
         $("clan-list").replaceChildren(...clans.slice(0, 10).map((c) => clanRow(c.name, `${number(c.points)} points · ${c.members.length} ${c.members.length === 1 ? "member" : "members"}`, c === mine)));
@@ -8117,13 +8643,18 @@
       clanSent = "";
       $("clan-name").value = "";
       await postClan();
+      hearWar();
       await pause(400);
       showClan(`Welcome to ${name}!`);
     });
     $("clan-leave").addEventListener("click", async () => {
       if (!save.clan.name) return;
       line?.client?.publish(clanTopic(save.clan.name), "", { retain: true, qos: 1 });
-      changeSave((s) => { s.clan = { name: "", from: 0, time: Date.now() }; });
+      if (myWar()) line?.client?.publish(voteTopic(save.war.clan, save.war.foe), "", { retain: true, qos: 1 });
+      line?.client?.unsubscribe(warTopics(encodeURIComponent(nameKey(save.clan.name))));
+      changeSave((s) => { s.clan = { name: "", from: 0, time: Date.now() }; s.war = cleanWar({ time: Date.now() }); });
+      warCalls.clear();
+      showWarNews();
       await pause(400);
       showClan("You left the clan.");
     });
@@ -8136,6 +8667,7 @@
     let topSent = "";
     async function postTop() {
       postClan();
+      postWar();
       const mine = account, who = username, now = `${who}:${save.xp}:${save.wins}`;
       if (!mine || !save.top.on || now === topSent || !line?.client?.connected) return;
       topSent = now;
@@ -8383,7 +8915,7 @@
       if (first) lookAt({ x: 0, z: player.z * 0.75 });
       if (mode !== "guest") return;
       film(state);
-      if (clock > 3 && !inWaves() && !troops(ME).length && ME.purse >= CHEAPEST) needTroops();
+      if (clock > 3 && !inWaves() && !troops(ME).length && ME.purse >= cheapest()) needTroops();
       if (!$("shop").hidden) showShop();
     }
 
@@ -8494,11 +9026,12 @@
         button.hidden = !forSale(ME, id);
         button.disabled = !canBuy(id);
         button.lastChild.textContent = own ? `You have ${own}` : "";
+        button.children[3].textContent = dollars(priceFor(ME, id));
       }
       for (const title of list.querySelectorAll("h3")) title.hidden = !list.querySelector(`button[data-kind=${title.dataset.kind}]:not([hidden])`);
     }
     // In the tutorial you can only buy one digger, so that the money lasts.
-    const canBuy = (id) => forSale(ME, id) && TYPES[id].price <= ME.purse && (mode !== "tutorial" || (id === "digger" && lesson >= 2 && !digger()));
+    const canBuy = (id) => forSale(ME, id) && priceFor(ME, id) <= ME.purse && (mode !== "tutorial" || (id === "digger" && lesson >= 2 && !digger()));
     function buy(id) {
       if (!canBuy(id)) return;
       order({ does: "buy", id });
@@ -8603,24 +9136,29 @@
     }
     // The build buttons show when a digger is chosen.
     // The parts of your base. Tap one, and then tap the ground where you want it.
-    let placing = null;
+    // In a normal match they hide behind one button, so that they are not in the way.
+    let placing = null, fortOpen = false;
     function showFort() {
-      const show = running && inWaves();
-      if ($("fort").hidden === show) { $("fort").hidden = !show; placing = null; }
+      const show = running && fortsOn(), all = inWaves() || fortOpen;
+      if ($("fort").hidden === show) { $("fort").hidden = !show; placing = null; fortOpen = false; }
       if (!show) return;
+      if ($("fort-open").hidden !== inWaves()) $("fort-open").hidden = inWaves();
+      $("fort-open").setAttribute("aria-pressed", fortOpen);
       for (const id of PARTS) {
         const button = $(`part-${id}`);
+        if (button.hidden === all) button.hidden = !all;
         button.setAttribute("aria-pressed", placing === id);
         button.classList.toggle("poor", ME.purse < BUILDS[id].price);
       }
-      if ($("wave-now").hidden !== !(wave.rest > 1)) $("wave-now").hidden = !(wave.rest > 1);
+      const early = inWaves() && wave.rest > 1;
+      if ($("wave-now").hidden === early) $("wave-now").hidden = !early;
     }
     for (const id of PARTS) {
       const button = document.createElement("button"), price = document.createElement("small");
       button.type = "button";
       button.id = `part-${id}`;
       price.textContent = dollars(BUILDS[id].price);
-      button.append({ wire: "Wire", tower: "Tower" }[id] || BUILDS[id].name, price);
+      button.append({ wire: "Wire", tower: "Tower", airtower: "Air tower" }[id] || BUILDS[id].name, price);
       button.addEventListener("click", () => {
         placing = placing === id ? null : id;
         aiming = shelling = false;
@@ -8629,6 +9167,7 @@
       });
       $("fort").append(button);
     }
+    $("fort-open").addEventListener("click", () => { fortOpen = !fortOpen; placing = null; });
     $("wave-now").addEventListener("click", () => order({ does: "next" }));
     const myDiggers = () => [...selected].filter((g) => g.id === "digger"), myGuns = () => [...selected].filter((g) => g.type.lobs && g.boss === ME);
     function startShelling(on = true) {
