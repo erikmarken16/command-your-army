@@ -184,6 +184,12 @@
     #card input { width: 100%; min-height: 48px; padding: 8px 12px; border: 0; border-radius: 8px; background: #f4efe0; color: #1d2b1f; font: inherit; font-size: 1.1rem; -webkit-user-select: text; user-select: text; }
     #search-left { color: #ffd24a; font-size: 3rem; font-weight: bold; }
     .skins { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .map-bar, .map-pager, .skins > p { grid-column: 1 / -1; }
+    .map-bar, .map-pager { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; }
+    .skins > p { margin: 0; font-size: 0.9rem; }
+    #card .map-bar button, #card .map-pager button, .map-bar select { display: block; width: auto; min-height: 42px; margin: 0; padding: 4px 10px; font-size: 0.85rem; }
+    .map-bar select { border: 0; border-radius: 8px; background: #46514a; color: #f4efe0; font-weight: bold; }
+    #card .map-pager button:disabled { opacity: 0.4; }
     .skins button { display: flex; flex-direction: column; align-items: center; padding: 6px 2px; font-size: 0.9rem; }
     .skins button[aria-pressed="true"] { box-shadow: 0 0 0 3px #ffe45c; }
     .skins img { width: 100%; max-width: 110px; aspect-ratio: 3 / 2; object-fit: contain; }
@@ -222,6 +228,7 @@
     .level small { display: block; font-weight: normal; opacity: 0.85; }
     #duo-players small { display: block; font-weight: normal; opacity: 0.85; }
     .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .game-pick { grid-template-columns: 1fr 1fr 1fr; }
     .pair button[aria-pressed="true"] { box-shadow: 0 0 0 3px #ffe45c; }
     #card input[hidden] { display: none; }
     #upgrade-list { display: grid; gap: 8px; }
@@ -331,7 +338,7 @@
   <div id="message" role="status">Loading the map …</div>
   <div id="counts"><span id="next"></span><span id="money"></span><span id="score" title="First to 100 wins"><b id="mine"></b> – <b id="theirs"></b></span><span id="goal" hidden></span><span id="storm" hidden></span></div>
   <div id="toast" role="status" hidden></div>
-  <div id="build" hidden><button id="build-fob" type="button"></button><button id="build-outpost" type="button"></button><button id="shell-area" type="button" aria-pressed="false" hidden></button><button id="shell-stop" type="button" hidden>Stop shelling</button></div>
+  <div id="build" hidden><button id="ride" type="button" hidden>Follow the train</button><button id="build-fob" type="button"></button><button id="build-outpost" type="button"></button><button id="shell-area" type="button" aria-pressed="false" hidden></button><button id="shell-stop" type="button" hidden>Stop shelling</button></div>
   <div id="fort" hidden><button id="fort-open" type="button" aria-pressed="false" hidden>Build</button><button id="wave-now" type="button" hidden>Start the wave</button></div>
   <button id="many" type="button" aria-pressed="false" title="Or hold Shift" hidden>Select more</button>
   <button id="talk" type="button" aria-expanded="false" hidden>Say …</button>
@@ -414,6 +421,7 @@
       <section id="s-level" hidden>
         <h1>Choose map and robot</h1>
         <button id="level-general" class="who" type="button"></button>
+        <div class="pair game-pick"></div>
         <div id="level-maps" class="skins"></div>
         <button id="level-easy" class="level" type="button">Easy<small>A beginner. Slow and buys anything</small></button>
         <button id="level-medium" class="level" type="button">Medium<small>Knows how to play</small></button>
@@ -429,6 +437,7 @@
         <h2>Map</h2>
         <div id="duo-maps" class="skins"></div>
         <button id="duo-general" class="who" type="button"></button>
+        <div class="pair game-pick"></div>
         <h2>Who do you want to beat? Tap to start</h2>
         <button id="duo-easy" class="level" type="button">Two easy robots</button>
         <button id="duo-medium" class="level" type="button">Two medium robots</button>
@@ -463,6 +472,7 @@
         <h1>Challenge a player</h1>
         <input id="dare-name" maxlength="20" placeholder="Username" aria-label="Username" autocomplete="off">
         <button id="dare-find" type="button">Search</button>
+        <div class="pair game-pick"></div>
         <p id="dare-note" role="status"></p>
         <button id="dare-go" class="yes" type="button" hidden></button>
         <button id="dare-back" type="button">Back</button>
@@ -484,9 +494,12 @@
           <li>Houses can <b>fall down</b> if they are hit enough. Tap a house and then <b>Shoot it</b>. When it smokes, everyone inside runs out.</li>
           <li>Troops that destroy a lot get up to three <b>stars</b>. Every star makes them stronger, so keep them alive!</li>
           <li>Tap a <b>rock</b> to take cover behind it.</li>
+          <li><b>Capture the flag</b>: choose it above the robots, in 2 vs 2 or when you challenge a player. Only soldiers can take the red flag. Bring it home to your own flag. Touch your own flag if it was dropped, and it goes home. First to 3 flags wins! Zones give you money, but no points.</li>
+          <li><b>Take the train</b>: an armored train drives around on the map. Have the most troops beside it for 5 seconds, and it is yours. You get 3 points every 5 seconds and its big gun shoots for you. Tap <b>Follow the train</b> and your troops stay beside it. First to 100 points wins!</li>
           <li>Everyone shoots by themselves when they see an enemy. Every shot takes <b>ammo</b>, the yellow bar on the picture.</li>
           <li>Out of ammo? Go to one of your FOBs or outposts, or buy an <b>ammo truck</b> and drive it to your troops.</li>
           <li>Matches give you XP, so you reach new <b>levels</b>. A win gives the most, but a loss gives some too. Then you can unlock new maps and troops with coins, like the sea and <b>submarines</b>.</li>
+          <li>There are more than 1,000 <b>maps</b>. Every map is common, rare, epic or legendary. Rarer maps are bigger and have more zones. Online the rarest map wins: if you have a legendary map and the other player has an epic one, you play on yours!</li>
           <li>Online you meet players close to your own level. Tap <b>Challenge a player</b> to play against a friend.</li>
           <li>In <b>2 vs 2</b> you have a teammate with green rings, a friend or a robot. You share zones and points.</li>
           <li>In 2 vs 2 you can tap <b>Say …</b> to send a quick message to your friend. A robot friend listens too!</li>
@@ -498,6 +511,7 @@
           <li><b>Upgrade troops</b> with coins for better shots, more health or a lower price. Upgrades don't count against other players, so it's fair.</li>
           <li>Your <b>general</b> makes your army better all the time, and has a super power. When the button with the face is yellow, tap it! There are six generals, and you choose one before the match.</li>
           <li>Watch out for <b>storms</b>! Nobody sees far in a sandstorm or fog, vehicles are slow in a snowstorm, and lightning hits helicopters in a thunderstorm.</li>
+          <li><b>Earthquake!</b> You get a warning 5 seconds before. Get your soldiers out of the houses, because a few houses break. Vehicles are slow while the ground shakes.</li>
           <li>Beat the <b>boss of the week</b> and get a skin that you can only get that week. After a match you can watch the coolest moment again.</li>
           <li>Do the <b>secret mission</b> in the purple line before the time runs out and you get $600. The enemy has the same mission!</li>
           <li><b>Build your own map</b> in the menu and challenge a friend on it. Start a <b>clan</b> and collect points together.</li>
@@ -644,7 +658,7 @@
 
   <script type="module">
     // Increase this number on every upload.
-    const VERSION = 20;
+    const VERSION = 21;
     const $ = (id) => document.getElementById(id);
     const number = (n) => n.toLocaleString("en-US"), dollars = (n) => `$${number(n)}`;
     $("version").textContent = `Version ${VERSION}`;
@@ -772,10 +786,10 @@
         zones: [[0, 0], ...twice(zones)], rocks: twice(rocks), craters: twice(craters), fields: twice(fields), roads, bigRoads: [], trees: [], look, ...more,
         houses: houses.flatMap(([x, z, floors, color, nx = 5, nz = 4], i) => [1, -1].map((k) => ({ x: x * k, z: z * k, nx, nz, floors, broken: [i % 2 ? k : -k, k], color }))),
       };
-      const rand = seeded(seed), far = (list, x, z, room) => list.every(([a, b, size = 0]) => Math.hypot(a - x, b - z) > room + size);
-      for (let tries = 0; tries < 1500 && map.trees.length < plants; tries++) {
-        const x = (rand() - 0.5) * (WIDE - 6), z = (rand() - 0.5) * (DEEP - 6), size = 0.85 + rand() * 0.5;
-        if (Math.abs(z) > 34 && Math.abs(x) < 34) continue; // room for the armies to start
+      const big = more.size || 1, rand = seeded(seed), far = (list, x, z, room) => list.every(([a, b, size = 0]) => Math.hypot(a - x, b - z) > room + size);
+      for (let tries = 0; tries < 1500 * big * big && map.trees.length < plants; tries++) {
+        const x = (rand() - 0.5) * (WIDE * big - 6), z = (rand() - 0.5) * (DEEP * big - 6), size = 0.85 + rand() * 0.5;
+        if (Math.abs(z) > (DEEP * big) / 2 - 26 && Math.abs(x) < 34) continue; // room for the armies to start
         if (!far(map.zones, x, z, ZONE_SIZE + 3) || !far(map.rocks, x, z, 4) || !far(map.craters, x, z, 3) || !far(map.trees, x, z, 6) || Math.hypot(x, z) < 8) continue;
         if ((map.water && Math.max(...map.water.map((depth) => depth(x, z))) > -4) || map.houses.some((h) => Math.abs(x - h.x) < h.nx + 5 && Math.abs(z - h.z) < h.nz + 5)) continue;
         if (roads.some((road) => road.some(([bx, bz], i) => i && Array.from({ length: 21 }, (_, k) => k / 20).some((t) => Math.hypot(road[i - 1][0] + (bx - road[i - 1][0]) * t - x, road[i - 1][1] + (bz - road[i - 1][1]) * t - z) < 4)))) continue;
@@ -837,17 +851,125 @@
           light: { sky: "#93a7e0", ground: "#4a4a5e", power: 1.25, sun: "#aebfff", sunPower: 1.15 } }),
       farm: farm(), canyon: canyon(), candy: candy(), volcano: volcano(), moon: moon(),
     };
+    // ---------- A thousand maps ----------
+    // Map number n is always the same map, for everybody. Only its number is saved and sent. It is made the first time somebody needs it.
+    // The rarer a map is, the bigger it is, and it has more zones and more special places.
+    const MADE = 1000, MADE_KINDS = [["legendary", 40, 1.3, 5, [20000, 20000], [12, 18], ["moon", "volcano", "candy", "night"]], ["epic", 130, 1.15, 4, [450, 700], [7, 11], ["candy", "volcano", "night", "canyon"]],
+      ["rare", 280, 1, 4, [250, 400], [4, 7], ["canyon", "night", "jungle", "winter"]], ["common", 550, 1, 3, [50, 200], [1, 4], ["city", "winter", "farm", "jungle"]]]; // name, how many, size, zones on each half, price, level, looks
+    const MADE_WORDS = {
+      city: ["Dusty Sandy Lost Sunny Broken Golden Empty Windy Ancient Burning Dry Hidden Wild Quiet Rusty", "town dunes desert ruins streets oasis market crossing outpost plains harbor"],
+      winter: ["Frozen Icy Snowy White Silent Frosty Crystal Northern Cold Glittering Arctic Pale Stormy Polar Blue", "town valley fields hills village station peaks forest plains pass camp"],
+      farm: ["Golden Red Autumn Old Misty Peaceful Muddy Lonely Happy Windy Orange Sleepy Wild Green Foggy", "farm harvest fields barn orchard village mill meadow ranch valley hills"],
+      jungle: ["Green Wild Hidden Steamy Lost Deep Secret Tangled Rainy Dark Noisy Emerald Ancient Sleeping Tropical", "jungle temple swamp forest ruins river camp island valley trail garden"],
+      canyon: ["Red Deep Echo Copper Burning Rocky Dry Eagle Thunder Crooked Dusty Hollow Ember Desert Giant", "canyon gorge cliffs ridge valley mesa pass arches rocks trail"],
+      night: ["Midnight Neon Shadow Dark Starlit Silent Moonlit Electric Hidden Purple Haunted Sleepless Velvet Secret Glowing", "city streets towers harbor district alley square skyline quarter blocks"],
+      candy: ["Sweet Sugar Sticky Bubblegum Caramel Rainbow Chocolate Cherry Fizzy Marshmallow Honey Lemon Vanilla", "land valley hills factory town kingdom bakery forest party"],
+      volcano: ["Burning Black Fiery Molten Raging Smoking Ash Dragon Inferno Scorched Ember Doom Glowing", "volcano crater mountain peaks lands valley fortress island gate"],
+      moon: ["Silver Lonely Lost Cosmic Frozen Galactic Dark Starry Distant Secret", "moon crater base station planet orbit colony"],
+    };
+    const MADE_INFO = {}; // id: { rarity, look, name, price, level, size, zones }
+    {
+      const rand = seeded(2027), order = Array.from({ length: MADE }, (_, i) => i + 1), used = {};
+      for (let i = MADE - 1; i > 0; i--) { const k = Math.floor(rand() * (i + 1)); [order[i], order[k]] = [order[k], order[i]]; }
+      let at = 0;
+      for (const [rarity, count, size, zones, [cheap, dear], [low, high], looks] of MADE_KINDS) for (let k = 0; k < count; k++) {
+        const look = looks[k % looks.length], [first, last] = MADE_WORDS[look].map((words) => words.split(" ")), n = (used[look] = (used[look] ?? -1) + 1), part = count > 1 ? 1 - k / (count - 1) : 1; // the first ones are the finest
+        const word = first[n % first.length], noun = last[((n % first.length) + Math.floor(n / first.length)) % last.length], round = Math.floor(n / (first.length * last.length));
+        MADE_INFO[`m${order[at++]}`] = { rarity, look, size, zones, name: `${word} ${noun}${round ? ` ${round + 1}` : ""}`, price: Math.round((cheap + (dear - cheap) * part) / 10) * 10, level: Math.round(low + (high - low) * part) };
+      }
+    }
+    function madeMap(id) {
+      const info = MADE_INFO[id], rand = seeded(Number(id.slice(1)) * 7919 + 13), { size } = info, W = WIDE * size, D = DEEP * size, between = (a, b) => a + rand() * (b - a), one = (list) => list[Math.floor(rand() * list.length)];
+      for (let k = 0; k < 5; k++) rand();
+      const base = MAPS[info.look], area = size * size;
+      let rail, points;
+      do {
+        rail = [Math.round(between(40, 78) * size), Math.round(between(13, 32) * size), one([2, 3, 5]), Math.round(between(-0.45, 0.45) * 100) / 100];
+        points = railPoints(rail);
+      } while (points.some(([x, z]) => Math.abs(x) > W / 2 - 6 || Math.abs(z) > D / 2 - 17));
+      const toRail = (x, z, w, d) => points.reduce((least, [a, b]) => Math.min(least, Math.hypot(Math.max(0, Math.abs(a - x) - w), Math.max(0, Math.abs(b - z) - d))), Infinity);
+      // Everything that stands on the ground is a box, and there is always room for a tank between two of them
+      const boxes = [{ x: 0, z: 0, w: ZONE_SIZE, d: ZONE_SIZE, zone: true }], roads = [];
+      const toRoad = (x, z, w, d) => roads.some((road) => road.some(([bx, bz], i) => i && Array.from({ length: 25 }, (_, k) => k / 24).some((t) => { const [ax, az] = road[i - 1]; return Math.abs(ax + (bx - ax) * t - x) < w && Math.abs(az + (bz - az) * t - z) < d; })));
+      const start = (x, z, w, d) => Math.abs(x) < 36 + w && Math.abs(z) > D / 2 - 15 - d;
+      function put(w, d, { gap = 5.5, rails = 3, road = 0, edge = 6, zone = false, tries = 60 } = {}) {
+        for (let k = 0; k < tries; k++) {
+          const x = Math.round(between(-W / 2 + edge + w, W / 2 - edge - w)), z = Math.round(between(-D / 2 + edge + d, D / 2 - edge - d)), room = (b) => (zone && b.zone ? 15 : zone || b.zone ? 1.5 : gap);
+          if (start(x, z, w, d) || Math.max(Math.abs(x) - w, Math.abs(z) - d) < gap / 2) continue; // not too close to its own twin
+          if (boxes.some((b) => Math.max(Math.abs(b.x - x) - b.w - w, Math.abs(b.z - z) - b.d - d) < room(b))) continue;
+          if (toRail(x, z, w, d) < rails || (road && toRoad(x, z, w + road, d + road))) continue;
+          boxes.push({ x, z, w, d, zone }, { x: -x, z: -z, w, d, zone });
+          return [x, z];
+        }
+        return null;
+      }
+      const zones = Array.from({ length: info.zones }, () => put(ZONE_SIZE, ZONE_SIZE, { zone: true, rails: 2, edge: 4, tries: 400 })).filter(Boolean);
+      const way = (a) => { const [x, z] = a, side = Math.sign(x) || 1, end = Math.round(between(-0.3, 0.3) * D); return [[side * W / 2, end], [x, z], [0, 0], [-x, -z], [-side * W / 2, -end]]; };
+      const up = (a) => { const [x, z] = a, side = Math.sign(z) || 1; return [[x, side * D / 2], [x, z], [0, 0], [-x, -z], [-x, -side * D / 2]]; };
+      if (zones[0]) roads.push(way(zones[0]));
+      if (zones[1] && rand() < 0.7) roads.push(up(zones[1]));
+      const water = [];
+      for (let k = info.look === "volcano" ? 2 : rand() < (info.rarity === "common" ? 0.25 : 0.6) ? 1 + Math.floor(rand() * 2) : 0; k > 0; k--) {
+        const rx = between(6, 11), rz = between(5, 8), at = put(rx + 1, rz + 1, { rails: 4, road: 2, gap: 6.5 });
+        if (at) for (const s of [1, -1]) water.push((x, z) => (1 - Math.hypot((x - at[0] * s) / rx, (z - at[1] * s) / rz)) * Math.min(rx, rz));
+      }
+      const colors = [...new Set(base.houses.map((h) => h.color))], houses = [], rocks = [], craters = [], tall = { common: 4, rare: 5, epic: 6, legendary: 7 }[info.rarity];
+      for (let k = Math.round(between(4, 7) * area); k > 0; k--) {
+        const nx = one([4, 5, 5, 6]), nz = nx === 6 ? 3 : 4, at = put(nx, nz, { gap: 8, rails: 3.4, road: 2 });
+        if (at) houses.push([...at, 3 + Math.floor(rand() * (tall - 2)), one(colors), nx, nz]);
+      }
+      const huge = info.look === "canyon" || rand() < 0.2;
+      for (let k = Math.round(between(8, 13) * area); k > 0; k--) { const big = huge && rand() < 0.4 ? between(2.6, 4.2) : between(1.6, 2), at = put(big, big, { rails: 2.4, road: 1 }); if (at) rocks.push([...at, big]); }
+      for (let k = Math.round(between(2, info.look === "moon" ? 8 : 5) * area); k > 0; k--) { const big = between(2.2, 3.4), at = put(big, big, { gap: 3, rails: 2, road: 1 }); if (at) craters.push([...at, big]); }
+      const ground = `#${new THREE.Color(base.look.ground).offsetHSL(between(-0.035, 0.035), between(-0.06, 0.08), between(-0.04, 0.04)).getHexString()}`;
+      const map = turned({ seed: Number(id.slice(1)) * 31 + 7, plants: { jungle: 90, winter: 24, city: 22 }[info.look] * area || Math.round(between(24, 44) * area), zones, houses, rocks, craters, roads, look: { ...base.look, ground }, size, ...(water.length ? { water, bridges: [] } : {}) });
+      layRails(map, rail);
+      return map;
+    }
+    for (const id of Object.keys(MADE_INFO)) Object.defineProperty(MAPS, id, { enumerable: false, configurable: true, get() { const map = madeMap(id); Object.defineProperty(MAPS, id, { value: map, enumerable: false }); return map; } });
+
     // They are not in the lists of maps: you get one when two clans at war meet
     const warMap = (id) => (["winter", "night"].includes(id) ? `war-${id}` : "war-city");
     for (const id of ["city", "winter", "night"]) Object.defineProperty(MAPS, warMap(id), { value: warTown(MAPS[id]), enumerable: false });
     const MAP_NAMES = { city: "Desert town", sea: "Sea and lakes", winter: "Winter town", jungle: "Jungle", night: "Night city", farm: "Autumn farm", canyon: "Red canyon", candy: "Candy land", volcano: "Volcano", moon: "The moon" };
+    for (const [id, info] of Object.entries(MADE_INFO)) {
+      while (Object.values(MAP_NAMES).includes(info.name)) info.name = `New ${info.name[0].toLowerCase()}${info.name.slice(1)}`; // two lands can have the same words
+      MAP_NAMES[id] = info.name;
+    }
     // What is on the map right now. useMap fills them again.
     let MAP = MAPS.city;
+    // ---------- The rails of the train ----------
+    // An oval on every map: [half as wide, half as deep, how square it is, turned, ...]. Nothing stands on it.
+    const RAILS = { city: [74, 8, 5, 0], winter: [74, 8, 5, 0], night: [74, 8, 5, 0], sea: [30, 16, 3, 0], jungle: [42, 30, 5, 0.5], farm: [48, 20, 5, 0], canyon: [52, 24, 5, -0.5], candy: [36, 24, 5, -0.3], volcano: [52, 20, 3, 0], moon: [52, 20, 2, -0.15] };
+    // The oval as points one meter apart, from its right end
+    function railPoints([wide, deep, square, turn]) {
+      const rough = [], list = [], bend = (n) => Math.sign(n) * Math.abs(n) ** (2 / square);
+      for (let k = 0; k <= 720; k++) {
+        const a = (k * Math.PI) / 360, x = wide * bend(Math.cos(a)), z = deep * bend(Math.sin(a));
+        rough.push([x * Math.cos(turn) - z * Math.sin(turn), x * Math.sin(turn) + z * Math.cos(turn)]);
+      }
+      const far = rough.map((p, i) => (i ? Math.hypot(p[0] - rough[i - 1][0], p[1] - rough[i - 1][1]) : 0)), long = far.reduce((a, b) => a + b), count = Math.round(long / 2) * 2;
+      for (let k = 0, i = 1, gone = 0; k < count; k++) {
+        const at = (k * long) / count;
+        while (i < 720 && gone + far[i] < at) gone += far[i++];
+        const part = far[i] ? (at - gone) / far[i] : 0, a = rough[i - 1], b = rough[i];
+        list.push([a[0] + (b[0] - a[0]) * part, a[1] + (b[1] - a[1]) * part]);
+      }
+      return list;
+    }
+    function layRails(map, rail) {
+      const points = railPoints(rail), free = (room) => ([x, z]) => points.every(([a, b]) => Math.hypot(a - x, b - z) > room);
+      map.rail = rail;
+      map.trees = map.trees.filter(free(1.9));
+      map.rocks = map.rocks.filter(([x, z, r]) => free(r + 1.9)([x, z]));
+    }
+    for (const [id, rail] of Object.entries(RAILS)) layRails(MAPS[id], rail);
+
     const HOUSES = [], ROCKS = [], DEAD_TREES = [], CRATERS = [];
     function useMap(id) {
       MAP = MAPS[id];
-      WIDTH = WIDE * (MAP.size || 1);
-      DEPTH = DEEP * (MAP.size || 1);
+      WIDTH = Math.round(WIDE * (MAP.size || 1)); // whole meters, because the paths are squares of 1 meter
+      DEPTH = Math.round(DEEP * (MAP.size || 1));
       for (const [list, items] of [[HOUSES, MAP.houses], [ROCKS, MAP.rocks], [DEAD_TREES, MAP.trees], [CRATERS, MAP.craters]]) list.splice(0, list.length, ...items);
     }
     useMap("city");
@@ -1496,9 +1618,9 @@
 
     // What decides the match. kind: "points" = first to goal zone points, "waves" = defend your base (last = how many waves, 0 = no end,
     // boss = how strong the Giant is in the last wave), "story" = a mission in the campaign (zones = are there zones to take?).
-    const POINT_RULES = { kind: "points", goal: 100 }, WAR_RULES = { kind: "points", goal: 1000 }; // WAR_RULES = when two clans at war meet
+    const POINT_RULES = { kind: "points", goal: 100 }, WAR_RULES = { kind: "points", goal: 1000 }, FLAG_RULES = { kind: "flag", goal: 3 }, TRAIN_RULES = { kind: "train", goal: 100 }, GAMES = { flag: FLAG_RULES, train: TRAIN_RULES }; // WAR_RULES = when two clans at war meet, FLAG_RULES = capture the flag
     let rules = POINT_RULES, walls = []; // walls = where the walls stand right now
-    const inWaves = () => rules.kind === "waves", noZones = () => inWaves() || (rules.kind === "story" && !rules.zones);
+    const inMatch = () => ["points", "flag", "train"].includes(rules.kind), inTrain = () => rules.kind === "train", inFlags = () => rules.kind === "flag", inWaves = () => rules.kind === "waves", noZones = () => inWaves() || (rules.kind === "story" && !rules.zones);
     let story = null; // the mission in the campaign that you play now, see setStory
     let silent = false; // no sounds and messages, while a replay is made ready
     let sight = 1, mud = 1; // how far everyone sees and how fast vehicles are in a storm, 1 = as always
@@ -1608,6 +1730,9 @@
     BUILDS.wall = { name: "Wall", price: 50, points: 0, count: 1, kind: "base", health: 700, speed: 0, size: 1.9, range: 1, part: true, wall: true, weapon: UNARMED };
     BUILDS.wire = { name: "Barbed wire", price: 40, points: 0, count: 1, kind: "base", health: 300, speed: 0, size: 1.5, range: 1, part: true, quiet: true, weapon: UNARMED };
     BUILDS.mine = { name: "Mine", price: 80, points: 0, count: 1, kind: "base", health: 50, speed: 0, size: 0.8, range: 1, part: true, quiet: true, weapon: UNARMED };
+    // The gun of the armored train. It belongs to the team that has the train.
+    BUILDS.train = { name: "Armored train", price: 1500, points: 0, count: 1, kind: "base", health: 9999, speed: 0, size: 1.8, range: 32, part: true, quiet: true,
+      weapon: { shot: "shell", damage: 55, reload: 1.7, splash: 25, vs: { man: 0.8, tank: 1, air: 0.4, base: 0.8, sea: 0.8 } } };
     BUILDS.tower = { name: "Cannon tower", price: 450, points: 0, count: 1, kind: "base", health: 900, speed: 0, size: 1.8, range: 34, part: true, supply: true,
       weapon: { shot: "shell", damage: 95, reload: 1.9, splash: 35, vs: { man: 0.8, tank: 1, air: 0.7, base: 0.5, sea: 0.8 } } };
     BUILDS.airtower = { name: "Air tower", price: 300, points: 0, count: 1, kind: "base", health: 700, speed: 0, size: 1.8, range: 42, part: true, supply: true,
@@ -1643,15 +1768,15 @@
     // slow = how long it waits before it thinks again, buys = how many troops it buys each time it gets money, clever = how well it buys
     // what beats your army (0 = buys anything), zones = how much it wants zones, diggers and trucks = how many it has at most, outposts = if it builds towers.
     const LEVELS = {
-      easy: { name: "Easy", slow: 3, buys: 2, clever: 0, zones: 0.4, diggers: 1, trucks: 1, outposts: false },
-      medium: { name: "Medium", slow: 1.4, buys: 4, clever: 1, zones: 1, diggers: 2, trucks: 1, outposts: true },
-      hard: { name: "Hard", slow: 0.6, buys: 99, clever: 2, zones: 1.6, diggers: 3, trucks: 2, outposts: true },
+      easy: { name: "Easy", slow: 3, buys: 2, clever: 0, flags: 0.25, zones: 0.4, diggers: 1, trucks: 1, outposts: false },
+      medium: { name: "Medium", slow: 1.4, buys: 4, clever: 1, flags: 0.4, zones: 1, diggers: 2, trucks: 1, outposts: true },
+      hard: { name: "Hard", slow: 0.6, buys: 99, clever: 2, flags: 0.5, zones: 1.6, diggers: 3, trucks: 2, outposts: true },
     };
 
     // Things you unlock for good with coins. You also need to have reached the level.
     const ITEMS = {
-      sea: { map: true, level: 2, price: 75 }, winter: { map: true, level: 5, price: 220 }, jungle: { map: true, level: 4, price: 180 }, night: { map: true, level: 7, price: 300 },
-      farm: { map: true, level: 3, price: 150 }, canyon: { map: true, level: 6, price: 250 }, candy: { map: true, level: 8, price: 330 }, volcano: { map: true, level: 9, price: 370 }, moon: { map: true, level: 11, price: 500 },
+      sea: { map: true, level: 2, price: 150, rarity: "common" }, farm: { map: true, level: 3, price: 200, rarity: "common" }, jungle: { map: true, level: 4, price: 300, rarity: "rare" }, winter: { map: true, level: 5, price: 350, rarity: "rare" }, canyon: { map: true, level: 6, price: 400, rarity: "rare" },
+      night: { map: true, level: 7, price: 550, rarity: "epic" }, candy: { map: true, level: 9, price: 650, rarity: "epic" }, volcano: { map: true, level: 12, price: 20000, rarity: "legendary" }, moon: { map: true, level: 15, price: 20000, rarity: "legendary" },
       medic: { level: 2, price: 100 }, mg: { level: 3, price: 150 }, sniper: { level: 4, price: 200 }, flame: { level: 4, price: 150 },
       sky: { level: 5, price: 200 }, mortar: { level: 6, price: 250 }, commando: { level: 9, price: 300 },
       bike: { level: 2, price: 100 }, jeep: { level: 3, price: 100 }, car: { level: 5, price: 200 }, repair: { level: 6, price: 200 }, aa: { level: 7, price: 250 },
@@ -1666,6 +1791,17 @@
       drone: { level: 5, price: 200 }, jet: { level: 11, price: 450 }, giant: { level: 13, price: 600 },
       boat: { level: 2, price: 100, needs: "sea" }, sub: { level: 3, price: 200, needs: "sea" }, speed: { level: 4, price: 100, needs: "sea" }, battle: { level: 12, price: 500, needs: "sea" },
     };
+    for (const [id, { level, price, rarity }] of Object.entries(MADE_INFO)) ITEMS[id] = { map: true, level, price, rarity, made: true };
+    // Maps cost more since version 21. Whoever bought one before that has paid the old price, and nothing more. What you pay now is written in save.cost.
+    const OLD_MAPS = { sea: 75, farm: 150, jungle: 180, winter: 220, canyon: 250, night: 300, candy: 330, volcano: 370, moon: 500 };
+    const itemCost = (s, id) => (OLD_MAPS[id] && s.cost[id] !== ITEMS[id].price ? OLD_MAPS[id] : ITEMS[id].price);
+    // Whose map do you play on online? The rarest one wins. If both are just as rare, the numbers of the two players decide, so both see the same.
+    const RARE_ORDER = ["common", "rare", "epic", "legendary"], rareOf = (map) => RARE_ORDER.indexOf(ITEMS[map]?.rarity || "common");
+    function mapBetween(mine, myId, theirs, foeId) {
+      if (rareOf(mine) !== rareOf(theirs)) return rareOf(mine) > rareOf(theirs) ? mine : theirs;
+      const low = myId < foeId ? mine : theirs, high = myId < foeId ? theirs : mine;
+      return (parseInt(myId.slice(-4), 16) + parseInt(foeId.slice(-4), 16)) % 2 ? low : high;
+    }
     // Upgrades for coins: [better shots, more health, lower price], up to MOST_UPGRADES steps each. Every step gives UPGRADE more, or CHEAPER off the price.
     // They only count when no other player is against you, so online matches are fair.
     const CHEAPER = 0.05, UPGRADE = 0.1, MOST_UPGRADES = 5, upgradePrice = (step) => 300 * (step + 1);
@@ -2157,6 +2293,14 @@
           box(1.7, 1, 1.8, c.cloth, 0, 5.05, -0.1);
           box(1.2, 0.3, 1.2, c.dark, 0, 5.65, -0.2);
           add(new THREE.CylinderGeometry(0.2, 0.24, 2.8, 8).rotateX(Math.PI / 2), DARK, 0, 5.05, 2);
+        }),
+      };
+      if (id === "train") return { // stands on the last car
+        body: make(() => { add(new THREE.CylinderGeometry(1.25, 1.35, 0.4, 12), "#4a4d50", 0, 0, 0); }),
+        turret: make(() => {
+          box(1.9, 1, 2.1, c.cloth, 0, 0.7, -0.1);
+          box(1.3, 0.3, 1.3, c.dark, 0, 1.3, -0.2);
+          for (const x of [-0.4, 0.4]) add(new THREE.CylinderGeometry(0.16, 0.2, 2.8, 8).rotateX(Math.PI / 2), DARK, x, 0.75, 2.1);
         }),
       };
       if (id === "airtower") return {
@@ -3375,7 +3519,7 @@
         s.place = next.place;
         if (s.type.climbs) p.y = 0;
         const dx = next.x - p.x, dy = next.y - p.y, dz = next.z - p.z, d = Math.hypot(dx, dy, dz);
-        let speed = next.climb ? 3.2 : next.jump ? JUMP_SPEED : s.type.speed * gift(s.group.boss, "fast", s.type.kind) * (s.slow > clock ? 0.3 : 1) * (s.type.kind === "tank" ? mud : 1);
+        let speed = next.climb ? 3.2 : next.jump ? JUMP_SPEED : s.type.speed * gift(s.group.boss, "fast", s.type.kind) * (inFlags() && flags.some((f) => f.by === s) ? FLAG_SLOW : 1) * (s.slow > clock ? 0.3 : 1) * (s.type.kind === "tank" ? mud * (shaking() ? 0.4 : 1) : 1);
         if (heavy) speed *= drive(s, dx, dz, s.route.length === 1 ? Math.hypot(dx, dz) : Infinity, left);
         if (next.climb) s.model.rotation.y = Math.PI; // face the wall
         else if (Math.hypot(dx, dz) > 0.05) {
@@ -4062,6 +4206,39 @@
       return options;
     }
 
+    // Capture the flag: some soldiers run for the flag, the one who has it goes home, and many hunt whoever took theirs.
+    function thinkFlag(group) {
+      const { team, type, units, boss } = group, theirs = flagOf(team.other), mine = flagOf(team);
+      if ((type.kind !== "man" && type.kind !== "tank") || !type.weapon.damage || type.lobs) return false;
+      const go = ({ x, z }) => {
+        if (!units.some((u) => u.route.length) || !group.flagGoal || Math.hypot(group.flagGoal.x - x, group.flagGoal.z - z) > 4) { group.flagGoal = { x, z }; goToGround(units, { x, z }); }
+        return true;
+      };
+      if (units.includes(theirs.by)) return go(mine.home);
+      const p = units[0].model.position;
+      if (mine.at !== "home" && (Math.hypot(mine.x - p.x, mine.z - p.z) < 35 || (group.runs !== "run" && (group.hunts ??= Math.random() < 0.3 + boss.level.flags)))) return go(mine);
+      // A few stay at home as guards. The easy robots forget that.
+      const count = (what) => team.groups.filter((g) => g.runs === what).length;
+      if (!group.runs) {
+        const guards = boss.level === LEVELS.easy ? 0 : boss.level === LEVELS.medium ? 1 : 2;
+        if (type.kind === "tank") group.runs = count("guard") < guards ? "guard" : "fight";
+        else group.runs = count("run") < 2 || Math.random() < boss.level.flags ? "run" : "fight";
+      }
+      // If nobody has taken a flag home for a long time, all soldiers run.
+      if (type.kind === "man" && clock - flagAt > 100) group.runs = "run";
+      if (clock - flagAt > 160 && group.runs === "guard") group.runs = "fight";
+      if (group.runs === "guard") return go({ x: mine.home.x, z: mine.home.z - Math.sign(mine.home.z) * 6 });
+      return group.runs === "run" && theirs.at !== "held" && clock > 15 && go(theirs);
+    }
+
+    // Take the train: most troops follow it, the others take zones and fight as always.
+    function thinkTrain(group) {
+      const { team, type, boss } = group;
+      if ((type.kind !== "man" && type.kind !== "tank") || !type.weapon.damage || type.lobs) return false;
+      group.rides ??= !team.groups.some((g) => g.rides) || Math.random() < 0.25 + boss.level.flags;
+      return group.rides;
+    }
+
     let thinking = 0; // only one group makes a new plan in every step, the others wait for the next one
     function think(group, dt) {
       if (!inWaves() || group.team === player) group.wait -= dt;
@@ -4072,6 +4249,8 @@
       group.wait = (1.3 + Math.random() * 0.5) * boss.level.slow;
       const all = alive(team.other).filter((u) => !u.type.quiet), foes = all.length > 30 ? Array.from({ length: 30 }, () => all[Math.floor(Math.random() * all.length)]) : all;
       foes.share = all.length / (foes.length || 1);
+      if (inFlags() && thinkFlag(group)) return;
+      if (inTrain() && thinkTrain(group)) return;
       if (group.guard) return standGuard(group, foes);
       if (group.id === "digger") return thinkDigger(group, foes);
       if (group.id === "truck" || group.id === "repair") return thinkTruck(group);
@@ -4127,6 +4306,11 @@
       if (money >= priceFor(boss, "repair") && forSale(boss, "repair") && !mine.some((g) => g.id === "repair") && mine.filter((g) => g.type.kind === "tank" && g.type.weapon.ammo).length > 2) {
         addGroup(boss, "repair");
         money -= priceFor(boss, "repair");
+      }
+      // Only soldiers can carry a flag, so there always have to be some
+      for (let men = mine.filter((g) => g.type.kind === "man" && g.type.weapon.damage).length; inFlags() && men < 2 + level.clever && money >= priceFor(boss, "soldiers"); men++) {
+        addGroup(boss, "soldiers");
+        money -= priceFor(boss, "soldiers");
       }
       const share = { man: 0.1, tank: 0.1, air: 0.1, base: 0.1, sea: 0.1 };
       for (const g of team.other.groups) share[g.type.kind] += g.type.worth || g.type.price;
@@ -4230,6 +4414,336 @@
         const now = `${mine} ${theirs} ${zone.owner?.color}`;
         if (now !== zone.shown) { zone.shown = now; drawSign(zone); }
       }
+    }
+
+    // ---------- Capture the flag ----------
+    // Every team has a flag at home. Soldiers take the other team's flag and carry it to their own. Three flags win.
+    // at: "home", "held" (by = who has it) or "out" (on the ground. It goes home by itself after FLAG_REST seconds, or when its own team touches it)
+    const FLAG_REST = 25, FLAG_REACH = 2.8, FLAG_HOME = 4.5, FLAG_SLOW = 0.85, FLAG_MONEY = 500, FLAG_STATES = ["home", "held", "out"];
+    const flagPole = make(() => { add(new THREE.CylinderGeometry(0.1, 0.1, 5, 8), "#e9e4d6", 0, 2.5, 0); add(new THREE.SphereGeometry(0.2, 10, 8), "#ffd24a", 0, 5.05, 0); });
+    const flagRing = new THREE.RingGeometry(FLAG_HOME - 0.5, FLAG_HOME, 40).rotateX(-Math.PI / 2);
+    function flagPicture(color) {
+      const canvas = document.createElement("canvas"), g = canvas.getContext("2d");
+      canvas.width = canvas.height = 96;
+      g.fillStyle = "#1d2b1f";
+      g.beginPath();
+      g.arc(48, 48, 46, 0, 7);
+      g.fill();
+      g.strokeStyle = color;
+      g.lineWidth = 6;
+      g.stroke();
+      g.fillStyle = "#e9e4d6";
+      g.fillRect(30, 20, 6, 58);
+      g.fillStyle = color;
+      g.beginPath();
+      g.moveTo(36, 22);
+      g.lineTo(74, 36);
+      g.lineTo(36, 52);
+      g.fill();
+      const picture = new THREE.CanvasTexture(canvas);
+      picture.colorSpace = THREE.SRGBColorSpace;
+      return picture;
+    }
+    const flags = ALL.map((team) => {
+      const model = new THREE.Group(), paintOf = new THREE.MeshLambertMaterial({ color: team.color, side: THREE.DoubleSide }), cloth = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.6, 8, 1).translate(1.3, 0, 0), paintOf);
+      const ring = new THREE.Mesh(flagRing, new THREE.MeshBasicMaterial({ color: team.color })), sign = new THREE.Sprite(new THREE.SpriteMaterial({ map: flagPicture(team.color), depthTest: false }));
+      cloth.position.y = 4.1;
+      sign.renderOrder = 5;
+      model.add(new THREE.Mesh(flagPole, paint), cloth);
+      model.visible = ring.visible = sign.visible = false;
+      scene.add(model, ring, sign);
+      return { team, model, cloth, ring, sign, home: { x: 0, z: 0 }, x: 0, z: 0, at: "home", by: null, until: 0 };
+    });
+    const flagOf = (team) => flags[ALL.indexOf(team)];
+    let flagAt = 0; // when the last point came
+    let flagSum = 0; // how many flags were taken home, to tell a point from a flag that was brought back
+    function placeFlags() {
+      flagSum = flagAt = 0;
+      let spot = [0, DEPTH / 2 - 5]; // the same for both teams, turned around
+      search: for (const deep of [11, 9, 13, 15]) for (const x of [22, 18, 26, 14, 30, 10]) if ([1, -1].every((side) => !blocked(side * x, side * (DEPTH / 2 - deep), 2))) { spot = [x, DEPTH / 2 - deep]; break search; }
+      for (const flag of flags) {
+        const side = Math.sign(flag.team.z) || 1;
+        flag.home = { x: side * spot[0], z: side * spot[1] };
+        Object.assign(flag, { ...flag.home, at: "home", by: null, until: 0 });
+      }
+    }
+    // Changes a flag and tells everyone about it.
+    function setFlag(flag, at, by = null) {
+      const before = flag.at, ours = flag.team === player, taken = player.score + enemy.score > flagSum;
+      flag.at = at;
+      flag.by = by;
+      flagSum = player.score + enemy.score;
+      if (at === before || !running || mode === "replay") return;
+      const text = at === "held" ? (ours ? "The enemy took your flag! Stop them!" : `${!by || by.group.boss === ME ? "You have" : "Your friend has"} the enemy's flag! Bring it home!`)
+        : at === "out" ? (ours ? "Your flag is on the ground. Touch it to bring it back!" : "The enemy's flag was dropped. Get it!")
+        : taken ? (ours ? "The enemy captured your flag!" : `You captured the flag! +${dollars(FLAG_MONEY)}`) : ours ? "Your flag is home again." : "The enemy's flag is back home.";
+      toast(text);
+      sound(at === "held" ? (ours ? "bad" : "good") : at === "out" ? (ours ? "good" : "bad") : taken === ours ? "bad" : "good");
+    }
+    const canTouch = (u) => u.health > 0 && u.type.speed > 0 && (u.type.kind === "man" || u.type.kind === "tank") && u.place.type === "ground" && u.model.position.y < 0.8;
+    function updateFlags() {
+      for (const flag of flags) {
+        const { by, team } = flag;
+        if (by) {
+          const p = by.model.position, home = flagOf(team.other).home, safe = by.health > 0 && !by.place.house;
+          if (safe && !blocked(p.x, p.z, 0.2)) { flag.x = p.x; flag.z = p.z; }
+          if (!safe) { flag.until = clock + FLAG_REST; setFlag(flag, "out"); }
+          else if (Math.hypot(p.x - home.x, p.z - home.z) < FLAG_HOME) {
+            team.other.score += 1;
+            flagAt = clock;
+            by.group.boss.purse += FLAG_MONEY;
+            excite(900, home.x, home.z);
+            Object.assign(flag, flag.home);
+            setFlag(flag, "home");
+          }
+          continue;
+        }
+        const close = (u) => canTouch(u) && Math.hypot(u.model.position.x - flag.x, u.model.position.z - flag.z) < FLAG_REACH + bulk(u) * 0.5;
+        if (flag.at === "out" && (clock >= flag.until || alive(team).some(close))) { Object.assign(flag, flag.home); setFlag(flag, "home"); continue; }
+        const thief = alive(team.other).find((u) => u.type.kind === "man" && close(u));
+        if (thief) setFlag(flag, "held", thief);
+      }
+    }
+    // Draws the flags, also for guests and in the replay
+    function showFlags(dt) {
+      const on = inFlags() && !!mode;
+      for (const flag of flags) {
+        const { model, cloth, ring, sign, by, home } = flag;
+        model.visible = ring.visible = sign.visible = on;
+        if (!on) continue;
+        const p = by?.model.position, y = p ? p.y + 0.9 : 0;
+        model.position.set(p ? p.x : flag.x, y, p ? p.z : flag.z);
+        model.scale.setScalar(p ? 0.8 : 1);
+        model.rotation.z = flag.at === "out" ? 0.5 : 0;
+        ring.position.set(home.x, 0.08, home.z);
+        const at = cloth.geometry.attributes.position;
+        for (let i = 0; i < at.count; i++) at.setZ(i, Math.sin(clock * 6 - at.getX(i) * 2.2) * 0.13 * at.getX(i));
+        at.needsUpdate = true;
+        sign.position.set(model.position.x, y + 7, model.position.z);
+        const wide = (38 * 2 * camera.position.distanceTo(sign.position) * Math.tan((camera.fov * Math.PI) / 360)) / innerHeight;
+        sign.scale.set(wide, wide, 1);
+        sign.material.opacity = flag.at === "home" || Math.sin(clock * 8) > -0.3 ? 1 : 0.35;
+      }
+    }
+
+    // ---------- Take the train ----------
+    // An armored train drives around on rails. The team with the most troops beside it takes it, gets points and has its gun.
+    // Where the train is only depends on the clock, so everybody online sees the same. It stops at two places on every round.
+    const TRAIN_SPEED = 3.6, TRAIN_STOP = 9, TRAIN_REACH = 8.5, TRAIN_TAKE = 5, TRAIN_POINTS = 3, CAR = 6.3, CARS = 3;
+    const train = { owner: null, part: 0, by: null, gun: null, points: [], start: 0, map: null, counts: [0, 0], shown: "" }; // part = how much of it by has taken, 0 to 1
+    const trainThings = new THREE.Group();
+    trainThings.visible = false;
+    scene.add(trainThings);
+    const trainPaint = new THREE.MeshLambertMaterial({ color: NOBODY });
+    const trainWheels = () => { for (const x of [-1, 1]) for (const z of [-1.9, -0.65, 0.65, 1.9]) add(new THREE.CylinderGeometry(0.42, 0.42, 0.2, 12).rotateZ(Math.PI / 2), "#26282a", x * 0.95, 0.5, z); };
+    const carShapes = [
+      make(() => { // the engine
+        trainWheels();
+        box(2.3, 0.35, 5.8, "#3b3f42", 0, 0.85, 0);
+        add(new THREE.CylinderGeometry(0.95, 0.95, 3.6, 14).rotateX(Math.PI / 2), "#5c6266", 0, 1.9, 0.9);
+        add(new THREE.CylinderGeometry(1, 1, 0.25, 14).rotateX(Math.PI / 2), "#2e3133", 0, 1.9, 2.75);
+        add(new THREE.CylinderGeometry(0.3, 0.22, 1.1, 10), "#2e3133", 0, 3.2, 2);
+        add(new THREE.SphereGeometry(0.36, 10, 8), "#c9a14a", 0, 2.85, 0.7);
+        box(2.3, 2.2, 1.7, "#4c5256", 0, 2.1, -1.75);
+        box(2.6, 0.2, 2.1, "#2e3133", 0, 3.3, -1.75);
+        for (const x of [-1.17, 1.17]) box(0.04, 0.6, 0.8, "#1d2b1f", x, 2.6, -1.75);
+        add(new THREE.ConeGeometry(1.35, 1.1, 4, 1, false, Math.PI / 4).rotateX(Math.PI / 2), "#3b3f42", 0, 0.75, 3.15);
+        add(new THREE.SphereGeometry(0.24, 10, 8), "#fff3c4", 0, 2.3, 2.95);
+      }),
+      make(() => { // the armored car
+        trainWheels();
+        box(2.3, 0.35, 5.6, "#3b3f42", 0, 0.85, 0);
+        box(2.4, 1.7, 5.2, "#5a6064", 0, 1.85, 0);
+        box(1.9, 0.35, 4.6, "#454a4e", 0, 2.85, 0);
+        for (const x of [-1.22, 1.22]) for (const z of [-1.7, 0, 1.7]) { box(0.05, 0.3, 0.8, "#16181a", x, 2.1, z); box(0.08, 0.12, 1.1, "#7d8489", x, 2.36, z); }
+      }),
+      make(() => { // the car with the gun
+        trainWheels();
+        box(2.3, 0.35, 5.6, "#3b3f42", 0, 0.85, 0);
+        box(2.4, 0.8, 5.2, "#5a6064", 0, 1.4, 0);
+        for (const z of [-2.2, 2.2]) for (const x of [-0.7, 0, 0.7]) add(new THREE.CylinderGeometry(0.32, 0.36, 0.5, 8), "#b59f70", x, 2, z);
+      }),
+    ];
+    const stripes = make(() => { for (const x of [-1.24, 1.24]) box(0.06, 0.4, 5.3, "#fff", x, 1.3, 0); });
+    const GUN_HIGH = 2, cars = carShapes.map((shape) => {
+      const car = new THREE.Group(), body = new THREE.Mesh(shape, paint);
+      body.castShadow = true;
+      car.add(body, new THREE.Mesh(stripes, trainPaint));
+      trainThings.add(car);
+      return car;
+    });
+    const trainRing = new THREE.Mesh(new THREE.RingGeometry(TRAIN_REACH - 0.35, TRAIN_REACH, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: NOBODY, transparent: true }));
+    trainThings.add(trainRing);
+    const trainCanvas = document.createElement("canvas");
+    trainCanvas.width = 240;
+    trainCanvas.height = 96;
+    const trainPicture = new THREE.CanvasTexture(trainCanvas);
+    trainPicture.colorSpace = THREE.SRGBColorSpace;
+    const trainSign = new THREE.Sprite(new THREE.SpriteMaterial({ map: trainPicture, depthTest: false }));
+    trainSign.renderOrder = 5;
+    trainThings.add(trainSign);
+    let railMesh = null;
+    const onRails = (x, z, room) => inTrain() && train.points.some(([a, b]) => Math.hypot(a - x, b - z) < room);
+    function buildRails() {
+      if (railMesh) { scene.remove(railMesh); railMesh.geometry.dispose(); railMesh = null; }
+      train.map = null;
+      if (!inTrain() || !MAP.rail) return;
+      const list = railPoints(MAP.rail), half = list.length / 2;
+      // It stops at the two ends of the oval, or in the middle of the long sides if the ends are in the water
+      const dry = (n) => !MAP.water || wet(...list[n]) < -2;
+      let start = 0;
+      while (start < half && !(dry(start) && dry((start + half) % list.length) && dry((start + list.length - 13) % list.length) && dry(start + half - 13))) start += 1;
+      if (start === half) start = 0;
+      train.points = [...list.slice(start), ...list.slice(0, start)];
+      train.map = MAP;
+      const before = parts;
+      parts = [];
+      train.points.forEach(([x, z], i) => {
+        const [nx, nz] = train.points[(i + 1) % list.length], way = Math.atan2(nx - x, nz - z), long = Math.hypot(nx - x, nz - z) + 0.06, mx = (x + nx) / 2, mz = (z + nz) / 2;
+        for (const side of [-0.8, 0.8]) add(new THREE.BoxGeometry(0.16, 0.16, long).rotateY(way), "#8f969b", mx + Math.cos(way) * side, 0.2, mz - Math.sin(way) * side);
+        add(new THREE.BoxGeometry(2.5, 0.12, 0.42).rotateY(way), "#6d5236", x, 0.09, z);
+        if (MAP.water && wet(x, z) > -1 && !onBridge(x, z)) { // a bridge of its own
+          add(new THREE.BoxGeometry(3.4, 0.16, long).rotateY(way), "#8b6f47", mx, -0.02, mz);
+          if (i % 5 === 0) for (const side of [-1.4, 1.4]) add(new THREE.CylinderGeometry(0.18, 0.18, 2.4, 6), "#5d4630", x + Math.cos(way) * side, -1.2, z - Math.sin(way) * side);
+        }
+      });
+      for (const n of [0, half]) for (let k = -14; k < 4; k += 3) { // a platform beside each stop
+        const i = (n + k + list.length) % list.length, [x, z] = train.points[i], [nx, nz] = train.points[(i + 1) % list.length], way = Math.atan2(nx - x, nz - z), out = Math.sign(Math.cos(way) * x - Math.sin(way) * z) || 1;
+        add(new THREE.BoxGeometry(1.6, 0.14, 3.1).rotateY(way), "#a39b8b", x + Math.cos(way) * out * 2.5, 0.09, z - Math.sin(way) * out * 2.5);
+      }
+      railMesh = new THREE.Mesh(mergeParts(parts), paint);
+      parts = before;
+      railMesh.receiveShadow = true;
+      scene.add(railMesh);
+    }
+    // How far the engine has come
+    function trainFar(time) {
+      const half = train.points.length / 2, turn = half / TRAIN_SPEED + TRAIN_STOP, n = Math.floor(Math.max(0, time) / turn), rest = Math.max(0, time) - n * turn;
+      return n * half + Math.max(0, rest - TRAIN_STOP) * TRAIN_SPEED;
+    }
+    function railAt(far) {
+      const list = train.points, long = list.length, f = ((far % long) + long) % long, i = Math.floor(f), [x, z] = list[i], [nx, nz] = list[(i + 1) % long];
+      return { x: x + (nx - x) * (f - i), z: z + (nz - z) * (f - i) };
+    }
+    function carAt(n, time = clock) {
+      const far = trainFar(time) - n * CAR, a = railAt(far + 2), b = railAt(far - 2);
+      return { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2, way: Math.atan2(a.x - b.x, a.z - b.z) };
+    }
+    const nearTrain = (p, time = clock) => { const { x, z } = carAt(1, time); return Math.hypot(p.x - x, p.z - z) < TRAIN_REACH; };
+    function clearTrain() {
+      Object.assign(train, { owner: null, part: 0, by: null, gun: null, counts: [0, 0], shown: "" });
+      buildRails();
+    }
+    function setOwner(team) {
+      if (train.owner === team) return;
+      train.owner = team;
+      if (!running || mode === "replay") return;
+      toast(team === player ? "You took the train! Its gun is yours now." : team ? "The enemy took the train!" : "Nobody has the train now.");
+      sound(team === player ? "good" : "bad");
+    }
+    function updateTrain(dt) {
+      if (!train.points.length) return;
+      // Nobody stands on the rails when the train comes
+      const spots = Array.from({ length: CARS }, (_, n) => carAt(n));
+      for (const u of ALL.flatMap(alive)) {
+        if (u.type.kind === "sea" || u.type.kind === "air" || u.type.quiet || !u.type.speed || u.place.type !== "ground") continue;
+        const p = u.model.position, room = 1.5 + bulk(u);
+        for (const { x, z, way } of spots) {
+          const dx = p.x - x, dz = p.z - z, side = dx * Math.cos(way) - dz * Math.sin(way), along = dx * Math.sin(way) + dz * Math.cos(way);
+          if (Math.abs(side) > room || Math.abs(along) > 3.4 + bulk(u)) continue;
+          const push = (side < 0 ? -1 : 1) * Math.min(room - Math.abs(side), dt * 9), to = { x: p.x + Math.cos(way) * push, z: p.z - Math.sin(way) * push };
+          if (!blocked(to.x, to.z, 0.2)) { p.x = to.x; p.z = to.z; }
+        }
+      }
+      train.counts = ALL.map((team) => alive(team).reduce((sum, u) => sum + (u.type.kind !== "air" && nearTrain(u.model.position) ? u.type.points : 0), 0));
+      const [a, b] = train.counts, most = a === b ? null : a > b ? player : enemy;
+      if (most && most !== train.owner) {
+        if (train.by !== most) { train.by = most; train.part = 0; }
+        train.part += dt / TRAIN_TAKE;
+        if (train.part >= 1) {
+          const boss = groupsNear(most) || BOSSES.find((x) => x.on && x.team === most);
+          dropGun();
+          train.gun = addGroup(boss, "train");
+          setOwner(most);
+          excite(500, spots[1].x, spots[1].z);
+          train.part = 0;
+          train.by = null;
+        }
+      } else if (!most || most === train.owner) { train.part = Math.max(0, train.part - dt / TRAIN_TAKE); if (!train.part) train.by = null; }
+    }
+    // Who has the most troops there gets the gun
+    function groupsNear(team) {
+      const near = team.groups.filter((g) => g.type.speed && g.units.some((u) => nearTrain(u.model.position)));
+      return near.sort((a, b) => b.type.points * b.units.length - a.type.points * a.units.length)[0]?.boss;
+    }
+    function dropGun() {
+      if (!train.gun) return;
+      const { team, arrow } = train.gun;
+      scene.remove(arrow);
+      team.groups = team.groups.filter((g) => g !== train.gun);
+      train.gun = null;
+    }
+    // Groups that follow the train: a new way every second
+    function followTrain(group) {
+      if (clock < (group.rideAt || 0)) return;
+      group.rideAt = clock + 1.1 + Math.random() * 0.4;
+      const p = group.units[0].model.position, { x, z, way } = carAt(1, clock + (nearTrain(p) ? 1.6 : 3)), dx = p.x - x, dz = p.z - z;
+      const mine = dx * Math.cos(way) - dz * Math.sin(way) < 0 ? -1 : 1;
+      for (const side of [mine, -mine]) for (const out of [4.8, 6.2]) {
+        const to = { x: x + Math.cos(way) * side * out, z: z - Math.sin(way) * side * out };
+        if (blocked(to.x, to.z, padOf(group.units[0]))) continue;
+        if (Math.hypot(to.x - p.x, to.z - p.z) > 2.5) goToGround(group.units, to);
+        return;
+      }
+    }
+    function drawTrainSign() {
+      const g = trainCanvas.getContext("2d"), color = train.owner ? train.owner.color : NOBODY, now = `${train.counts} ${color} ${train.by?.color} ${Math.round(train.part * 20)}`;
+      if (now === train.shown) return;
+      train.shown = now;
+      g.clearRect(0, 0, 240, 96);
+      g.fillStyle = "#1d2b1f";
+      g.strokeStyle = color;
+      g.lineWidth = 8;
+      g.beginPath();
+      g.roundRect(4, 4, 232, 88, 18);
+      g.fill();
+      g.stroke();
+      g.fillStyle = color; // a little train
+      g.fillRect(26, 40, 42, 20);
+      g.fillRect(26, 24, 16, 18);
+      g.fillRect(56, 26, 8, 16);
+      for (const x of [34, 48, 62]) { g.beginPath(); g.arc(x, 66, 7, 0, 7); g.fill(); }
+      g.font = "bold 46px system-ui, sans-serif";
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      [[player, 112], [enemy, 194]].forEach(([team, x], i) => { g.fillStyle = team.color; g.fillText(train.counts[i], x, 46); });
+      g.fillStyle = NOBODY;
+      g.fillText("–", 153, 43);
+      if (train.by) { g.fillStyle = train.by.color; g.fillRect(16, 76, 208 * Math.min(1, train.part), 8); }
+      trainPicture.needsUpdate = true;
+      trainPaint.color.set(color);
+      trainRing.material.color.set(color);
+    }
+    let trainClock = 0; // the clock of a guest jumps a bit when a message comes, so this one follows it softly
+    function showTrain(dt) {
+      const on = inTrain() && !!mode && train.map === MAP;
+      trainThings.visible = on;
+      if (railMesh) railMesh.visible = on;
+      if (!on) return;
+      trainClock = Math.abs(trainClock - clock) > 1.5 || !watching() ? clock : trainClock + dt + (clock - trainClock - dt) * 0.12;
+      cars.forEach((car, n) => { const { x, z, way } = carAt(n, trainClock); car.position.set(x, 0.2, z); car.rotation.y = way; });
+      trainRing.position.set(cars[1].position.x, 0.12, cars[1].position.z);
+      for (const g of ALL.flatMap((team) => team.groups)) if (g.id === "train") for (const u of g.units) {
+        u.model.position.set(cars[2].position.x, GUN_HIGH, cars[2].position.z);
+        u.model.rotation.y = cars[2].rotation.y;
+        if (u.to) { u.to.copy(u.model.position); u.start.copy(u.model.position); }
+      }
+      const { x, z } = cars[0].position, way = cars[0].rotation.y;
+      if (running && Math.random() < dt * (trainFar(clock + 0.2) > trainFar(clock) ? 5 : 1.5)) puff(x + Math.sin(way) * 2, 4.2, z + Math.cos(way) * 2, 0.9, "#d9d5cc", 1.8, { up: 2.4 });
+      drawTrainSign();
+      trainSign.position.set(cars[1].position.x, 7, cars[1].position.z);
+      const wide = (72 * 2 * camera.position.distanceTo(trainSign.position) * Math.tan((camera.fov * Math.PI) / 360)) / innerHeight;
+      trainSign.scale.set(wide, wide * 0.4, 1);
     }
 
     // ---------- Crates from the sky ----------
@@ -4367,7 +4881,7 @@
         const buildings = ALL.flatMap((t) => t.groups).filter((g) => !g.type.speed).map((g) => g.units[0].model.position);
         for (let k = 0; k < 12 && !place; k++) {
           const a = u.model.rotation.y + (k % 2 ? -1 : 1) * Math.ceil(k / 2) * 0.5, spot = { x: p.x + Math.sin(a) * 4, z: p.z + Math.cos(a) * 4 };
-          const free = !blocked(spot.x, spot.z, 1.2) && ZONES.every((zone) => Math.hypot(spot.x - zone.x, spot.z - zone.z) > 5)
+          const free = !blocked(spot.x, spot.z, 1.2) && !onRails(spot.x, spot.z, 3.6) && ZONES.every((zone) => Math.hypot(spot.x - zone.x, spot.z - zone.z) > 5)
             && buildings.every((b) => Math.hypot(spot.x - b.x, spot.z - b.z) > 4) && jobs.every((job) => Math.hypot(spot.x - job.place.x, spot.z - job.place.z) > 4);
           if (free) place = spot;
         }
@@ -4490,13 +5004,15 @@
       const side = 0.9, near = (g, room) => { const p = g.units[0].model.position; return Math.hypot(p.x - x, p.z - z) < room; };
       if (Math.abs(x) > WIDTH / 2 - 1.5 || Math.abs(z) > DEPTH / 2 - 1.5) return "noRoom";
       if (Math.abs(z - team.other.z) < 9) return "partFar";
+      if (inFlags() && flags.some(({ home }) => Math.hypot(home.x - x, home.z - z) < 7)) return "partFlag";
+      if (onRails(x, z, 2.6)) return "partRail";
       if (DEAD_TREES.some(([tx, tz]) => Math.hypot(tx - x, tz - z) < 1.8)) return "partTree";
       if (MAP.water && wet(x, z) > -side && !onBridge(x, z)) return "noRoom";
       if (ROCKS.some(([rx, rz, r]) => Math.hypot(rx - x, rz - z) < r + side)) return "noRoom";
       if (HOUSES.some((h) => Math.abs(x - h.x) < (h.nx * CELL) / 2 + side && Math.abs(z - h.z) < (h.nz * CELL) / 2 + side)) return "noRoom";
       return ALL.some((t) => t.groups.some((g) => !g.type.speed && near(g, g.type.part ? GRID - 0.5 : 4))) ? "noRoom" : null;
     }
-    const fortsOn = () => inWaves() || (rules.kind === "points" && mode !== "tutorial");
+    const fortsOn = () => inWaves() || (inMatch() && mode !== "tutorial");
     // Returns what is wrong, or nothing if the part was built. Parts stand in a grid if they can, so that walls fit together.
     function placePart(boss, id, x, z) {
       const type = BUILDS[id], exact = { x, z }, grid = { x: Math.round(x / GRID) * GRID, z: Math.round(z / GRID) * GRID };
@@ -4529,7 +5045,7 @@
       for (const team of ALL) {
         const foes = alive(team.other).filter((u) => u.type.speed && u.place.type === "ground" && u.type.kind !== "sea");
         for (const g of [...team.groups]) {
-          if (!g.type.quiet || !g.units.length) continue;
+          if (!g.type.quiet || !g.units.length || g.id === "train") continue;
           const [part] = g.units, p = part.model.position, far = (u) => Math.hypot(u.model.position.x - p.x, u.model.position.z - p.z);
           if (g.id === "wire") {
             for (const u of foes) {
@@ -4923,6 +5439,82 @@
       dome.intensity = (MAP.look.light?.power || 1.6) * (1 - mist * (now?.bolts ? 0.8 : 0.15)) + flash * 2.5;
     }
 
+    // ---------- Earthquakes ----------
+    // First a warning, so that everybody can leave the houses. Then the ground shakes, vehicles are slow and a few houses break.
+    const QUAKE_FIRST = 100, QUAKE_REST = 110, QUAKE_WARN = 5, QUAKE_TIME = 5, QUAKE_HOUSES = 3, QUAKE_HURT = 0.75, CRACK_TIME = 30;
+    let quakeNext = QUAKE_FIRST, quakeAt = 0, quakeHit = false, cracks = null, cracksAt = 0; // quakeAt = when the warning came, 0 = no earthquake
+    const quakesOn = () => inMatch() && mode !== "tutorial";
+    const shaking = () => quakeAt > 0 && clock > quakeAt + QUAKE_WARN && clock < quakeAt + QUAKE_WARN + QUAKE_TIME;
+    const crackPaint = new THREE.MeshBasicMaterial({ color: "#2c2118", transparent: true, depthWrite: false });
+    function clearQuake() {
+      quakeNext = QUAKE_FIRST + Math.random() * 40;
+      quakeAt = 0;
+      dropCracks();
+      camera.clearViewOffset();
+    }
+    function dropCracks() {
+      if (!cracks) return;
+      scene.remove(cracks);
+      cracks.geometry.dispose();
+      cracks = null;
+    }
+    // Long black cracks in the ground, the same for everyone online
+    function makeCracks() {
+      dropCracks();
+      const rand = seeded(Math.round(quakeAt * 10)), spots = [];
+      for (let k = 0; k < 14; k++) {
+        let x = (rand() - 0.5) * WIDTH * 0.8, z = (rand() - 0.5) * DEPTH * 0.7, way = rand() * 6.283, wide = 0.1;
+        for (let n = 0; n < 12; n++) {
+          const next = n === 11 ? 0.05 : 0.35 + rand() * 0.6, to = [x + Math.cos(way) * 1.9, z + Math.sin(way) * 1.9], sx = -Math.sin(way), sz = Math.cos(way);
+          if (!blocked(...to, 0.3) && !(MAP.water && wet(...to) > -1)) {
+            const a = [x + sx * wide, 0.045, z + sz * wide], b = [x - sx * wide, 0.045, z - sz * wide], c = [to[0] + sx * next, 0.045, to[1] + sz * next], d = [to[0] - sx * next, 0.045, to[1] - sz * next];
+            spots.push(...a, ...c, ...b, ...b, ...c, ...d);
+          }
+          [x, z] = to;
+          wide = next;
+          way += (rand() - 0.5) * 1.5;
+        }
+      }
+      const shape = new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(spots, 3));
+      crackPaint.side = THREE.DoubleSide;
+      cracks = new THREE.Mesh(shape, crackPaint);
+      cracksAt = clock;
+      scene.add(cracks);
+    }
+    function startQuake(at) {
+      quakeAt = at;
+      quakeHit = false;
+      if (!running || mode === "replay") return;
+      toast("Earthquake! Get your soldiers out of the houses!");
+      sound("bad");
+    }
+    // The host, or you against a robot
+    function updateQuake() {
+      if (!quakesOn()) return;
+      if (!quakeAt) { if (clock >= quakeNext) startQuake(clock); return; }
+      if (!quakeHit && clock > quakeAt + QUAKE_WARN + 1.5) {
+        quakeHit = true;
+        const by = { boss: { team: null, purse: 0, tally: newTally() }, team: null, type: { price: 1000 }, fame: 0, stars: 0 };
+        for (const h of HOUSES.filter((h) => !h.down).sort(() => Math.random() - 0.5).slice(0, QUAKE_HOUSES * (WIDTH > WIDE ? 3 : 1))) hurtHouse(h, HOUSE_HEALTH * h.floors * QUAKE_HURT, by);
+      }
+      if (clock > quakeAt + QUAKE_WARN + QUAKE_TIME) { quakeAt = 0; quakeNext = clock + QUAKE_REST * (0.8 + Math.random() * 0.5); }
+    }
+    // What it looks like, for everybody
+    function showQuake(dt) {
+      if (shaking()) {
+        if (!cracks || cracksAt < quakeAt) { makeCracks(); sound("boom", undefined, 1.4); }
+        const k = Math.sin(((clock - quakeAt - QUAKE_WARN) / QUAKE_TIME) * Math.PI) * innerHeight * 0.012;
+        camera.setViewOffset(innerWidth, innerHeight, Math.sin(clock * 47) * k, Math.cos(clock * 39) * k, innerWidth, innerHeight);
+        for (let n = 0; n < 2; n++) if (Math.random() < dt * 25) {
+          const h = HOUSES[Math.floor(Math.random() * HOUSES.length)], side = Math.random() < 0.5 ? -1 : 1;
+          if (h && !h.down) puff(h.x + side * h.nx * CELL * 0.5, Math.random() * 4, h.z + (Math.random() - 0.5) * h.nz * CELL, 1.4, "#b9ab8d", 1.4, { up: 1 });
+        }
+      } else if (camera.view?.enabled) camera.clearViewOffset();
+      if (!cracks) return;
+      crackPaint.opacity = Math.min(1, (clock - cracksAt) * 2, Math.max(0, (cracksAt + CRACK_TIME - clock) / 6)) * 0.8;
+      if (clock > cracksAt + CRACK_TIME || clock < cracksAt) dropCracks();
+    }
+
     // ---------- Replay ----------
     // The last seconds of the match are filmed all the time, as the same pictures of the game that online guests get.
     // Things that are destroyed make it exciting, and the most exciting moment is kept until the next match.
@@ -5018,7 +5610,7 @@
       { what: "star", need: 1, text: "Get a star on a troop" }, { what: "post", need: 1, text: "Build an outpost" }, { what: "spot", need: 4, text: "Send 4 points of troops to the purple light" },
     ];
     let secretNext = SECRET_FIRST, secretLast = -1, secretText = null, secretSeen = false;
-    const secretsOn = () => rules.kind === "points" && ["robot", "host", "guest"].includes(mode);
+    const secretsOn = () => inMatch() && ["robot", "host", "guest"].includes(mode);
     const secretBeam = new THREE.Mesh(new THREE.CylinderGeometry(ZONE_SIZE, ZONE_SIZE, 26, 28, 1, true).translate(0, 13, 0), new THREE.MeshBasicMaterial({ color: "#c77dff", transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false }));
     secretBeam.visible = false;
     scene.add(secretBeam);
@@ -5268,10 +5860,16 @@
         if (mode !== "tutorial" && !inWaves() && clock >= (paydays + 1) * INCOME_TIME) payday();
         updateCrates(dt);
         updateStorm();
+        updateQuake();
         updateSecrets();
+        if (inFlags()) updateFlags();
+        if (inTrain()) {
+          updateTrain(dt);
+          for (const g of ALL.flatMap(troops)) if (g.rides && g.units.length) followTrain(g);
+        }
         if (generalsOn()) { updateStrikes(dt); robots().forEach(thinkPower); }
         thinking = 0;
-        for (const boss of robots()) for (const g of groupsOf(boss)) think(g, dt);
+        for (const g of robots().flatMap((boss) => groupsOf(boss)).sort((a, b) => a.wait - b.wait)) think(g, dt); // the one who has waited longest goes first, or some would never get their turn in a big army
         work(dt);
         searches = 0;
         for (const s of ALL.flatMap(alive)) moveUnit(s, dt);
@@ -5305,6 +5903,9 @@
         sign.scale.set(wide, (wide * 80) / 192, 1);
       }
       showAreas();
+      showFlags(dt);
+      showTrain(dt);
+      if (running) showQuake(dt);
       showNumbers();
       showPowerButton();
       showSecret();
@@ -5359,6 +5960,7 @@
       clearPowers();
       clearSecrets();
       setStorm(false, STORM_FIRST);
+      clearQuake();
       mist = flash = 0;
       jobs.forEach((job) => scene.remove(job.model));
       jobs = [];
@@ -5386,6 +5988,10 @@
       }
       ZONES.forEach((zone) => { zone.owner = zone.fob = null; zone.show(!noZones()); });
       updateZones();
+      placeFlags();
+      showFlags(0);
+      clearTrain();
+      showTrain(0);
     }
 
     // ---------- Saved things: login, wins, coins and skins ----------
@@ -5458,12 +6064,14 @@
       const items = cleanItems(s?.items), owned = [...new Set(["blue", ...(Array.isArray(s?.owned) ? s.owned : [])])].filter((id) => Object.hasOwn(SKINS, id));
       return {
         ...sumOf(by), by, items, owned,
+        cost: Object.fromEntries(items.filter((id) => OLD_MAPS[id] && s?.cost?.[id] === ITEMS[id].price).map((id) => [id, ITEMS[id].price])),
         paid: Object.fromEntries(owned.map((id) => [id, s?.paid?.[id] === SKINS[id].price ? SKINS[id].price : oldPrice(id)])),
         ...cleanDays(s),
         top: { on: s?.top?.on === true, time: Math.max(0, Number(s?.top?.time) || 0) }, // are you on the leaderboard?
         rolls: { day: /^\d{4}-\d{1,2}-\d{1,2}$/.test(s?.rolls?.day) ? s.rolls.day : "", n: Math.min(9999, Math.max(0, Math.floor(Number(s?.rolls?.n)) || 0)) }, // how many times you changed the skins of that day
         skin: Object.hasOwn(SKINS, s?.skin) ? s.skin : "blue",
         map: mapFor(s?.map, items),
+        mapAt: Math.max(0, Number(s?.mapAt) || 0), // when you chose the map, so that the last choice counts on all your devices
         general: cleanGeneral(s?.general),
         myMap: s?.myMap ? cleanOwn(s.myMap) : null,
         clan: cleanClan(s?.clan),
@@ -5540,7 +6148,7 @@
     const lastName = username; // you are only logged in when the key has been found too, see start()
     username = "";
     let save = loadSave("");
-    const coins = () => save.earned + prizeCoins(save) + campaignCoins(save.campaign) + storyCoins(save.story) - upgradeCoins(save.upgrades) - save.spent - save.owned.reduce((sum, id) => sum + save.paid[id], 0) - save.items.reduce((sum, id) => sum + ITEMS[id].price, 0);
+    const coins = () => save.earned + prizeCoins(save) + campaignCoins(save.campaign) + storyCoins(save.story) - upgradeCoins(save.upgrades) - save.spent - save.owned.reduce((sum, id) => sum + save.paid[id], 0) - save.items.reduce((sum, id) => sum + itemCost(save, id), 0);
 
     let mqttLoading = null;
     function loadMqtt() {
@@ -5785,13 +6393,16 @@
     }
 
     const joinUpgrades = (a, b) => Object.fromEntries([...Object.keys(a), ...Object.keys(b)].map((id) => [id, [0, 1, 2].map((i) => Math.max(a[id]?.[i] || 0, b[id]?.[i] || 0))]));
+    const lastMap = (a, b) => { const { map, mapAt } = a.mapAt > b.mapAt || (a.mapAt === b.mapAt && a.map !== "city") ? a : b; return { map, mapAt }; };
     function joinSaves(a, b) {
       const by = {};
       for (const id of new Set([...Object.keys(a.by), ...Object.keys(b.by)])) by[id] = Object.fromEntries(COUNTS.map((k) => [k, Math.max(a.by[id]?.[k] ?? 0, b.by[id]?.[k] ?? 0)]));
       const paid = { ...a.paid, ...b.paid };
       for (const id of a.owned) if (b.owned.includes(id)) paid[id] = Math.min(a.paid[id], b.paid[id]);
       const when = ({ rolls }) => Date.parse(rolls.day.replaceAll("-", "/")) || 0, rolls = when(a) === when(b) ? { day: a.rolls.day, n: Math.max(a.rolls.n, b.rolls.n) } : when(a) > when(b) ? a.rolls : b.rolls;
-      return cleanSave({ ...joinDays(a, b), general: a.general, myMap: newest(a.myMap, b.myMap), clan: newest(a.clan, b.clan), war: joinWar(a.war, b.war), upgrades: joinUpgrades(a.upgrades, b.upgrades), campaign: Math.max(a.campaign, b.campaign), story: joinStory(a.story, b.story), waves: Math.max(a.waves, b.waves), top: a.top.time > b.top.time ? a.top : b.top, by, paid, rolls, owned: [...a.owned, ...b.owned], skin: a.skin !== "blue" ? a.skin : b.skin, items: [...a.items, ...b.items], map: a.map !== "city" ? a.map : b.map });
+      const cost = { ...a.cost, ...b.cost };
+      for (const s of [a, b]) for (const id of s.items) if (!s.cost[id]) delete cost[id]; // the cheapest counts
+      return cleanSave({ ...joinDays(a, b), cost, general: a.general, myMap: newest(a.myMap, b.myMap), clan: newest(a.clan, b.clan), war: joinWar(a.war, b.war), upgrades: joinUpgrades(a.upgrades, b.upgrades), campaign: Math.max(a.campaign, b.campaign), story: joinStory(a.story, b.story), waves: Math.max(a.waves, b.waves), top: a.top.time > b.top.time ? a.top : b.top, by, paid, rolls, owned: [...a.owned, ...b.owned], skin: a.skin !== "blue" ? a.skin : b.skin, items: [...a.items, ...b.items], ...lastMap(a, b) });
     }
     // A save written by version 9 has only sums. What it got from newer devices is taken away, so that nothing counts twice.
     const SENT_KEY = "commandArmySent:"; // set when wins counted by device have been on the server
@@ -5942,7 +6553,7 @@
       $("xp").firstChild.style.width = `${((save.xp - from) / (to - from)) * 100}%`;
       $("xp").lastChild.textContent = `Level ${level} · ${number(save.xp - from)} of ${number(to - from)} XP`;
       // The button lights up when there is something you can unlock right now.
-      $("items").className = Object.keys(ITEMS).some((id) => lockOf(id) === "") ? "yes" : "";
+      $("items").className = Object.keys(ITEMS).some((id) => !ITEMS[id].made && lockOf(id) === "") ? "yes" : "";
       showGeneral();
       $("campaign").textContent = `Campaign (${missionsDone()} of ${CAMPAIGN.length} done)`;
       $("missions").textContent = `Missions (${PRIZES.filter((_, i) => missionDone(i)).length} of ${PRIZES.length} done today)`;
@@ -5969,6 +6580,7 @@
       g.fillStyle = map.look.ground;
       g.fillRect(0, 0, 200, 120);
       g.translate(100, 60);
+      g.scale(1 / (map.size || 1), 1 / (map.size || 1));
       const roads = () => {
         g.strokeStyle = map.look.road?.[1] || "#8b8378";
         g.lineWidth = 4;
@@ -5977,7 +6589,7 @@
       paintFields(g, map);
       roads();
       if (map.water) {
-        g.drawImage(waterPicture(map, 200, 120), -100, -60);
+        g.drawImage(waterPicture(map, 200, 120), (-WIDE * (map.size || 1)) / 2, (-DEEP * (map.size || 1)) / 2, WIDE * (map.size || 1), DEEP * (map.size || 1));
         g.fillStyle = "#96928a";
         for (const x of map.bridges) g.fillRect(x - 3, -BRIDGE_LONG, 6, BRIDGE_LONG * 2);
       }
@@ -5989,11 +6601,43 @@
       return c.toDataURL();
     }
     const mapPictures = {};
+    // The maps, a few at a time. show = "mine", "all" or a rarity, look = only one kind of land
+    const PAGE_MAPS = 12, LAND_NAMES = { city: "Desert", winter: "Snow", farm: "Farm", jungle: "Jungle", canyon: "Canyon", night: "Night", candy: "Candy", volcano: "Volcano", moon: "Moon", sea: "Sea" };
+    const browsing = Object.fromEntries([["item-maps", "all"], ["level-maps", "mine"], ["duo-maps", "mine"], ["waves-maps", "mine"]].map(([list, show]) => [list, { show, look: "", page: 0 }]));
+    const allMaps = ["city", ...Object.keys(ITEMS).filter((id) => ITEMS[id].map)].sort((a, b) => (ITEMS[a]?.price || 0) - (ITEMS[b]?.price || 0));
+    function showMaps(list) {
+      const at = browsing[list], mine = (id) => id === "city" || save.items.includes(id);
+      const found = allMaps.filter((id) => (at.show === "mine" ? mine(id) : at.show === "all" || (ITEMS[id]?.rarity || "common") === at.show) && (!at.look || (MADE_INFO[id]?.look || id) === at.look));
+      if (at.show === "mine") found.reverse(); // the finest first
+      const pages = Math.max(1, Math.ceil(found.length / PAGE_MAPS));
+      at.page = Math.min(pages - 1, Math.max(0, at.page));
+      const row = (name) => { const div = document.createElement("div"); div.className = name; return div; };
+      const button = (text, act, on = null) => { const b = document.createElement("button"); b.type = "button"; b.textContent = text; if (on !== null) b.setAttribute("aria-pressed", on); b.addEventListener("click", () => { act(); showMaps(list); }); return b; };
+      const bar = row("map-bar"), pager = row("map-pager"), note = document.createElement("p"), land = document.createElement("select"), where = document.createElement("span");
+      for (const show of ["mine", "all", ...RARE_ORDER]) {
+        const b = button(show === "mine" ? "My maps" : show === "all" ? "All" : RARITY[show].name, () => { at.show = show; at.page = 0; }, at.show === show);
+        if (RARITY[show]) b.style.color = RARITY[show].color;
+        bar.append(b);
+      }
+      land.setAttribute("aria-label", "Kind of land");
+      land.append(...["", ...Object.keys(LAND_NAMES)].map((id) => new Option(id ? LAND_NAMES[id] : "All lands", id, false, at.look === id)));
+      land.addEventListener("change", () => { at.look = land.value; at.page = 0; showMaps(list); });
+      bar.append(land);
+      where.textContent = `${at.page + 1} of ${pages}`;
+      const steps = [["« 10", -10], ["‹", -1], null, ["›", 1], ["10 »", 10]].map((step) => {
+        if (!step) return where;
+        const b = button(step[0], () => { at.page += step[1]; });
+        b.disabled = step[1] < 0 ? !at.page : at.page === pages - 1;
+        b.setAttribute("aria-label", `${Math.abs(step[1])} ${step[1] < 0 ? "back" : "forward"}`);
+        return b;
+      });
+      pager.append(...steps);
+      note.textContent = at.show === "mine" ? "Online the rarest map wins. If your map is rarer than the other player's, you play on yours." : `${number(found.length)} maps`;
+      $(list).replaceChildren(bar, note, ...found.slice(at.page * PAGE_MAPS, (at.page + 1) * PAGE_MAPS).map((id) => itemButton(id)), ...(pages > 1 ? [pager] : []));
+    }
     function showItems() {
       $("item-coins").textContent = `You are level ${levelOf(save.xp)} and have ${number(coins())} coins. Play to reach new levels. Every win gives you ${WIN_COINS} coins.`;
-      const maps = Object.keys(MAPS).map((id) => itemButton(id));
-      $("item-maps").replaceChildren(...maps);
-      for (const list of ["level-maps", "duo-maps", "waves-maps"]) $(list).replaceChildren(...Object.keys(MAPS).map((id) => itemButton(id)));
+      for (const list of Object.keys(browsing)) if (!$(list).closest("section").hidden) showMaps(list);
       $("item-troops").replaceChildren(...Object.keys(KINDS).flatMap((kind) => {
         const ids = Object.keys(ITEMS).filter((id) => TYPES[id]?.kind === kind).sort((a, b) => ITEMS[a].level - ITEMS[b].level);
         return [heading(kind), ...ids.map((id) => itemButton(id))];
@@ -6040,6 +6684,12 @@
       image.alt = "";
       title.textContent = isMap ? MAP_NAMES[id] : TYPES[id].name;
       button.append(image, title);
+      if (isMap) {
+        const rare = document.createElement("small"), { name, color } = RARITY[ITEMS[id]?.rarity || "common"];
+        rare.textContent = name;
+        rare.style.color = color;
+        button.append(rare);
+      }
       if (!isMap) {
         const info = document.createElement("small");
         info.textContent = TYPES[id].info;
@@ -6053,8 +6703,8 @@
       button.addEventListener("click", () => {
         if (!own && lockOf(id) !== "") return showItems();
         changeSave((s) => {
-          if (!own) s.items = cleanItems([...s.items, id]);
-          if (isMap) s.map = id;
+          if (!own) { s.items = cleanItems([...s.items, id]); if (isMap) s.cost = { ...s.cost, [id]: ITEMS[id].price }; }
+          if (isMap) { s.map = id; s.mapAt = Date.now(); }
         });
         showMain();
       });
@@ -6171,7 +6821,7 @@
       navigator.storage?.persist?.().catch(() => {}); // asks the browser not to forget you
       save = loadSave(username);
       if (old) save = joinSaves(save, old);
-      save = cleanSave({ ...save, ...joinDays(save, before), general: before.general !== "stone" ? before.general : save.general, myMap: newest(save.myMap, before.myMap), upgrades: joinUpgrades(save.upgrades, before.upgrades), campaign: Math.max(save.campaign, before.campaign), story: joinStory(save.story, before.story), waves: Math.max(save.waves, before.waves), paid: { ...before.paid, ...save.paid }, owned: [...save.owned, ...before.owned], skin: before.skin !== "blue" ? before.skin : save.skin, items: [...save.items, ...before.items], map: before.map !== "city" ? before.map : save.map });
+      save = cleanSave({ ...save, ...joinDays(save, before), cost: { ...before.cost, ...save.cost }, general: before.general !== "stone" ? before.general : save.general, myMap: newest(save.myMap, before.myMap), upgrades: joinUpgrades(save.upgrades, before.upgrades), campaign: Math.max(save.campaign, before.campaign), story: joinStory(save.story, before.story), waves: Math.max(save.waves, before.waves), paid: { ...before.paid, ...save.paid }, owned: [...save.owned, ...before.owned], skin: before.skin !== "blue" ? before.skin : save.skin, items: [...save.items, ...before.items], ...lastMap(before, save) });
       if (COUNTS.some((k) => before[k])) addWon(save, before);
       store.set(SAVE_KEY, "null");
       keepSave();
@@ -6237,9 +6887,23 @@
       wearSkin();
       screen("welcome");
     });
+    // Which game: zones or flags. The same choice everywhere.
+    let gamePick = null;
+    const GAME_NAMES = { flag: "Capture the flag", train: "Take the train" };
+    function showGame() {
+      for (const pick of document.querySelectorAll(".game-pick")) for (const [i, button] of [...pick.children].entries()) button.setAttribute("aria-pressed", [null, "flag", "train"][i] === gamePick);
+    }
+    for (const pick of document.querySelectorAll(".game-pick")) [["Take the zones", null], [GAME_NAMES.flag, "flag"], [GAME_NAMES.train, "train"]].forEach(([text, id]) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = text;
+      button.addEventListener("click", () => { gamePick = id; showGame(); });
+      pick.append(button);
+    });
+    showGame();
     $("robot").addEventListener("click", () => { screen("level"); showItems(); });
     for (const level of Object.keys(LEVELS)) $(`level-${level}`).addEventListener("click", () => {
-      startAlone({ level });
+      startAlone({ level, rules: GAMES[gamePick] });
     });
     $("items").addEventListener("click", () => { screen("items"); showItems(); });
     $("items-back").addEventListener("click", () => screen("main"));
@@ -6443,6 +7107,7 @@
       dropInvite();
       mode = kind;
       rules = foe.rules || POINT_RULES;
+      if (inTrain() && !MAPS[foe.map || save.map]?.rail) rules = POINT_RULES;
       duo = !!foe.seats;
       const mine = { name: username || "You", skin: save.skin, items: save.items, up: save.upgrades, general: save.general };
       if (duo) sit(foe.seats, foe.seat || 0);
@@ -6461,14 +7126,14 @@
       if (kind === "tutorial") return startTeaching();
       if (kind !== "robot") {
         running = true;
-        toast(rules === WAR_RULES ? `CLAN WAR! You against ${foeName} from ${FOE.clan}. First to 1,000 points wins!` : inWaves() ? `You and ${MATE.name} defend the base together!` : duo ? `You and ${MATE.name} against ${foeName}!` : `You're up against ${foeName}, level ${foe.foeLevel}!`);
+        toast(rules === WAR_RULES ? `CLAN WAR! You against ${foeName} from ${FOE.clan}. First to 1,000 points wins!` : inWaves() ? `You and ${MATE.name} defend the base together!` : duo ? `You and ${MATE.name} against ${foeName}!` : `You're up against ${foeName}, level ${foe.foeLevel}! ${foe.whose || ""}`);
         robotsBuy();
       }
       if (story) {
         if (rules.zones) robotsBuy();
         return nextStep();
       }
-      openShop(foe.text ? foe.text : inWaves() ? `Defend your base with ${MATE.name}! Buy troops here, and build walls, wire, mines and towers with the buttons on the map.` : duo ? `You and ${MATE.name} against ${foeName}. Your friend's troops have green rings. You share zones and points, but not money. First to ${WIN_POINTS} points wins!` : kind === "robot" && foeName ? `Nobody else is online right now. You're up against the robot ${foeName}. Take many zones! First to ${WIN_POINTS} points wins.` : kind === "robot" ? `${FOE.level.name} robot. Take many zones! First to ${WIN_POINTS} points wins. You already have four soldiers. Buy more!` : `You're up against ${foeName}, level ${foe.foeLevel}. Take many zones! First to ${WIN_POINTS} points wins. Hurry!`);
+      openShop(foe.text ? foe.text : inTrain() ? `Take the train${duo ? ` with ${MATE.name}` : ""}! Choose your troops and tap "Follow the train". The team with the most troops beside the train takes it, gets ${TRAIN_POINTS} points every ${POINT_TIME} seconds and has its gun. First to ${rules.goal} points wins!` : inFlags() ? `Capture the flag${duo ? ` with ${MATE.name}` : ""}! Send soldiers to the red flag and bring it home to your own flag. Only soldiers can carry it. First to ${rules.goal} flags wins!` : inWaves() ? `Defend your base with ${MATE.name}! Buy troops here, and build walls, wire, mines and towers with the buttons on the map.` : duo ? `You and ${MATE.name} against ${foeName}. Your friend's troops have green rings. You share zones and points, but not money. First to ${WIN_POINTS} points wins!` : kind === "robot" && foeName ? `Nobody else is online right now. You're up against the robot ${foeName}. Take many zones! First to ${WIN_POINTS} points wins.` : kind === "robot" ? `${FOE.level.name} robot. Take many zones! First to ${WIN_POINTS} points wins. You already have four soldiers. Buy more!` : `You're up against ${foeName}, level ${foe.foeLevel}. Take many zones! First to ${WIN_POINTS} points wins. Hurry!`);
     }
 
     function finish(won, why = "", left = false) {
@@ -6481,13 +7146,14 @@
       const time = `${whole ? `${whole} min and ` : ""}${seconds} seconds`;
       sound(won ? "good" : "bad");
       running = false;
+      camera.clearViewOffset();
       mode = null;
       hangUp();
       closeMenu();
       $("shop").hidden = true;
       $("sound").hidden = $("quit").hidden = true;
       if (task || inWaves()) return finishMission(won, why, left, was, time);
-      const part = WIN_POINTS / rules.goal, [mine, theirs] = [player.score, enemy.score].map((n) => Math.floor(n * part)), times = rules === WAR_RULES ? 3 : 1;
+      const part = WIN_POINTS / rules.goal, [mine, theirs] = [player.score, enemy.score].map((n) => Math.floor(n * part + 0.001)), times = rules === WAR_RULES ? 3 : 1;
       const xp = times * (won ? winXp(mine, theirs) : left || clock < LOSS_TIME ? 0 : lossXp(mine)), before = levelOf(save.xp);
       if (xp) changeSave((s) => {
         s.xp += xp;
@@ -7042,10 +7708,13 @@
         if (rules.zones && !troops(FOE).length) FOE.purse = robotShopping(FOE, FOE.purse);
         return;
       }
-      if (clock >= (rounds + 1) * POINT_TIME) {
+      if (inFlags()) {
+        if (Math.max(player.score, enemy.score) >= rules.goal) return finish(player.score > enemy.score);
+      } else if (clock >= (rounds + 1) * POINT_TIME) {
         rounds += 1;
-        for (const team of ALL) team.score += zonesOf(team);
-        showPoints();
+        if (inTrain()) { if (train.owner) train.owner.score += TRAIN_POINTS; }
+        else for (const team of ALL) team.score += zonesOf(team);
+        if (!inTrain()) showPoints();
         // If both reach 100 at the same time the one with most points wins. If that is even too, the game goes on.
         if (Math.max(player.score, enemy.score) >= rules.goal && player.score !== enemy.score) return finish(player.score > enemy.score);
       }
@@ -7166,7 +7835,7 @@
       power: "Your general isn't ready yet.",
       busy: "The digger is already building.", noZone: "Drive the digger to a zone first.", mine: "The zone is already yours.", theirs: "Destroy the enemy's FOB first.",
       taken: "Someone is already building here.", few: "You need the most troops in the zone.", fobPrice: `A FOB costs ${dollars(BUILDS.fob.price)}.`,
-      unsafe: "That house is about to fall!", postPrice: `An outpost costs ${dollars(BUILDS.outpost.price)}.`, noRoom: "There is no room here.", partFar: "The enemy comes in there. Build a bit closer to you.", partTree: "You can't build on trees.", partClose: "Too close to the enemy.", partPrice: "You can't afford it yet.", full: "Not everyone fits on that floor.",
+      partFlag: "Too close to a flag.", partRail: "Too close to the rails.", unsafe: "That house is about to fall!", postPrice: `An outpost costs ${dollars(BUILDS.outpost.price)}.`, noRoom: "There is no room here.", partFar: "The enemy comes in there. Build a bit closer to you.", partTree: "You can't build on trees.", partClose: "Too close to the enemy.", partPrice: "You can't afford it yet.", full: "Not everyone fits on that floor.",
     };
     const keysOf = (groups) => groups.map((g) => g.key);
     function order(what) {
@@ -7189,7 +7858,8 @@
       const groups = troops(boss).filter((g) => keys.includes(g.key)), units = groups.flatMap((g) => g.units);
       if (!units.length) return;
       if (does === "floor" && HOUSES[house]?.unsafe) return "unsafe";
-      if (does !== "build") for (const g of groups) g.prey = null;
+      if (does !== "build") for (const g of groups) { g.prey = null; g.rides = does === "train" && inTrain(); g.rideAt = 0; }
+      if (does === "train") return;
       if (does === "shell") { // without a place they stop
         const area = Number.isFinite(x) && Number.isFinite(z) ? { x: THREE.MathUtils.clamp(x, -WIDTH / 2, WIDTH / 2), z: THREE.MathUtils.clamp(z, -DEPTH / 2, DEPTH / 2) } : null;
         for (const g of groups) if (g.type.lobs) g.area = area;
@@ -7240,13 +7910,13 @@
     }
 
     // Three ways in: search() looks for anyone, dare = you wait for the one you challenged, invite = you said yes to a challenge.
-    async function search({ dare = null, invite = null, own = null } = {}) {
+    async function search({ dare = null, invite = null, own = null, game = null } = {}) {
       if (!username || net || checking) return;
       dropInvite();
       if (!(await freeToPlay())) return invite?.no("busy");
       if (net || mode || !username) return;
       const closed = !!(dare || invite);
-      const me = (net = { id: randomId(), state: invite ? "ask" : "search", foe: invite?.id || null, map: invite?.map, own: invite?.own || own, dare, client: null, heard: 0, until: Date.now() + (closed ? DARE_TIME : WAIT_TIME) * 1000 });
+      const me = (net = { id: randomId(), state: invite ? "ask" : "search", foe: invite?.id || null, own: invite?.own || own, game: invite ? invite.game : game, dare, client: null, heard: 0, until: Date.now() + (closed ? DARE_TIME : WAIT_TIME) * 1000 });
       $("search-title").textContent = dare ? `Waiting for ${dare}` : invite ? `Starting the match against ${invite.name}` : "Looking for an opponent";
       $("search-text").textContent = dare ? "Your question has been sent." : invite ? "" : `You meet players close to level ${myLevel()}. If nobody joins within a minute, you play against a robot.`;
       $("search-note").textContent = "";
@@ -7278,7 +7948,7 @@
         client.on("connect", () => { me.heard = Date.now(); client.subscribe(closed ? [`${ARMY}to/${me.id}`] : [`${ARMY}lobby`, `${ARMY}to/${me.id}`], () => {
           if (net !== me) return;
           if (invite && me.state === "ask") askFoe(me);
-          if (dare && !me.called) { me.called = true; callUp(dare, { type: "dare", id: me.id, version: VERSION, ...card() }); } // ready to hear the answer
+          if (dare && !me.called) { me.called = true; callUp(dare, { type: "dare", id: me.id, version: VERSION, game: me.game, ...card() }); } // ready to hear the answer
         }); });
         client.on("message", (topic, data) => {
           if (net !== me) return;
@@ -7290,10 +7960,12 @@
         });
       } catch { $("search-note").textContent = closed ? "Couldn't reach the server." : "Couldn't reach other players. You'll play against a robot."; }
     }
-    const card = () => ({ ...(net?.own ? { own: net.own } : {}), name: username, skin: save.skin, items: save.items, up: save.upgrades, clan: save.clan.name, war: warFoe(), general: save.general, map: net?.map || save.map, level: myLevel() }); // the host decides the map, but a challenge is on the map of the one who asked
-    const readCard = (m) => ({ own: m.own ? cleanOwn(m.own) : null, name: NAME_PATTERN.test(m.name) ? m.name : "Someone", skin: Object.hasOwn(SKINS, m.skin) ? m.skin : "blue", items: cleanItems(m.items), up: cleanUpgrades(m.up), clan: NAME_PATTERN.test(m.clan) ? m.clan : "", war: NAME_PATTERN.test(m.war) ? m.war : "", general: cleanGeneral(m.general), map: Object.hasOwn(MAPS, m.map) ? m.map : "city", level: cleanLevel(m.level) });
+    const card = () => ({ ...(net?.own ? { own: net.own } : {}), name: username, skin: save.skin, items: save.items, up: save.upgrades, clan: save.clan.name, war: warFoe(), general: save.general, map: save.map, level: myLevel() }); // the rarest map wins, see mapBetween
+    const readCard = (m) => ({ own: m.own ? cleanOwn(m.own) : null, name: NAME_PATTERN.test(m.name) ? m.name : "Someone", skin: Object.hasOwn(SKINS, m.skin) ? m.skin : "blue", items: cleanItems(m.items), up: cleanUpgrades(m.up), clan: NAME_PATTERN.test(m.clan) ? m.clan : "", war: NAME_PATTERN.test(m.war) ? m.war : "", general: cleanGeneral(m.general), map: mapFor(m.map, cleanItems(m.items)), level: cleanLevel(m.level) });
     const askFoe = (me) => { if (me.state === "ask") send({ type: "ask", ...card() }); };
 
+    const cleanGame = (id) => (Object.hasOwn(GAMES, id) ? id : null), gameNow = () => (GAMES[rules.kind] === rules ? rules.kind : null);
+    const sayYes = () => ({ type: "yes", big: rules === WAR_RULES, game: gameNow(), ...card() });
     function meet(me, { id, version, level }) {
       if (me.state !== "search" || typeof id !== "string" || !/^[0-9a-f]{16}$/.test(id) || version !== VERSION || id <= me.id || Math.abs(cleanLevel(level) - myLevel()) > NEAR_LEVELS) return;
       me.state = "ask";
@@ -7308,11 +7980,11 @@
         hangUp();
         return backToDare(message.why === "busy" ? `${who} is busy right now.` : `${who} doesn't want to play right now.`);
       }
-      if (type === "ask" && me.state === "play" && mode === "guest" && from === me.foe) return send({ type: "yes", big: rules === WAR_RULES, ...card() }); // the first yes got lost
+      if (type === "ask" && me.state === "play" && mode === "guest" && from === me.foe) return send(sayYes()); // the first yes got lost
       if (type === "ask" && me.state === "search" && typeof from === "string" && /^[0-9a-f]{16}$/.test(from)) {
         me.foe = from;
         begin(me, "guest", message);
-        return send({ type: "yes", big: rules === WAR_RULES, ...card() });
+        return send(sayYes());
       }
       const guest = me.guests?.get(from);
       if (!guest && (me.guests || from !== me.foe)) return;
@@ -7356,7 +8028,8 @@
       const foe = readCard(message);
       const own = me.dare || me.own ? me.own : null;
       if (own) useOwn(own);
-      startMatch(kind, { ...foe, map: own ? "custom" : kind === "host" ? me.map || save.map : foe.map, foeLevel: foe.level, ...(kind === "host" && message.big === true ? { rules: WAR_RULES, map: warMap(me.map || save.map) } : kind === "guest" && isBig(me, foe) ? { rules: WAR_RULES, map: warMap(foe.map) } : {}) });
+      const map = own ? "custom" : mapBetween(save.map, me.id, foe.map, me.foe);
+      startMatch(kind, { ...foe, map, whose: own || save.map === foe.map ? "" : `${map === save.map ? "Your" : "Their"} map wins: ${MAP_NAMES[map]}, ${RARITY[RARE_ORDER[rareOf(map)]].name.toLowerCase()}.`, foeLevel: foe.level, ...(GAMES[kind === "host" ? cleanGame(message.game) : me.game] ? { rules: GAMES[kind === "host" ? message.game : me.game] } : kind === "host" && message.big === true ? { rules: WAR_RULES, map: warMap(save.map) } : kind === "guest" && isBig(me, foe) ? { rules: WAR_RULES, map: warMap(foe.map) } : {}) });
     }
     // Are these two from clans that are at war with each other? The guest decides, and says so in the "yes".
     const isBig = (me, foe) => !me.own && !foe.own && !!foe.clan && !!foe.war && !!save.clan.name && same(foe.war, save.clan.name) && same(warFoe(), foe.clan);
@@ -7401,7 +8074,7 @@
           let message;
           try { message = JSON.parse(data.toString()); } catch { return; }
           if (!message || typeof message !== "object") return;
-          if (topic === `${ARMY}duo`) meetTeam(me, message);
+          if (topic === `${ARMY}${duoTopic(me)}`) meetTeam(me, message);
           else if (me.state === "play") hear(me, message);
           else hearTeam(me, message);
         });
@@ -7413,13 +8086,14 @@
       $("search-left").textContent = $("search-note").textContent = "";
       screen("search");
     }
+    const duoTopic = (me) => `duo${me.game || ""}`; // those who want the same game meet
     async function searchDuo(friend, foes) {
       if (net || checking || mode) return;
       dropInvite();
       if (!(await freeToPlay()) || net || mode) return;
       if (!friend && foes !== "players") return startDuo(null, foes);
       forWaves = foes === "waves";
-      const me = (net = { id: randomId(), duo: true, state: friend ? "gather" : "search", friend, foes, mate: null, foe: null, client: null, heard: 0, until: Date.now() + (friend ? DARE_TIME : WAIT_TIME) * 1000 });
+      const me = (net = { id: randomId(), duo: true, game: foes === "waves" ? null : gamePick, state: friend ? "gather" : "search", friend, foes, mate: null, foe: null, client: null, heard: 0, until: Date.now() + (friend ? DARE_TIME : WAIT_TIME) * 1000 });
       waitScreen(friend ? `Waiting for ${friend}` : "Looking for two opponents", friend ? "Your question has been sent." : "If nobody joins within a minute, you play against robots.");
       const tick = () => {
         if (net !== me) return;
@@ -7437,13 +8111,13 @@
           return backToDuo(`${friend} didn't answer. They need to be logged in with the game open.`);
         }
         if ((me.state === "ask" || me.state === "wait") && Date.now() > me.askUntil) { me.state = "search"; me.foe = null; }
-        if (left % 2 === 0 && me.state === "search") { if (me.client?.connected) me.client.publish(`${ARMY}duo`, JSON.stringify({ id: me.id, version: VERSION, level: myLevel() })); }
+        if (left % 2 === 0 && me.state === "search") { if (me.client?.connected) me.client.publish(`${ARMY}${duoTopic(me)}`, JSON.stringify({ id: me.id, version: VERSION, level: myLevel() })); }
         if (!left && me.state !== "wait") startDuo(me, robotFor(myLevel()));
       };
       me.timer = setInterval(tick, 1000);
       tick();
-      dial(me, [`to/${me.id}`, ...(foes === "players" ? ["duo"] : [])], () => {
-        if (friend && !me.called) { me.called = true; callUp(friend, { type: "dare", duo: true, foes, id: me.id, version: VERSION, ...card() }); }
+      dial(me, [`to/${me.id}`, ...(foes === "players" ? [duoTopic(me)] : [])], () => {
+        if (friend && !me.called) { me.called = true; callUp(friend, { type: "dare", duo: true, game: me.game, foes, id: me.id, version: VERSION, ...card() }); }
       });
     }
     function meetTeam(me, { id, version, level }) {
@@ -7489,25 +8163,25 @@
     }
     // You are the host, or play alone with robots. rival = the other team, if they are players
     function startDuo(me, level, rival = null) {
-      const waves = level === "waves", seats = waves ? [card(), me.mate.card, ATTACKERS, null] : [card(), me?.mate?.card || robotCard(level), rival?.cards[0] || robotCard(level), rival?.cards[1] || robotCard(level)];
+      const waves = level === "waves", game = me ? me.game : gamePick, seats = waves ? [card(), me.mate.card, ATTACKERS, null] : [card(), me?.mate?.card || robotCard(level), rival?.cards[0] || robotCard(level), rival?.cards[1] || robotCard(level)];
       const ids = [null, me?.mate?.id, rival && me.foe, rival?.mate];
       if (!username) seats[0].name = "You";
       if (!ids.some(Boolean)) {
         hangUp();
-        return startMatch("robot", { seats, seat: 0 });
+        return startMatch("robot", { seats, seat: 0, rules: GAMES[game] });
       }
-      Object.assign(me, { state: "play", seats, waves, map: save.map, heard: Date.now() });
-      startMatch("host", { seats, seat: 0, rules: waves ? WAVE_RULES : undefined });
+      Object.assign(me, { state: "play", seats, waves, map: seats.filter((c, i) => c && (!i || ids[i])).map((c) => c.map).reduce((a, b) => (rareOf(b) > rareOf(a) || (rareOf(b) === rareOf(a) && Math.random() < 0.5) ? b : a)), heard: Date.now() });
+      startMatch("host", { map: me.map, seats, seat: 0, rules: waves ? WAVE_RULES : GAMES[game] });
       me.guests = new Map(ids.flatMap((id, i) => (id ? [[id, { boss: BOSSES[i], seat: i, heard: Date.now(), ready: false }]] : [])));
       for (const id of me.guests.keys()) sendStart(me, id);
     }
-    const sendStart = (me, id) => sendTo(`to/${id}`, { type: "start", seats: me.seats, seat: me.guests.get(id).seat, map: me.map, waves: me.waves });
+    const sendStart = (me, id) => sendTo(`to/${id}`, { type: "start", seats: me.seats, seat: me.guests.get(id).seat, map: me.map, waves: me.waves, game: me.game });
     function beGuest(me, message) {
       if (!Array.isArray(message.seats) || ![1, 2, 3].includes(message.seat)) return;
       const seats = [0, 1, 2, 3].map((i) => (message.seats[i] || message.waves !== true ? { ...readCard(message.seats[i] || {}), robot: !!message.seats[i]?.robot } : null));
       Object.assign(me, { state: "play", foe: message.from, heard: Date.now() });
       me.client.subscribe(`${ARMY}play/${message.from}`);
-      startMatch("guest", { rules: message.waves === true ? WAVE_RULES : undefined, seats, seat: message.seat, map: Object.hasOwn(MAPS, message.map) ? message.map : "city" });
+      startMatch("guest", { rules: message.waves === true ? WAVE_RULES : GAMES[cleanGame(message.game)], seats, seat: message.seat, map: Object.hasOwn(MAPS, message.map) ? message.map : "city" });
       send({ type: "ping" });
     }
     // You said yes to a friend
@@ -7686,7 +8360,7 @@
       const from = readCard(message), no = (why) => line.client.publish(`${ARMY}to/${id}`, JSON.stringify({ from: line.id, type: "refuse", why }));
       if (busyNow()) return no("busy");
       if (Date.now() - (refused.get(nameKey(from.name)) || 0) < 60000) return no("no"); // you just said no to them
-      showInvite({ ...from, id, no, duo: message.duo === true, foes: Object.hasOwn(DUO_FOES, message.foes) ? message.foes : "medium" });
+      showInvite({ ...from, id, no, game: cleanGame(message.game), duo: message.duo === true, foes: Object.hasOwn(DUO_FOES, message.foes) ? message.foes : "medium" });
     }
     let inviteTimer;
     function showInvite(next) {
@@ -7694,7 +8368,7 @@
       invite = next;
       $("invite").hidden = !invite;
       if (!invite) return;
-      $("invite-text").textContent = invite.duo ? `${invite.name}, level ${invite.level}, wants ${invite.foes === "waves" ? "you to help defend the base! You fight the waves together" : `you on their team! 2 vs 2 against ${DUO_FOES[invite.foes]}`}. Do you want to play?` : `${invite.name}, level ${invite.level}, challenges you on ${invite.own ? "a map they built" : MAP_NAMES[invite.map]}! Do you want to play?`;
+      $("invite-text").textContent = invite.duo ? `${invite.name}, level ${invite.level}, wants ${invite.foes === "waves" ? "you to help defend the base! You fight the waves together" : `you on their team! 2 vs 2${invite.game ? `, ${GAME_NAMES[invite.game].toLowerCase()},` : ""} against ${DUO_FOES[invite.foes]}`}. Do you want to play?` : `${invite.name}, level ${invite.level}, challenges you${invite.game ? ` to ${GAME_NAMES[invite.game].toLowerCase()}` : ""} ${invite.own ? "on a map they built" : `with the map ${MAP_NAMES[invite.map]} (${RARITY[RARE_ORDER[rareOf(invite.map)]].name.toLowerCase()})`}! Do you want to play?`;
       inviteTimer = setTimeout(() => showInvite(null), DARE_TIME * 1000);
     }
     // You started something else instead of answering.
@@ -8306,7 +8980,7 @@
       if (!found) return;
       const { name } = found;
       showFound(null, "");
-      search({ dare: name, own: ownDare });
+      search({ dare: name, own: ownDare, game: ownDare && gamePick === "train" ? null : gamePick });
     });
 
     const PLACES = ["ground", "air", "door", "ladder", "room"];
@@ -8325,7 +8999,7 @@
         }), g.stars, g.area ? [tenth(g.area.x), tenth(g.area.z)] : 0])),
         jobs: jobs.map((j) => [j.group.key, j.id, tenth(j.place.x), tenth(j.place.z), tenth(j.time), j.zone ? ZONES.indexOf(j.zone) : -1]),
         shots: newShots,
-        crates: crates.map((c) => [c.id, tenth(c.x), tenth(c.z), tenth(c.age)]), opened, wave: inWaves() ? [wave.n, tenth(wave.rest), wave.left] : 0, powers, storm: storm.on ? tenth(storm.until - clock) : 0,
+        crates: crates.map((c) => [c.id, tenth(c.x), tenth(c.z), tenth(c.age)]), opened, wave: inWaves() ? [wave.n, tenth(wave.rest), wave.left] : 0, powers, flags: inFlags() ? flags.map((f) => [FLAG_STATES.indexOf(f.at), tenth(f.x), tenth(f.z), f.by ? f.by.group.key : 0, f.by ? f.by.n : 0]) : 0, train: inTrain() ? [ALL.indexOf(train.owner), ALL.indexOf(train.by), Math.round(train.part * 100), ...train.counts] : 0, quake: quakeAt ? tenth(quakeAt) : 0, storm: storm.on ? tenth(storm.until - clock) : 0,
       };
     }
     function sendState() {
@@ -8355,6 +9029,8 @@
       ME.purse = num(purse);
       ME.powerAt = num(ready) / 10;
       setStorm(num(state.storm) > 0, num(state.storm) / 10);
+      if (num(state.quake) > 0 && Math.abs(num(state.quake) / 10 - quakeAt) > 1) startQuake(num(state.quake) / 10);
+      else if (!num(state.quake)) quakeAt = 0;
       for (const [n, who, what, x, z] of Array.isArray(state.powers) ? state.powers.slice(-6) : []) {
         if (!(n > powerNumber)) continue;
         powerNumber = n;
@@ -8370,7 +9046,7 @@
       });
       const points = player.score + enemy.score;
       takeScores(state);
-      if (player.score + enemy.score > points) showPoints();
+      if (player.score + enemy.score > points && !inFlags() && !inTrain()) showPoints();
       if (state.paydays > paydays) sound("money");
       if (state.paydays > paydays) toast(`You got ${dollars(nextMoney())}!`);
       paydays = num(state.paydays);
@@ -8421,6 +9097,18 @@
         if (n > wave.n) { sound("bad"); toast(isBossWave(n) ? chiefComes() : `Wave ${n} is coming!`); }
         else if (rest && !wave.rest) { sound("good"); toast(`Wave ${n} beaten! +${dollars(waveMoney(n))}`); }
         Object.assign(wave, { n, rest: rest / 10, left });
+      }
+      if (inFlags() && Array.isArray(state.flags)) flags.forEach((flag, i) => {
+        const [at, x, z, key, n] = state.flags[seat < 2 ? i : 1 - i] || [];
+        if (!FLAG_STATES[at]) return;
+        flag.x = num(x) / 10;
+        flag.z = num(z) / 10;
+        setFlag(flag, FLAG_STATES[at], at === 1 ? units.get(`${key}:${n}`) || null : null);
+      });
+      if (inTrain() && Array.isArray(state.train)) {
+        const [owner, by, part, ...counts] = state.train, teamAt = (i) => ALL[seat < 2 ? i : 1 - i] || null;
+        setOwner(teamAt(owner));
+        Object.assign(train, { by: teamAt(by), part: num(part) / 100, counts: (seat < 2 ? counts : counts.reverse()).map(num) });
       }
       const falling = Array.isArray(state.crates) ? state.crates.slice(0, 4) : [];
       if (Array.isArray(state.opened) && state.opened[0] !== opened?.[0] && SEATS[state.opened[1]]) {
@@ -8597,8 +9285,8 @@
       setText("next", waving ? (wave.rest > 0 ? `Wave ${wave.n + 1} in ${Math.ceil(wave.rest)} s` : `Wave ${wave.n}${rules.last ? ` of ${rules.last}` : ""} · ${wave.left} left`) : mode === "tutorial" ? "Tutorial" : `+${dollars(nextMoney())} in ${Math.ceil((paydays + 1) * INCOME_TIME - clock)} s`);
       if (shopMoney !== ME.purse && !$("shop").hidden) showShop();
       setText("money", dollars(ME.purse));
-      setText("mine", `${player.score}`);
-      setText("theirs", `${enemy.score}`);
+      setText("mine", `${inFlags() ? "⚑ " : ""}${player.score}`);
+      setText("theirs", `${enemy.score}${inFlags() ? " ⚑" : ""}`);
       showBuild();
       showMany();
       const talks = running && duo;
@@ -8713,7 +9401,8 @@
     $("shell-area").addEventListener("click", () => startShelling(!shelling));
     $("shell-stop").addEventListener("click", () => { startShelling(false); order({ does: "shell", keys: keysOf(myGuns()) }); });
     function showBuild() {
-      const diggers = myDiggers(), guns = myGuns(), show = running && diggers.length + guns.length > 0;
+      const diggers = myDiggers(), guns = myGuns(), riders = inTrain() ? myRiders() : [], show = running && diggers.length + guns.length + riders.length > 0;
+      if ($("ride").hidden === riders.length > 0) $("ride").hidden = !riders.length;
       if ($("build").hidden === show) $("build").hidden = !show;
       if (!guns.length || !running) { shelling = false; shellAt = null; }
       $("build-fob").hidden = $("build-outpost").hidden = !diggers.length;
@@ -8730,6 +9419,12 @@
       setText("build-outpost", busy && job.id === "outpost" ? `Building ${Math.floor((job.time / job.type.time) * 100)} %` : `Build outpost (${dollars(BUILDS.outpost.price)})`);
       $("build-fob").disabled = $("build-outpost").disabled = busy;
     }
+    const myRiders = () => [...selected].filter((g) => g.boss === ME && g.type.speed && (g.type.kind === "man" || g.type.kind === "tank"));
+    $("ride").addEventListener("click", () => {
+      if (!running || !myRiders().length) return;
+      order({ does: "train", keys: keysOf(myRiders()) });
+      toast("They follow the train!");
+    });
     for (const id of ["fob", "outpost"]) $(`build-${id}`).addEventListener("click", () => {
       const free = myDiggers().filter((g) => !jobOf(g));
       if (running && free.length) order({ does: "build", id, keys: keysOf(free) });
@@ -9055,7 +9750,7 @@
     start();
 
     // For testing from the browser console.
-    window.game = { partSpot, lob, press, startShelling, crowds, get shots() { return shots; }, get shelling() { return shelling; }, DEAD_TREES, snapshot, held, camera, cleanOwn, useOwn, ownFits, get own() { return own; }, showSecret, get secretNext() { return secretNext; }, set secretNext(v) { secretNext = v; }, SECRETS, TROPHIES, tierOf, showProfile, showClan, readClans, playReplay, get best() { return bestMoment; }, WEEKLY, SKINS, BUILDS, showWeekly, GENERALS, usePower, get storm() { return storm; }, setStorm, get strikes() { return strikes; }, get story() { return story; }, nextStep, nextLine, showBrief, goals, cleanStory, talk, get crates() { return crates; }, addCrate, openCrate, say, cleanUpgrades, typeFor, placePart, partsOf, baseOf, startWave, sendAttackers, waveArmy, CAMPAIGN, showCampaign, startAlone, showUpgrades, showWaves, get rules() { return rules; }, get wave() { return wave; }, set nextCrate(t) { nextCrate = t; }, get task() { return task; }, cleanSave, joinSaves, coins, offersNow, addWon, otherDevice, checkDevices, isPlaying, changeSave, syncSave, lookUp, changeLock, guardAccount, makeAccount, openAccount, replaceAccount, accountKeys, isReplaced, goodRecord, get account() { return account; }, canSee, postOf, insideHouse, keepApart, layerOf, bulk, roomSpots, standing, weather, explosion, get puffs() { return puffs.length; }, camera, moveShots, heal, showShop, winXp, lossXp, robotFor, line: () => line, invite: () => invite, ammoOf, SUPPLY, ITEMS, showItems, screen, levelOf, loadMap, wet, MAPS, home, LEVELS, skinsOfTheDay, SKINS, RARITY, photos, showSkins, startMatch, finish, order, search, checkAccount, robotsBuy, ME, MATE, FOE, FOE2, BOSSES, bossesOn, groupsOf, hurt, hurtHouse, fallDown, giveStars, goToWreck, missionsNow, missionCount, missionDone, count, MISSIONS, yearMissions, yearCount, yearDone, payYear, showMissions, readTop, searchDuo, startDuo, joinDays, prizeCoins, get seat() { return seat; }, net: () => net, set topics([a, b]) { ACCOUNTS = a; ARMY = b; }, set hurry(s) { if (net) net.until = Date.now() + s * 1000; }, get save() { return save; }, think, updateZones, openHouses, fight, build, BUILDS, troops, findPath, controls, ZONES, player, enemy, alive, TYPES, HOUSES, ROCKS, OPEN, blocked, selected, goToGround, goToCover, goToFloor, addGroup, buy, closeShop, robotShopping, newGame, updateGame, redraw,
+    window.game = { buildPaths, OPEN, railPoints, wet, MADE_INFO, MAPS, MAP_NAMES, allMaps, mapBetween, showMaps, browsing, itemCost, useMap, loadMap, onRails, train, cars, TRAIN_RULES, GAMES, carAt, get cracks() { return cracks; }, shaking, set quakeNext(t) { quakeNext = t; }, get quakeAt() { return quakeAt; }, flags, FLAG_RULES, partSpot, lob, press, startShelling, crowds, get shots() { return shots; }, get shelling() { return shelling; }, DEAD_TREES, snapshot, held, camera, cleanOwn, useOwn, ownFits, get own() { return own; }, showSecret, get secretNext() { return secretNext; }, set secretNext(v) { secretNext = v; }, SECRETS, TROPHIES, tierOf, showProfile, showClan, readClans, playReplay, get best() { return bestMoment; }, WEEKLY, SKINS, BUILDS, showWeekly, GENERALS, usePower, get storm() { return storm; }, setStorm, get strikes() { return strikes; }, get story() { return story; }, nextStep, nextLine, showBrief, goals, cleanStory, talk, get crates() { return crates; }, addCrate, openCrate, say, cleanUpgrades, typeFor, placePart, partsOf, baseOf, startWave, sendAttackers, waveArmy, CAMPAIGN, showCampaign, startAlone, showUpgrades, showWaves, get rules() { return rules; }, get wave() { return wave; }, set nextCrate(t) { nextCrate = t; }, get task() { return task; }, cleanSave, joinSaves, coins, offersNow, addWon, otherDevice, checkDevices, isPlaying, changeSave, syncSave, lookUp, changeLock, guardAccount, makeAccount, openAccount, replaceAccount, accountKeys, isReplaced, goodRecord, get account() { return account; }, canSee, postOf, insideHouse, keepApart, layerOf, bulk, roomSpots, standing, weather, explosion, get puffs() { return puffs.length; }, camera, moveShots, heal, showShop, winXp, lossXp, robotFor, line: () => line, invite: () => invite, ammoOf, SUPPLY, ITEMS, showItems, screen, levelOf, loadMap, wet, MAPS, home, LEVELS, skinsOfTheDay, SKINS, RARITY, photos, showSkins, startMatch, finish, order, search, checkAccount, robotsBuy, ME, MATE, FOE, FOE2, BOSSES, bossesOn, groupsOf, hurt, hurtHouse, fallDown, giveStars, goToWreck, missionsNow, missionCount, missionDone, count, MISSIONS, yearMissions, yearCount, yearDone, payYear, showMissions, readTop, searchDuo, startDuo, joinDays, prizeCoins, get seat() { return seat; }, net: () => net, set topics([a, b]) { ACCOUNTS = a; ARMY = b; }, set hurry(s) { if (net) net.until = Date.now() + s * 1000; }, get save() { return save; }, think, updateZones, openHouses, fight, build, BUILDS, troops, findPath, controls, ZONES, player, enemy, alive, TYPES, HOUSES, ROCKS, OPEN, blocked, selected, goToGround, goToCover, goToFloor, addGroup, buy, closeShop, robotShopping, newGame, updateGame, redraw,
       get state() { return { mode, running, clock, paydays, money: ME.purse, enemyPurse: FOE.purse, jobs, duo, seat, foeName }; }, set running(value) { running = value; }, set money(value) { ME.purse = value; } };
   </script>
 </body>
