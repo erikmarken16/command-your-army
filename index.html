@@ -658,7 +658,7 @@
 
   <script type="module">
     // Increase this number on every upload.
-    const VERSION = 21;
+    const VERSION = 22;
     const $ = (id) => document.getElementById(id);
     const number = (n) => n.toLocaleString("en-US"), dollars = (n) => `$${number(n)}`;
     $("version").textContent = `Version ${VERSION}`;
@@ -2008,7 +2008,57 @@
       box(0.08, 0.26, 0.12, DARK, 0.13, 1.02, 0.5);
       limb([0.13, 1.2, 0.7], [0.13, 1.2, 0.75 + long], 0.04, DARK);
     }
+    // Our own space soldier: a legion with edges everywhere, a helmet like the head of a beetle with a horn, and glowing purple slits. Those with a hat of their own glow yellow instead.
+    const VOID_GLOW = "#c9a2ff";
+    function blaster() {
+      slab([[-0.2, 1.02], [0.75, 1.1], [0.95, 1.22], [0.6, 1.34], [-0.1, 1.32]], 0.15, "#1c1e26", 0.13, 0, 0, 0.03);
+      box(0.17, 0.05, 0.5, VOID_GLOW, 0.13, 1.21, 0.35);
+      for (const y of [1.14, 1.27]) limb([0.13, y, 0.7], [0.13, y, 1.2], 0.035, "#1c1e26");
+    }
+    function spaceMan(c, { gear, gun, bald } = {}) {
+      const suit = "#1c1e26", glow = bald ? "#ffd24a" : VOID_GLOW;
+      return {
+        body: make(() => {
+          add(new THREE.CylinderGeometry(0.34, 0.24, 0.62, 6).scale(1.1, 1, 0.85), suit, 0, 1.18, 0);
+          add(new THREE.CylinderGeometry(0.27, 0.33, 0.24, 6), suit, 0, 0.86, 0);
+          for (const side of [-1, 1]) slab([[-0.3, 1], [0.2, 1.02], [0.4, 1.28], [0.2, 1.52], [-0.28, 1.5]], 0.3, c.cloth, side * 0.18, 0, 0, 0.04); // chest in two halves
+          add(new THREE.OctahedronGeometry(0.13), glow, 0, 1.27, 0.36);                                     // a crystal that glows
+          for (const side of [-1, 0, 1]) box(0.17, 0.3, 0.07, c.cloth, side * 0.2, 0.8, 0.27 - Math.abs(side) * 0.05); // skirt of plates
+          if (!gear?.back || bald) for (const side of [-1, 1]) slab([[-0.62, 0.95], [-0.32, 1], [-0.3, 1.5], [-0.75, 1.75]], 0.12, c.light, side * 0.2, 0, 0, 0.03); // fins on the back
+          slab([[-0.42, 1.66], [-0.1, 1.5], [0.3, 1.52], [0.5, 1.72], [0.34, 2.02], [-0.05, 2.18], [-0.5, 2.02]], 0.68, c.cloth, 0, 0, 0, 0.12); // helmet
+          box(0.74, 0.1, 0.5, c.dark, 0, 1.98, -0.12);
+          for (const side of [-1, 1]) {
+            add(new THREE.BoxGeometry(0.27, 0.07, 0.08).rotateZ(side * 0.42), glow, side * 0.16, 1.8, 0.45); // slits
+            add(new THREE.ConeGeometry(0.1, 0.42, 5).rotateZ(-side * 0.9), c.dark, side * 0.45, 1.98, -0.1);
+          }
+          if (!gear || bald) add(new THREE.ConeGeometry(0.1, 0.5, 5).rotateX(0.7), c.light, 0, 2.25, 0.18); // horn
+          if (!bald) gear?.();
+        }),
+        arms: make(() => {
+          for (const side of [-1, 1]) {
+            add(new THREE.ConeGeometry(0.27, 0.36, 5).rotateZ(-side * 0.7), c.cloth, side * 0.46, 1.44, 0);  // shoulders with a point
+            box(0.16, 0.06, 0.34, c.light, side * 0.43, 1.31, 0);
+          }
+          limb([0.37, 1.36, 0], [0.42, 1.12, 0.12], 0.11, suit, 0.1);
+          limb([0.42, 1.12, 0.12], [0.18, 1.1, 0.34], 0.13, c.cloth, 0.09);
+          limb([-0.37, 1.36, 0], [-0.32, 1.13, 0.32], 0.11, suit, 0.1);
+          limb([-0.32, 1.13, 0.32], [0.06, 1.13, 0.68], 0.13, c.cloth, 0.09);
+          for (const [x, y, z] of [[0.15, 1.09, 0.36], [0.09, 1.12, 0.7]]) ball(0.1, suit, x, y, z);
+          (gun || blaster)();
+        }).translate(0, -SHOULDER, 0),
+        leg: make(() => {
+          add(new THREE.CapsuleGeometry(0.13, 0.2, 3, 8), suit, 0, -0.17, 0);
+          box(0.27, 0.22, 0.12, c.cloth, 0, -0.14, 0.11);
+        }),
+        shin: make(() => {
+          add(new THREE.ConeGeometry(0.13, 0.26, 4).rotateX(0.5), c.light, 0, 0.02, 0.13);                   // knee
+          add(new THREE.CylinderGeometry(0.17, 0.12, 0.26, 6), c.cloth, 0, -0.17, 0);
+          slab([[-0.16, -0.43], [0.4, -0.43], [0.16, -0.27], [-0.16, -0.25]], 0.26, c.dark, 0, 0, 0, 0.03);
+        }),
+      };
+    }
     function manShapes(c, { gear, gun, bald } = {}) {
+      if (c.space) return spaceMan(c, { gear, gun, bald });
       return {
         body: make(() => {
           add(new THREE.CapsuleGeometry(0.33, 0.3, 4, 12).scale(1.08, 1, 0.8), c.cloth, 0, 1.18, 0);   // jacket
@@ -2426,6 +2476,11 @@
     skin("lava", "Lava", "legendary", 25000, "#2a1512", "#170b09", "#ff7a2a", "#ff6a1a", "lava");
     skin("galaxy", "Galaxy", "legendary", 30000, "#231a52", "#130e30", "#8a6cff", "#ffffff", "stars");
     skin("rainbow", "Rainbow", "legendary", 35000, "#ff5a5a", "#3a3a48", "#ffffff", "#ffffff", "rainbow");
+    // Only this name is shown in the game. Change it here if it has to be called something else.
+    skin("starknight", "Void legion", "legendary", 50000, "#626878", "#272a35", "#8f55f0", "#8f55f0", "armor");
+    SKINS.starknight.space = true; // this skin also changes the shapes: soldiers in dark armor, warships instead of aircraft, and purple laser shots
+    // Every account that was made before this moment gets this skin as a gift. Set it to the moment of the upload of version 22, and never change it after that.
+    const GIFT = "starknight", GIFT_UNTIL = Date.UTC(2026, 11, 27, 9, 15);
 
     // Every week has a skin of its own, which you get if you beat the boss of that week. They are never sold.
     const WEEK_ONE = Date.UTC(2026, 11, 21), WEEKS = 520, WEEK_COINS = 2000;
@@ -2436,7 +2491,7 @@
     }
 
     // What they cost before version 10. If you bought one then, that is what you paid.
-    const OLD_PRICES = { bee: 600, zebra: 600, candy: 700, ladybug: 700, gold: 1500, ice: 1500, neon: 1800, lava: 4000, galaxy: 4500, rainbow: 5000 };
+    const OLD_PRICES = { bee: 600, zebra: 600, candy: 700, ladybug: 700, gold: 1500, ice: 1500, neon: 1800, lava: 4000, galaxy: 4500, rainbow: 5000, [GIFT]: 0 }; // a gift costs nothing
     const oldPrice = (id) => OLD_PRICES[id] ?? SKINS[id].price;
 
     // Patterns are painted where the model has the color "cloth" or "light". p = place on the model, a and b = the two colors, t = seconds.
@@ -2447,6 +2502,7 @@
       shine: "float w = fract((p.z + p.y + p.x) * 0.16 - t * 0.35); c = mix(a, b, smoothstep(0.82, 0.93, w) * (1.0 - smoothstep(0.93, 1.0, w)));",
       lava: "float n = abs(sin(p.x * 2.6 + sin(p.z * 1.9 + t * 0.5) * 1.6) + sin(p.z * 2.2 + p.y * 2.4 - t * 0.4)); c = mix(b * 1.5, a, smoothstep(0.08, 0.42, n));",
       stars: "vec3 g = floor(p * 5.0); float r = fract(sin(dot(g, vec3(12.9, 78.2, 37.7))) * 43758.5); c = mix(a, vec3(0.45, 0.08, 0.55), 0.5 + 0.5 * sin(p.z * 1.4 + p.y * 2.0 + t * 0.4)); if (r > 0.9) c = mix(c, b, 0.5 + 0.5 * sin(t * 3.0 + r * 90.0));",
+      armor: "float w = noise3(p * 2.4 + 5.0); c = isLight ? skinL : a * (w > 0.64 ? 0.72 : w < 0.34 ? 1.22 : 1.0);",
       rainbow: "c = pow(0.55 + 0.45 * cos(6.283 * (p.z * 0.22 + p.y * 0.18 - t * 0.25 + vec3(0.0, 0.33, 0.67))), vec3(1.6));",
     };
     const skinTime = { value: 0 };
@@ -3061,9 +3117,136 @@
       for (const x of [-0.5, 0.5]) for (const y of [3.4, 4]) tube(0.24, 1.9, RED_CROSS, x, y, -2.5);
     });
     const MORE_SHAPES = { ...TROOP_SHAPES, mini: TROOP_SHAPES.boss, truck: truckShapes, jeep: jeepShapes, boat: boatShapes, sub: subShapes, sniper: (c) => manShapes(c, { gun: sniperGun }) };
+    // Our own starships for the space skin. A plate lies flat: points are [x, z], and it gets a twin on the other side.
+    function plate2(points, thick, color, y = 0, both = true) {
+      for (const side of both ? [-1, 1] : [1]) {
+        const g = new THREE.ExtrudeGeometry(new THREE.Shape(points.map(([x, z]) => new THREE.Vector2(x * side, z))), { depth: thick, bevelEnabled: false });
+        add(g.rotateX(Math.PI / 2), color, 0, y + thick / 2, 0);
+      }
+    }
+    const SHIP_GLOW = "#c08bff", SHIP_GLASS = "#e6b94a";
+    function thruster(x, y, z, r, long, c) { // blows purple light backward
+      add(new THREE.CylinderGeometry(r, r * 0.86, long, 12).rotateX(Math.PI / 2), c.dark, x, y, z);
+      add(new THREE.CylinderGeometry(r * 1.08, r * 1.08, long * 0.16, 12).rotateX(Math.PI / 2), c.cloth, x, y, z + long * 0.3);
+      add(new THREE.CylinderGeometry(r * 0.72, r * 0.72, 0.08, 12).rotateX(Math.PI / 2), SHIP_GLOW, x, y, z - long / 2 - 0.02);
+    }
+    const glassTop = (x, y, z, r, long = 1.5) => { ball(r, SHIP_GLASS, x, y, z, 0.85, 0.75, long); ball(r * 0.22, "#bfe9ff", x - r * 0.3, y + r * 0.6, z + r * 0.5, 1, 0.5, 1.6); };
+    const c0 = "#3d4150"; // the sleeves of the cannons
+    const blast = (x, y, z, long, r = 0.09) => { tube(r * 1.5, long, "#20222b", x, y, z); tube(r * 2.3, long * 0.4, c0, x, y, z - long * 0.2); tube(r * 1.1, 0.1, SHIP_GLOW, x, y, z + long / 2 + 0.02); };
+    const ship = (build) => (c) => ({ body: make(() => build(c)) });
+    const SHIPS = {
+      scout: ship((c) => { // a swallow with wings that point forward
+        ball(0.8, c.cloth, 0, 0, 0, 0.85, 0.65, 2.7);
+        glassTop(0, 0.35, 0.85, 0.5);
+        plate2([[0.4, -1.4], [0.4, 0.2], [2.7, 1.5], [2.9, 0.7]], 0.16, c.cloth);
+        plate2([[1.9, 0.18], [1.9, 1.05], [2.7, 1.5], [2.9, 0.7]], 0.2, c.light);
+        for (const s of [-1, 1]) { thruster(s * 0.7, 0, -1.7, 0.36, 1.5, c); blast(s * 2.8, 0, 1.4, 1.1); }
+      }),
+      attack: ship((c) => { // two hulls with a cabin between them
+        for (const s of [-1, 1]) {
+          ball(0.6, c.cloth, s * 1.25, 0, 0.1, 0.85, 0.85, 4.2);
+          box(0.3, 0.16, 2.6, c.light, s * 1.25, 0.5, 0);
+          thruster(s * 1.25, 0, -2.5, 0.5, 1.3, c);
+          blast(s * 1.25, -0.1, 2.9, 1.3, 0.13);
+          for (const y of [-0.45, -0.75]) tube(0.17, 1.7, "#f08a2e", s * 1.95, y, 0.3);
+          box(0.6, 0.12, 1, c.dark, s * 1.8, -0.2, 0.2);
+        }
+        box(2, 0.3, 1.5, c.dark, 0, 0, -0.5);
+        ball(0.75, c.cloth, 0, 0.12, 0.2, 0.95, 0.8, 1.9);
+        glassTop(0, 0.45, 0.8, 0.52);
+      }),
+      drone: ship((c) => { // an eye in a ring
+        add(new THREE.TorusGeometry(0.72, 0.13, 7, 16).rotateX(Math.PI / 2), c.cloth);
+        ball(0.36, c.dark, 0, 0, 0); ball(0.2, SHIP_GLOW, 0, 0.02, 0.24);
+        for (const a of [0.5, 2.6, 4.7]) limb([Math.cos(a) * 0.3, 0, Math.sin(a) * 0.3], [Math.cos(a) * 0.7, 0, Math.sin(a) * 0.7], 0.07, c.light);
+      }),
+      rocketdrone: ship((c) => {
+        add(new THREE.TorusGeometry(0.8, 0.15, 7, 16).rotateX(Math.PI / 2), c.cloth);
+        ball(0.42, c.dark, 0, 0.05, 0); ball(0.2, "#ffb347", 0, 0.1, 0.32);
+        for (const s of [-1, 1]) { tube(0.2, 1.3, c.light, s * 0.95, -0.05, 0.1); add(new THREE.ConeGeometry(0.2, 0.4, 9).rotateX(Math.PI / 2), "#f08a2e", s * 0.95, -0.05, 0.95); }
+      }),
+      jet: ship((c) => { // an arrowhead with three fins
+        plate2([[0, 2.9], [0.7, 0.4], [2.2, -1.5], [0.8, -1.2], [0, -1.5]], 0.3, c.cloth);
+        plate2([[0.95, -0.15], [2.2, -1.5], [1.5, -1.36]], 0.36, c.light);
+        ball(0.6, c.cloth, 0, 0.15, -0.2, 0.9, 0.7, 2.6);
+        glassTop(0, 0.42, 0.6, 0.42);
+        for (const s of [-1, 0, 1]) { slab([[-1.7, 0], [-0.5, 0], [-1.5, 1], [-1.9, 1]], 0.12, s ? c.dark : c.light, s * 0.95, s ? 0.1 : 0.5, 0, 0.03); }
+        for (const s of [-1, 1]) { thruster(s * 0.5, 0, -1.6, 0.36, 0.9, c); blast(s * 0.85, -0.1, 0.9, 1.4); }
+      }),
+      giant: ship((c) => { // a heavy ship with a wide head and four engines
+        slab([[-3.6, -0.6], [2.6, -0.7], [3.4, -0.1], [2.6, 0.6], [-3.4, 0.7]], 1.9, c.cloth);
+        slab([[2, -0.75], [3.6, -0.6], [4.1, -0.05], [3.5, 0.45], [2, 0.6]], 3.4, c.cloth);
+        box(2.9, 0.2, 0.2, SHIP_GLASS, 0, 0.12, 4);
+        slab([[-2.2, 0.6], [-0.2, 0.6], [-0.6, 1.4], [-1.9, 1.5]], 1.1, c.dark);
+        box(0.95, 0.24, 0.1, SHIP_GLOW, 0, 1.15, -0.42);
+        box(1.95, 0.14, 2, c.light, 0, 0.66, 1);
+        for (const s of [-1, 1]) for (const y of [-0.45, 0.5]) { thruster(s * 1.5, y, -2.8, 0.55, 2, c); box(0.8, 0.2, 0.9, c.dark, s * 1, y, -2.6); }
+        for (const s of [-1, 1]) for (const z of [0.4, 1.3]) { tube(0.2, 1.5, "#f08a2e", s * 1.35, -0.5, z); blast(s * 1.5, 0.1, 3.9, 0.9, 0.12); }
+      }),
+      prop: ship((c) => { // a round cabin with a half moon behind
+        plate2([[0, -0.5], [1.3, -0.3], [2.5, 0.9], [2.4, -0.4], [1.4, -1.5], [0, -1.8]], 0.22, c.cloth);
+        plate2([[2.05, 0.45], [2.5, 0.9], [2.4, -0.4], [1.9, -0.95]], 0.28, c.light);
+        ball(0.7, c.cloth, 0, 0.1, 0.1, 1, 0.85, 1.4);
+        glassTop(0, 0.35, 0.5, 0.52, 1.2);
+        thruster(0, 0.05, -1.7, 0.45, 0.9, c);
+        for (const s of [-1, 1]) blast(s * 0.75, -0.2, 0.8, 1.2);
+      }),
+      medheli: ship((c) => { // a flying hospital, round as a plate
+        add(new THREE.CylinderGeometry(1.7, 2, 0.35, 20), c.cloth, 0, 0.1, 0);
+        add(new THREE.CylinderGeometry(2, 1.4, 0.4, 20), c.dark, 0, -0.27, 0);
+        add(new THREE.CylinderGeometry(1, 1.35, 0.4, 16), WHITE, 0, 0.45, -0.2);
+        cross(0, 0.68, -0.2, 1.3);
+        glassTop(0, 0.3, 1.35, 0.55, 1);
+        for (const s of [-1, 1]) thruster(s * 1.1, 0, -1.8, 0.4, 1, c);
+        for (let k = 0; k < 8; k++) ball(0.11, SHIP_GLOW, Math.cos(k * 0.785 + 0.39) * 1.85, -0.03, Math.sin(k * 0.785 + 0.39) * 1.85);
+      }),
+      fighter: ship((c) => { // a needle with one big engine
+        add(new THREE.ConeGeometry(0.42, 3.4, 12).rotateX(Math.PI / 2), c.cloth, 0, 0, 1.9);
+        ball(0.55, c.cloth, 0, 0, -0.2, 0.8, 0.8, 2);
+        glassTop(0, 0.32, 0.6, 0.38, 1.9);
+        thruster(0, 0, -1.7, 0.6, 1.7, c);
+        plate2([[0.3, -0.4], [2, -2.1], [2.1, -2.7], [0.4, -1.7]], 0.14, c.light);
+        plate2([[0.3, 1.5], [1.2, 0.8], [1.2, 0.5], [0.35, 0.8]], 0.12, c.dark);
+        slab([[-2.2, 0], [-0.9, 0], [-2.1, 1.2], [-2.6, 1.2]], 0.12, c.light, 0, 0.45, 0, 0.03);
+        for (const s of [-1, 1]) blast(s * 2, 0, -1.7, 1.6);
+      }),
+      strike: ship((c) => { // a cannon that flies
+        slab([[-2.3, -0.5], [1.6, -0.55], [2.4, -0.1], [1.4, 0.55], [-2, 0.6]], 1.3, c.cloth);
+        glassTop(0, 0.55, 0.9, 0.5);
+        tube(0.26, 3.4, "#20242c", 0, -0.6, 1.9); tube(0.36, 0.5, c.light, 0, -0.6, 3.3); tube(0.2, 0.1, SHIP_GLOW, 0, -0.6, 3.62);
+        plate2([[0.6, 0.6], [2.6, -0.2], [2.6, -1.3], [0.6, -1.4]], 0.24, c.cloth);
+        plate2([[2.1, 0], [2.6, -0.2], [2.6, -1.3], [2.1, -1.33]], 0.3, c.light);
+        for (const s of [-1, 1]) { thruster(s * 1.1, 0.35, -1.8, 0.46, 1.7, c); tube(0.18, 1.3, "#f08a2e", s * 1.7, -0.35, -0.3); }
+      }),
+      bomber: ship((c) => { // wide as a ray
+        plate2([[0, 2.2], [0.9, 1.7], [3.7, -1.2], [3.5, -1.8], [1.4, -1.3], [0, -1.7]], 0.4, c.cloth);
+        plate2([[2.6, -0.05], [3.7, -1.2], [3.5, -1.8], [2.5, -1.56]], 0.46, c.light);
+        ball(1, c.cloth, 0, 0.12, 0.1, 1, 0.65, 2);
+        glassTop(0, 0.5, 1.1, 0.5, 1.3);
+        box(1.2, 0.4, 2, c.dark, 0, -0.35, -0.1);
+        for (const x of [-0.35, 0.35]) for (const z of [-0.6, 0.4]) ball(0.24, "#f08a2e", x, -0.58, z);
+        for (const x of [-1.5, -0.5, 0.5, 1.5]) thruster(x, 0.05, -1.6, 0.34, 0.8, c);
+      }),
+      stealth: ship((c) => { // nearly black, like a half moon
+        plate2([[0, 1.7], [0.7, 1.5], [3.5, -1.6], [3, -1.7], [1.2, -0.5], [0, -0.9]], 0.3, "#262b36");
+        plate2([[0, 1.35], [0.45, 1.2], [0.6, 0.2], [0, -0.4]], 0.5, "#343b49");
+        glassTop(0, 0.24, 0.8, 0.36, 1.5);
+        for (const s of [-1, 1]) { limb([s * 0.75, 0.17, 1.35], [s * 3.3, 0.17, -1.45], 0.04, SHIP_GLOW); thruster(s * 0.7, 0, -0.8, 0.26, 0.6, c); }
+      }),
+      gunship: ship((c) => { // a fortress with towers
+        slab([[-3.8, -0.7], [2.9, -0.8], [4.2, 0], [2.7, 0.6], [-3.4, 0.8]], 2.2, c.cloth);
+        plate2([[1, 1.8], [3, 0.4], [3, -2.2], [1, -2.9]], 0.5, c.cloth, -0.1);
+        plate2([[2.5, 0.75], [3, 0.4], [3, -2.2], [2.5, -2.38]], 0.56, c.light, -0.1);
+        slab([[-2.6, 0.7], [-0.9, 0.7], [-1.2, 1.7], [-2.4, 1.8]], 1.3, c.dark);
+        box(1.1, 0.26, 0.1, SHIP_GLOW, 0, 1.35, -1.02);
+        glassTop(0, 0.5, 2.6, 0.6, 1.3);
+        for (const [x, z] of [[0, 0.7], [-2, -0.4], [2, -0.4]]) { add(new THREE.CylinderGeometry(0.42, 0.5, 0.4, 12), c.dark, x, x ? 0.32 : 0.95, z); for (const k of [-0.15, 0.15]) blast(x + k, x ? 0.42 : 1.05, z + 0.8, 1.3, 0.08); }
+        for (const x of [-2.2, -0.7, 0.7, 2.2]) thruster(x, 0, -3.4, 0.5, 1.4, c);
+      }),
+    };
     function makeModel(boss, id) {
       const type = TYPES[id] || BUILDS[id], big = id === "heavy" || id === "attack";
-      const shapes = (boss.shapes[id] ??= id === "digger" ? diggerShapes(boss.clothes) : MORE_SHAPES[id] ? MORE_SHAPES[id](boss.clothes) : type.kind === "base" ? buildingShapes(boss.clothes, id) : type.kind === "man" ? manShapes(boss.clothes, { gun: id === "bazooka" ? bazookaGun : null })
+      const shapes = (boss.shapes[id] ??= boss.clothes.space && SHIPS[id] ? SHIPS[id](boss.clothes) : id === "digger" ? diggerShapes(boss.clothes) : MORE_SHAPES[id] ? MORE_SHAPES[id](boss.clothes) : type.kind === "base" ? buildingShapes(boss.clothes, id) : type.kind === "man" ? manShapes(boss.clothes, { gun: id === "bazooka" ? bazookaGun : null })
         : type.kind === "tank" ? tankShapes(boss.clothes, big) : helicopterShapes(boss.clothes, big));
       const model = new THREE.Group(), extra = {}, paint = paintOf(boss.clothes, type.kind);
       model.rotation.order = "YXZ"; // first the way it faces, then how it leans
@@ -3692,10 +3875,13 @@
       bomb: { shape: new THREE.CapsuleGeometry(0.28, 0.8, 3, 8).rotateX(Math.PI / 2), paint: new THREE.MeshBasicMaterial({ color: "#33372f" }), speed: 30 },
       bullet: { shape: new THREE.BoxGeometry(0.09, 0.09, 1.1), paint: new THREE.MeshBasicMaterial({ color: "#fff0a0" }), speed: 85 },
       shell: { shape: new THREE.BoxGeometry(0.24, 0.24, 1.1), paint: new THREE.MeshBasicMaterial({ color: "#ffb84a" }), speed: 75 },
+      spacebullet: { shape: new THREE.BoxGeometry(0.11, 0.11, 1.5), paint: new THREE.MeshBasicMaterial({ color: "#b46bff" }), speed: 85 }, // only another look, as fast as the others
+      spaceshell: { shape: new THREE.BoxGeometry(0.26, 0.26, 1.8), paint: new THREE.MeshBasicMaterial({ color: "#d6a8ff" }), speed: 75 },
       flame: { shape: new THREE.IcosahedronGeometry(0.38, 0), paint: new THREE.MeshBasicMaterial({ color: "#ff9a3a" }), speed: 24 },
       laser: { shape: new THREE.BoxGeometry(0.16, 0.16, 3.4), paint: new THREE.MeshBasicMaterial({ color: "#6ff0ff" }), speed: 90 },
       rocket: { shape: new THREE.CylinderGeometry(0.05, 0.16, 1.1, 6).rotateX(Math.PI / 2), paint: new THREE.MeshBasicMaterial({ color: "#5b5f52" }), speed: 26 },
     };
+    const lookOf = (s) => (s.group.boss.clothes.space && SHOTS[`space${s.type.weapon.shot}`]) || SHOTS[s.type.weapon.shot];
     const puffShape = new THREE.IcosahedronGeometry(1, 0);
     let shots = [], puffs = [], fallen = [];
 
@@ -3841,7 +4027,7 @@
 
     // Shoots at a foe, or at a house.
     function shoot(s, foe, sure, house = null) {
-      const { weapon } = s.type, a = postOf(s), b = house ? wallOf(house, a) : postOf(foe), look = SHOTS[weapon.shot];
+      const { weapon } = s.type, a = postOf(s), b = house ? wallOf(house, a) : postOf(foe), look = lookOf(s);
       const hit = house ? false : sure ?? Math.random() < hitChance(s.team, a, b) * (s.moving ? (s.type.kind === "man" ? 0.5 : 0.8) : 1);
       if (mode && mode !== "tutorial" && !watching()) shotNow([`${s.group.key}:${s.n}`, house ? `h${HOUSES.indexOf(house)}` : `${foe.group.key}:${foe.n}`, hit ? 1 : 0]);
       sound(weapon.shot, a);
@@ -3882,7 +4068,7 @@
     // Artillery: a shell flies high over everything and hits a spot on the ground, or the roof there. AREA = half a side of the square.
     const AREA = 7, BLAST = 4.5;
     function lob(s, { x, z }) {
-      const { weapon } = s.type, a = s.model.position, look = SHOTS[weapon.shot];
+      const { weapon } = s.type, a = s.model.position, look = lookOf(s);
       if (mode && mode !== "tutorial" && !watching()) shotNow([`${s.group.key}:${s.n}`, `a${Math.round(x * 10)},${Math.round(z * 10)}`, 0]);
       sound(weapon.shot, a);
       s.aim = Math.atan2(x - a.x, z - a.z);
@@ -6812,6 +6998,18 @@
       $("login-name").value = name;
       $("login-note").textContent = "You chose a new code on another device. Write it one time here too.";
     }
+    // The gift for everybody who already had an account. played = it is an account from before this game had its own, and it has been used here.
+    // The time in the record only gets later, so a new account can never look old.
+    function giveGift(played = false) {
+      if (!account || save.owned.includes(GIFT) || !(played || (account.record.time || 0) < GIFT_UNTIL)) return false;
+      save = cleanSave({ ...save, owned: [...save.owned, GIFT] });
+      keepSave();
+      return true;
+    }
+    function tellGift() {
+      $("result").textContent = `You got a gift! The legendary skin "${SKINS[GIFT].name}" is yours. You find it under Skins.`;
+      $("result").hidden = false;
+    }
     // You are in.
     function enter(mine, old = null) {
       const before = username ? cleanSave(null) : save; // what you won without logging in comes along
@@ -6825,11 +7023,13 @@
       if (COUNTS.some((k) => before[k])) addWon(save, before);
       store.set(SAVE_KEY, "null");
       keepSave();
+      const gift = giveGift(!!old && old.xp > 0);
       wearSkin();
       syncSave();
       guardAccount();
       openLine();
       plain();
+      if (gift) tellGift();
     }
     // Back in the game after playing on another device: get what you won there.
     document.addEventListener("visibilitychange", () => { if (!document.hidden && !mode) syncSave(); });
@@ -6846,8 +7046,10 @@
       account = mine;
       username = mine.record.name;
       save = loadSave(username);
+      const gift = giveGift();
       wearSkin();
       plain();
+      if (gift) tellGift();
       syncSave();
       guardAccount();
       openLine();
@@ -7048,7 +7250,7 @@
       $("skin-roll").disabled = coins() < REROLL;
       $("skin-next").textContent = `Today's skins · new ones in ${minutes >= 60 ? `${Math.floor(minutes / 60)} h` : `${minutes} min`}`;
       const need = [...new Set([...offers, ...save.owned])].filter((id) => !SKINS[id].picture);
-      photos(need.map((id) => [{ clothes: SKINS[id], shapes: {} }, "heavy"]), 0.72).forEach((picture, i) => { SKINS[need[i]].picture = picture; });
+      photos(need.map((id) => [{ clothes: SKINS[id], shapes: {} }, SKINS[id].space ? "scout" : "heavy"]), 0.72).forEach((picture, i) => { SKINS[need[i]].picture = picture; });
       const fill = (list, ids) => $(list).replaceChildren(...ids.map(skinButton));
       fill("skin-list", offers);
       fill("skin-own", Object.keys(SKINS).filter((id) => save.owned.includes(id)));
@@ -8578,7 +8780,7 @@
       return won.length ? ` New ${won.length > 1 ? "trophies" : "trophy"}: ${won.join(", ")}!` : "";
     }
     function showProfile() {
-      if (!SKINS[save.skin].picture) [SKINS[save.skin].picture] = photos([[{ clothes: SKINS[save.skin], shapes: {} }, "heavy"]], 0.72);
+      if (!SKINS[save.skin].picture) [SKINS[save.skin].picture] = photos([[{ clothes: SKINS[save.skin], shapes: {} }, SKINS[save.skin].space ? "scout" : "heavy"]], 0.72);
       $("profile-face").src = SKINS[save.skin].picture;
       $("profile-name").textContent = username || "You";
       $("profile-level").textContent = `Level ${levelOf(save.xp)}${save.clan.name ? ` · Clan ${save.clan.name}` : ""}`;
@@ -9750,7 +9952,7 @@
     start();
 
     // For testing from the browser console.
-    window.game = { buildPaths, OPEN, railPoints, wet, MADE_INFO, MAPS, MAP_NAMES, allMaps, mapBetween, showMaps, browsing, itemCost, useMap, loadMap, onRails, train, cars, TRAIN_RULES, GAMES, carAt, get cracks() { return cracks; }, shaking, set quakeNext(t) { quakeNext = t; }, get quakeAt() { return quakeAt; }, flags, FLAG_RULES, partSpot, lob, press, startShelling, crowds, get shots() { return shots; }, get shelling() { return shelling; }, DEAD_TREES, snapshot, held, camera, cleanOwn, useOwn, ownFits, get own() { return own; }, showSecret, get secretNext() { return secretNext; }, set secretNext(v) { secretNext = v; }, SECRETS, TROPHIES, tierOf, showProfile, showClan, readClans, playReplay, get best() { return bestMoment; }, WEEKLY, SKINS, BUILDS, showWeekly, GENERALS, usePower, get storm() { return storm; }, setStorm, get strikes() { return strikes; }, get story() { return story; }, nextStep, nextLine, showBrief, goals, cleanStory, talk, get crates() { return crates; }, addCrate, openCrate, say, cleanUpgrades, typeFor, placePart, partsOf, baseOf, startWave, sendAttackers, waveArmy, CAMPAIGN, showCampaign, startAlone, showUpgrades, showWaves, get rules() { return rules; }, get wave() { return wave; }, set nextCrate(t) { nextCrate = t; }, get task() { return task; }, cleanSave, joinSaves, coins, offersNow, addWon, otherDevice, checkDevices, isPlaying, changeSave, syncSave, lookUp, changeLock, guardAccount, makeAccount, openAccount, replaceAccount, accountKeys, isReplaced, goodRecord, get account() { return account; }, canSee, postOf, insideHouse, keepApart, layerOf, bulk, roomSpots, standing, weather, explosion, get puffs() { return puffs.length; }, camera, moveShots, heal, showShop, winXp, lossXp, robotFor, line: () => line, invite: () => invite, ammoOf, SUPPLY, ITEMS, showItems, screen, levelOf, loadMap, wet, MAPS, home, LEVELS, skinsOfTheDay, SKINS, RARITY, photos, showSkins, startMatch, finish, order, search, checkAccount, robotsBuy, ME, MATE, FOE, FOE2, BOSSES, bossesOn, groupsOf, hurt, hurtHouse, fallDown, giveStars, goToWreck, missionsNow, missionCount, missionDone, count, MISSIONS, yearMissions, yearCount, yearDone, payYear, showMissions, readTop, searchDuo, startDuo, joinDays, prizeCoins, get seat() { return seat; }, net: () => net, set topics([a, b]) { ACCOUNTS = a; ARMY = b; }, set hurry(s) { if (net) net.until = Date.now() + s * 1000; }, get save() { return save; }, think, updateZones, openHouses, fight, build, BUILDS, troops, findPath, controls, ZONES, player, enemy, alive, TYPES, HOUSES, ROCKS, OPEN, blocked, selected, goToGround, goToCover, goToFloor, addGroup, buy, closeShop, robotShopping, newGame, updateGame, redraw,
+    window.game = { makeModel, addInk, photos, SKINS, GIFT_UNTIL, get account() { return account; }, dress, buildPaths, OPEN, railPoints, wet, MADE_INFO, MAPS, MAP_NAMES, allMaps, mapBetween, showMaps, browsing, itemCost, useMap, loadMap, onRails, train, cars, TRAIN_RULES, GAMES, carAt, get cracks() { return cracks; }, shaking, set quakeNext(t) { quakeNext = t; }, get quakeAt() { return quakeAt; }, flags, FLAG_RULES, partSpot, lob, press, startShelling, crowds, get shots() { return shots; }, get shelling() { return shelling; }, DEAD_TREES, snapshot, held, camera, cleanOwn, useOwn, ownFits, get own() { return own; }, showSecret, get secretNext() { return secretNext; }, set secretNext(v) { secretNext = v; }, SECRETS, TROPHIES, tierOf, showProfile, showClan, readClans, playReplay, get best() { return bestMoment; }, WEEKLY, SKINS, BUILDS, showWeekly, GENERALS, usePower, get storm() { return storm; }, setStorm, get strikes() { return strikes; }, get story() { return story; }, nextStep, nextLine, showBrief, goals, cleanStory, talk, get crates() { return crates; }, addCrate, openCrate, say, cleanUpgrades, typeFor, placePart, partsOf, baseOf, startWave, sendAttackers, waveArmy, CAMPAIGN, showCampaign, startAlone, showUpgrades, showWaves, get rules() { return rules; }, get wave() { return wave; }, set nextCrate(t) { nextCrate = t; }, get task() { return task; }, cleanSave, joinSaves, coins, offersNow, addWon, otherDevice, checkDevices, isPlaying, changeSave, syncSave, lookUp, changeLock, guardAccount, makeAccount, openAccount, replaceAccount, accountKeys, isReplaced, goodRecord, get account() { return account; }, canSee, postOf, insideHouse, keepApart, layerOf, bulk, roomSpots, standing, weather, explosion, get puffs() { return puffs.length; }, camera, moveShots, heal, showShop, winXp, lossXp, robotFor, line: () => line, invite: () => invite, ammoOf, SUPPLY, ITEMS, showItems, screen, levelOf, loadMap, wet, MAPS, home, LEVELS, skinsOfTheDay, SKINS, RARITY, photos, showSkins, startMatch, finish, order, search, checkAccount, robotsBuy, ME, MATE, FOE, FOE2, BOSSES, bossesOn, groupsOf, hurt, hurtHouse, fallDown, giveStars, goToWreck, missionsNow, missionCount, missionDone, count, MISSIONS, yearMissions, yearCount, yearDone, payYear, showMissions, readTop, searchDuo, startDuo, joinDays, prizeCoins, get seat() { return seat; }, net: () => net, set topics([a, b]) { ACCOUNTS = a; ARMY = b; }, set hurry(s) { if (net) net.until = Date.now() + s * 1000; }, get save() { return save; }, think, updateZones, openHouses, fight, build, BUILDS, troops, findPath, controls, ZONES, player, enemy, alive, TYPES, HOUSES, ROCKS, OPEN, blocked, selected, goToGround, goToCover, goToFloor, addGroup, buy, closeShop, robotShopping, newGame, updateGame, redraw,
       get state() { return { mode, running, clock, paydays, money: ME.purse, enemyPurse: FOE.purse, jobs, duo, seat, foeName }; }, set running(value) { running = value; }, set money(value) { ME.purse = value; } };
   </script>
 </body>
