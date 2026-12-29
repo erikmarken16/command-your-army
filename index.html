@@ -17,7 +17,7 @@
   <meta name="theme-color" content="#1d2b1f">
   <style>
     * { box-sizing: border-box; }
-    html, body { height: 100%; margin: 0; overflow: hidden; }
+    html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
     body, button { touch-action: manipulation; } /* two quick taps never zoom the page */
     body {
       background: #d3cab6;
@@ -175,7 +175,7 @@
     #shop-go:hover { background: #ffe07d; }
     #shop-go:disabled { background: #7d7040; cursor: default; }
     @media (max-width: 480px) { #shop-list b { font-size: 1rem; } #shop-list { grid-template-columns: repeat(2, 1fr); } #shop-list button { padding: 4px 4px 5px; } #shop-list img { max-width: 72px; } #shop-list span { font-size: 0.75rem; } #shop-go { margin-top: 8px; } }
-    @media (max-height: 520px) { #shop-card { max-width: 780px; } #shop-list { grid-template-columns: repeat(7, 1fr); gap: 6px; } #shop-list button { padding: 6px 3px 8px; } #shop-list span { display: none; } #shop-list b { font-size: 0.66rem; } }
+    @media (max-height: 520px) { #shop-card { max-width: 780px; } #shop-list { grid-template-columns: repeat(7, 1fr); gap: 6px; } #shop-list button { padding: 6px 3px 8px; } #shop-list span, #shop-list small { display: none; } #shop-list b { font-size: 0.72rem; } #shop-go { min-height: 42px; padding: 4px; margin-top: 8px; } #shop-top h2 { font-size: 1.1rem; } #shop-text { margin: 2px 0 4px; } }
     #mine { color: #7cc4ff; }
     #theirs { color: #ff9c8c; }
     #score b { display: inline-block; min-width: 1.3em; text-align: center; }
@@ -204,7 +204,7 @@
     .map-bar, .map-pager { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; }
     .skins > p { margin: 0; font-size: 0.9rem; }
     #card .map-bar button, #card .map-pager button, .map-bar select { display: block; width: auto; min-height: 42px; margin: 0; padding: 4px 10px; font-size: 0.85rem; }
-    .map-bar select { border: 0; border-radius: 8px; background: #46514a; color: #f4efe0; font-weight: bold; }
+    .map-bar select { font-size: 16px !important; border: 0; border-radius: 8px; background: #46514a; color: #f4efe0; font-weight: bold; }
     #card .map-pager button:disabled { opacity: 0.4; }
     .skins button { display: flex; flex-direction: column; align-items: center; padding: 6px 2px; font-size: 0.9rem; }
     .skins button[aria-pressed="true"] { box-shadow: 0 0 0 3px #ffe45c; }
@@ -244,7 +244,7 @@
     .level small { display: block; font-weight: normal; opacity: 0.85; }
     #duo-players small { display: block; font-weight: normal; opacity: 0.85; }
     .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .pair button[aria-pressed="true"] { box-shadow: 0 0 0 3px #ffe45c; }
+    #rich[aria-pressed="true"], .pair button[aria-pressed="true"] { box-shadow: 0 0 0 3px #ffe45c; }
     #card input[hidden] { display: none; }
     #upgrade-list { display: grid; gap: 8px; }
     #campaign-map { position: relative; justify-self: center; width: min(100%, max(300px, 52vh)); aspect-ratio: 440 / 620; border-radius: 14px; background-size: 100% 100%; }
@@ -387,7 +387,7 @@
         <h1>Log in</h1>
         <input id="login-name" maxlength="20" placeholder="Name" aria-label="Name" autocomplete="username" autocapitalize="off" spellcheck="false">
         <input id="login-pass" type="password" inputmode="numeric" maxlength="60" placeholder="6 digit code" aria-label="6 digit code" autocomplete="current-password">
-        <p>You use the same name and code every time. New here? Make up a name and a code.</p>
+        <p>You use the same name and code every time, on all your devices. New here? Make up a name and a code.</p>
         <button id="login-go" class="yes" type="button">Log in</button>
         <button id="login-letters" type="button">I have a password with letters</button>
         <button id="login-back" type="button">Back</button>
@@ -396,7 +396,7 @@
       <section id="s-secret" hidden>
         <h1 id="secret-title">Go back to a code?</h1>
         <p id="secret-text">You are logged in with a password. If you want, you can have an easy 6 digit code instead, like before. Your coins and troops stay.</p>
-        <input id="secret-one" type="password" inputmode="numeric" maxlength="6" placeholder="6 digit code" aria-label="6 digit code" autocomplete="new-password">
+        <input id="secret-one" type="text" inputmode="numeric" maxlength="6" placeholder="6 digit code" aria-label="6 digit code" autocomplete="off">
         <button id="secret-go" class="yes" type="button">Use this code</button>
         <button id="secret-back" type="button">Keep my password</button>
         <p id="secret-note" role="status"></p>
@@ -407,6 +407,7 @@
         <button id="replay-go" type="button" hidden>▶ Watch the coolest moment</button>
         <p id="who"></p>
         <div id="xp"><i></i><b></b></div>
+        <button id="rich" type="button" hidden></button>
         <button id="online" class="yes" type="button"></button>
         <div class="menu-more">
         <button id="robot" class="yes" type="button">Play against a robot</button>
@@ -431,7 +432,7 @@
         <button id="top" type="button">Leaderboard</button>
         <button id="how" type="button">How to play</button>
         <button id="sound-menu" type="button"></button>
-        <button id="new-code" type="button">New code for my account</button>
+        <button id="new-code" type="button">I forgot my code</button>
         <button id="log" type="button"></button>
         </div>
       </section>
@@ -505,6 +506,7 @@
           <li>To move many squads at once, tap <b>Select more</b> and then all the squads you want. On a computer, hold <b>Shift</b> and click them.</li>
           <li><b>Artillery</b> can hit any spot on the map. Choose it, tap <b>Place a square to shell</b> and then the map. You can also just hold your finger on the artillery.</li>
           <li>Tap a squad's picture at the bottom to go there.</li>
+          <li>On a phone or an iPad, move the map with <b>one finger</b>. Use <b>two fingers</b> to zoom, and turn them to turn the map.</li>
           <li>On a computer, <b>W A S D</b> or the arrows move the map, <b>Q</b> and <b>E</b> turn it, and the mouse wheel zooms.</li>
           <li>Soldiers can go into <b>houses</b>. Choose a floor. <b>R</b> is the roof. They go to the windows and shoot from there.</li>
           <li>Nobody can shoot <b>through houses</b>. Hide behind them, or go around.</li>
@@ -512,7 +514,7 @@
           <li>Troops that destroy a lot get up to three <b>stars</b>. Every star makes them stronger, so keep them alive!</li>
           <li>Tap a <b>rock</b> to take cover behind it.</li>
           <li><b>Capture the flag</b>: choose it above the robots, in 2 vs 2 or when you challenge a player. Only soldiers can take the red flag. Bring it home to your own flag. Touch your own flag if it was dropped, and it goes home. First to 3 flags wins! Zones give you money, but no points.</li>
-          <li><b>Zombie battle</b>: everyone who falls gets up again as a zombie. Zombies attack both teams, and more of them come all the time. They can't reach aircraft or soldiers in houses, and walls stop them for a while. First to 100 points wins!</li>
+          <li><b>Zombie battle</b>: everyone who falls gets up again as a zombie. The hordes never end, and they get stronger all the time. If your base falls, you lose. They can't reach aircraft or soldiers in houses, and walls stop them for a while. Every horde you survive gives 40 coins!</li>
           <li><b>Take the train</b>: an armored train drives around on the map. Have the most troops beside it for 5 seconds, and it is yours. You get 3 points every 5 seconds and its big gun shoots for you. Tap <b>Follow the train</b> and your troops stay beside it. First to 100 points wins!</li>
           <li>Everyone shoots by themselves when they see an enemy. Every shot takes <b>ammo</b>, the yellow bar on the picture.</li>
           <li>Out of ammo? Go to one of your FOBs or outposts, or buy an <b>ammo truck</b> and drive it to your troops.</li>
@@ -579,7 +581,7 @@
       </section>
       <section id="s-waves" hidden>
         <h1>Defend your base</h1>
-        <p>Enemies come in waves, more and more each time. Build walls, barbed wire, mines and cannon towers where you want. Every 10th wave brings the Giant! Every wave you survive gives 100 coins.</p>
+        <p>The waves never end! Every wave is stronger than the one before. Build walls, barbed wire, mines and cannon towers where you want. Every 10th wave brings the Giant! Every wave you survive gives 100 coins.</p>
         <p><b id="waves-best"></b></p>
         <h2>Map</h2>
         <div id="waves-maps" class="skins"></div>
@@ -717,9 +719,11 @@
 
   <script type="module">
     // Increase this number on every upload.
-    const VERSION = 24;
+    const VERSION = 25;
     const $ = (id) => document.getElementById(id);
     const number = (n) => n.toLocaleString("en-US"), dollars = (n) => `$${number(n)}`;
+    // Very much money doesn't fit on a phone: $999.9M
+    const shortDollars = (n) => (n >= 1e9 ? `$${Math.floor(n / 1e8) / 10}B` : n >= 1e7 ? `$${Math.floor(n / 1e5) / 10}M` : dollars(n));
     $("version").textContent = `Version ${VERSION}`;
 
     let THREE, MapControls;
@@ -1597,6 +1601,13 @@
     controls.minPolarAngle = 0.05;
     controls.maxPolarAngle = 1.05;
     let atHome = true;
+    // On a touch screen: one finger moves the map, two fingers zoom where they are and move it, and turning the two fingers turns the map.
+    const touchy = matchMedia("(pointer: coarse)").matches;
+    controls.touches.TWO = THREE.TOUCH.DOLLY_PAN;
+    // Up on the screen is towards the enemy
+    const forward = () => (player.z < 0 ? Math.PI : 0);
+    // The first thing you see: your base, and on a low screen above the buttons
+    const startPlace = () => ({ x: 0, z: player.z * (innerHeight <= 520 ? 0.92 : 0.75) });
 
     function place(distance, polar, azimuth) {
       camera.position.setFromSphericalCoords(distance, polar, azimuth).add(controls.target);
@@ -1606,7 +1617,7 @@
 
     // Show the whole map. On a phone held upright the map is turned to fit.
     function home() {
-      const azimuth = (camera.aspect < 1 ? Math.PI / 2 : 0) + (player.z < 0 ? Math.PI : 0); // an online guest sees it from the other side
+      const azimuth = (camera.aspect < 1 ? Math.PI / 2 : 0) + forward(); // an online guest sees it from the other side
       controls.target.set(0, 0, 0);
       let distance = 25;
       const corners = [-1, 1].flatMap((sx) => [-1, 1].flatMap((sz) => [
@@ -1628,10 +1639,11 @@
     }
 
     // Move the camera to a place, and closer if it is far away.
-    const close = () => (camera.aspect < 1 ? 125 : 80);
+    const close = () => (camera.aspect < 1 ? 110 : touchy ? 65 : 80);
     function lookAt({ x, z }, most = close()) {
+      const azimuth = atHome ? forward() : controls.getAzimuthalAngle(); // the whole map is turned on a phone held upright
       atHome = false;
-      const distance = Math.min(most, controls.getDistance()), polar = controls.getPolarAngle(), azimuth = controls.getAzimuthalAngle();
+      const distance = Math.min(most, controls.getDistance()), polar = controls.getPolarAngle();
       controls.target.set(x, 0, z);
       place(distance, polar, azimuth);
       controls.update();
@@ -1647,6 +1659,22 @@
 
     // Draw only when something changes, to save battery.
     let waiting = false, before = 0;
+    // If a phone can't keep up, the picture gets a little less sharp instead of slow.
+    let sharp = 2, frameTime = 16, sharpAt = 0;
+    function keepUp(now, last) {
+      frameTime += (Math.min(200, now - last) - frameTime) * 0.04;
+      if (frameTime < 38 || now < sharpAt || Math.min(devicePixelRatio, sharp) <= 1) return;
+      sharp = Math.max(1, Math.min(devicePixelRatio, sharp) - 0.35);
+      sharpAt = now + 4000;
+      frameTime = 16;
+      renderer.setPixelRatio(Math.min(devicePixelRatio, sharp));
+    }
+    let homeShown = true;
+    function showHome() { // on a phone the same button takes you back
+      if (homeShown === atHome) return;
+      homeShown = atHome;
+      $("home").textContent = atHome && mode ? "My troops" : "Whole map";
+    }
     function redraw() {
       if (waiting) return;
       waiting = true;
@@ -1655,6 +1683,10 @@
         waiting = false;
         skinTime.value = (now / 1000) % 1000;
         const dt = before ? Math.min(0.05, (now - before) / 1000) : 0, busy = updateGame(dt);
+        if (touchy) {
+          if (busy && before && running) keepUp(now, before);
+          showHome();
+        }
         before = busy ? now : 0;
         moveMap(dt);
         controls.update(); // sends "change" while the camera is still gliding
@@ -1675,9 +1707,9 @@
       atHome = false;
     });
 
-    // What decides the match. kind: "points" = first to goal zone points, "waves" = defend your base (last = how many waves, 0 = no end,
+    // What decides the match. kind: "zombies" = hordes without an end, until your base falls. "points" = first to goal zone points, "waves" = defend your base (last = how many waves, 0 = no end,
     // boss = how strong the Giant is in the last wave), "story" = a mission in the campaign (zones = are there zones to take?).
-    const POINT_RULES = { kind: "points", goal: 100 }, WAR_RULES = { kind: "points", goal: 1000 }, FLAG_RULES = { kind: "flag", goal: 3 }, TRAIN_RULES = { kind: "train", goal: 100 }, ZOMBIE_RULES = { kind: "zombies", goal: 100 }, GAMES = { flag: FLAG_RULES, train: TRAIN_RULES, zombies: ZOMBIE_RULES }; // WAR_RULES = when two clans at war meet, FLAG_RULES = capture the flag
+    const POINT_RULES = { kind: "points", goal: 100 }, WAR_RULES = { kind: "points", goal: 1000 }, FLAG_RULES = { kind: "flag", goal: 3 }, TRAIN_RULES = { kind: "train", goal: 100 }, ZOMBIE_RULES = { kind: "zombies" }, GAMES = { flag: FLAG_RULES, train: TRAIN_RULES, zombies: ZOMBIE_RULES }; // WAR_RULES = when two clans at war meet, FLAG_RULES = capture the flag
     let rules = POINT_RULES, walls = []; // walls = where the walls stand right now
     const inMatch = () => ["points", "flag", "train", "zombies"].includes(rules.kind), inZombies = () => rules.kind === "zombies", inTrain = () => rules.kind === "train", inFlags = () => rules.kind === "flag", inWaves = () => rules.kind === "waves", noZones = () => inWaves() || (rules.kind === "story" && !rules.zones);
     let story = null; // the mission in the campaign that you play now, see setStory
@@ -6056,7 +6088,11 @@
     // ---------- Zombies ----------
     // Everyone who falls on the ground gets up again as a zombie, and more come from the middle of the map all the time.
     // They walk to the closest one of anybody and bite. Aircraft, boats and soldiers in houses are safe.
-    const MOST_ZOMBIES = 45, HORDE_FIRST = 12, HORDE_TIME = 22;
+    // Every team has a base. The hordes never end and get stronger. If your base falls you lose. If the base of robots falls you go on alone against the zombies.
+    const MOST_ZOMBIES = 45, HORDE_FIRST = 12, HORDE_TIME = 25, HORDE_COINS = 40, HORDE_XP = 4, HORDE_REPAIR = 0.06;
+    let redGone = false; // the other base has fallen
+    const hordesBeaten = () => Math.max(0, horde - 1);
+    const hordeTough = () => { UNDEAD.tough = 1 + Math.max(0, horde - 5) * 0.08; };
     let graves = [], horde = 0, nextWay = 0; // graves = who gets up soon, horde = how many times a horde has come
     function addZombie(x, z) {
       if (undead.groups.length >= MOST_ZOMBIES) return;
@@ -6068,13 +6104,23 @@
     // Every zombie has a twin on the other side, so that it's fair.
     function sendHorde() {
       horde += 1;
+      hordeTough();
+      if (horde > 1) for (const base of ALL.map(baseOf)) if (base) base.health = Math.min(base.type.health, base.health + base.type.health * HORDE_REPAIR);
       for (let k = 0; k < Math.min(8, 1 + horde); k++) {
         const x = (Math.random() - 0.5) * WIDTH * 0.85, z = Math.random() * DEPTH * 0.14;
         addZombie(x, z);
         addZombie(-x, -z);
       }
       sound("bad");
-      toast("Zombies are coming!");
+      toast(`Horde ${horde} is coming!`);
+    }
+    // The robots have lost their base, so all their troops get up as zombies.
+    function redFalls() {
+      redGone = true;
+      toast("The red base fell! Now survive the zombies!");
+      if (watching()) return;
+      for (const u of alive(enemy)) hurt(u, Infinity);
+      jobs = jobs.filter((job) => { if (job.group.team === enemy) scene.remove(job.model); return job.group.team !== enemy; });
     }
     function moveZombies(dt) {
       for (const grave of graves) if (clock >= grave.at) addZombie(grave.x, grave.z);
@@ -6165,7 +6211,8 @@
       clock = first.clock / 10;
       paydays = first.paydays;
       takeScores(first);
-      if (first.wave) wave.n = first.wave[0];
+      if (first.wave) wave.n = horde = first.wave[0];
+      redGone = true;
       opened = first.opened;
       powerNumber = Math.max(0, ...(first.powers || []).map(([n]) => n));
       filmAt = 0;
@@ -6546,7 +6593,7 @@
       sound("money");
       toast(`You got ${dollars(nextMoney())}!`);
     }
-    const robots = () => BOSSES.filter((boss) => boss.on && boss.robot);
+    const robots = () => BOSSES.filter((boss) => boss.on && boss.robot && !(redGone && boss.team === enemy));
     function robotsBuy() {
       for (const boss of robots()) {
         if (noZones() && boss.team === enemy) continue; // they come in waves, or are already there
@@ -6576,19 +6623,21 @@
       bonus = NO_BONUS;
       rockets = [];
       horde = nextWay = 0;
+      redGone = false;
       HOUSES.forEach((h) => { h.gate = 0; });
       repairHouses();
       clock = paydays = rounds = 0;
       if (!mode) rules = POINT_RULES;
       walls = [];
       wave = { n: 0, rest: FIRST_REST, left: 0, since: 0, next: 0, queue: [] };
-      for (const boss of BOSSES) boss.tough = 1;
+      for (const boss of [...BOSSES, UNDEAD]) boss.tough = 1;
       player.lastHurt = enemy.lastHurt = player.score = enemy.score = 0;
       shotLog = [];
-      for (const boss of BOSSES) Object.assign(boss, { purse: START_MONEY, tally: newTally(), brave: 0, powerThink: 0 });
+      for (const boss of BOSSES) Object.assign(boss, { purse: startMoney(boss), tally: newTally(), brave: 0, powerThink: 0 });
       counted = newTally();
       if (mode && mode !== "guest") {
         if (inWaves()) { const home = rules === WAVE_RULES ? superHome() : homeSpot(player); putBuilding(ME, "hq", home.x, home.z); if (rules === WAVE_RULES) putSuperBase(ME); }
+        if (inZombies()) for (const boss of [ME, FOE]) { const home = homeSpot(boss.team); putBuilding(boss, "hq", home.x, home.z); }
         if (rules.kind === "story") setStory(task);
       }
       if (mode !== "guest" && !story) for (const boss of bossesOn()) { // the host sends the guest its troops
@@ -6692,6 +6741,7 @@
         upgrades: cleanUpgrades(s?.upgrades),
         campaign: Math.min(99, Math.max(0, Math.floor(Number(s?.campaign)) || 0)), // how many missions in the campaign are done
         story: cleanStory(s?.story),
+        hordes: Math.min(9999, Math.max(0, Math.floor(Number(s?.hordes)) || 0)), // the most zombie hordes you have survived
         waves: Math.min(9999, Math.max(0, Math.floor(Number(s?.waves)) || 0)), // the most waves you have survived
       };
     }
@@ -6762,6 +6812,12 @@
     username = "";
     let save = loadSave("");
     // A present for a few accounts. It is not written into the save, so it can never be paid twice.
+    // This account can choose to start its matches with a lot of money, with a button in the menu that nobody else sees. online: false = only when nobody else than robots is on the other side.
+    const RICH = { who: 5673911439015873, money: 1e9, online: true };
+    const canBeRich = (name) => !!name && nameNumber(name) === RICH.who;
+    const isRich = () => canBeRich(username) && store.get("commandArmyRich") === "1";
+    // The others in an online match say it on their card.
+    const startMoney = (boss) => (boss.on && !boss.robot && mode && mode !== "tutorial" && (boss === ME ? isRich() : boss.rich && canBeRich(boss.name)) && (RICH.online || BOSSES.every((b) => !b.on || b.team === boss.team || b.robot)) ? RICH.money : START_MONEY);
     const PRESENT = { who: [5673911439015873, 6625767954527713], coins: 1e9 };
     function nameNumber(name) {
       let a = 0xdeadbeef, b = 0x41c6ce57;
@@ -6770,6 +6826,10 @@
       b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
       return 4294967296 * (2097151 & b) + (a >>> 0);
     }
+    // One of them also got levels. They are added to what has been played, and don't change who you meet online or how good the robots are.
+    const EXTRA_LEVELS = { who: 5673911439015873, levels: 1000 };
+    const extraLevels = () => (username && nameNumber(username) === EXTRA_LEVELS.who ? EXTRA_LEVELS.levels : 0);
+    const shownLevel = () => levelOf(save.xp) + extraLevels();
     const hasPresent = () => !!username && PRESENT.who.includes(nameNumber(username));
     const coins = () => (hasPresent() ? PRESENT.coins + save.owned.reduce((sum, id) => sum + (SKINS[id].rarity === "legendary" ? save.paid[id] : 0), 0) : 0) + save.earned + prizeCoins(save) + campaignCoins(save.campaign) + storyCoins(save.story) - upgradeCoins(save.upgrades) - baseCoins(save.bought) - save.spent - save.owned.reduce((sum, id) => sum + save.paid[id], 0) - save.items.reduce((sum, id) => sum + itemCost(save, id), 0);
 
@@ -6970,6 +7030,7 @@
     }
     // Puts a new account on the server. Returns false if somebody has the name.
     const placeAccount = (mine) => ask(accountTopic(mine.record.name), async (kept, send) => { if (goodRecord(kept)) return false; await send(mine.record); return true; });
+    const WRONG_CODE = "Wrong code. Did you forget it? Press \"I forgot my code\" at the bottom of the menu on a device where you are logged in. If it isn't your name, someone else already has it.";
     // Returns { mine } when you are in (old = what an old account had saved), { fresh } if nobody has the name, or { error }.
     async function checkAccount(name, code, create = false) {
       try {
@@ -6980,8 +7041,8 @@
           if (mine) return { mine };
         }
         const oldRight = !!old && (await scramble(name, code, old.salt)) === old.hash;
-        if (record || known) return { error: oldRight ? "You chose a password for this account. Write it one time, and then you can go back to your code. Did you forget it? Press \"New code for my account\" on a device where you are logged in." : "Wrong code. If it isn't your name, someone else already has it.", wrong: !oldRight, letters: oldRight };
-        if (old && !oldRight) return { error: "Wrong code. If it isn't your name, someone else already has it.", wrong: true };
+        if (record || known) return { error: oldRight ? "You chose a password for this account. Write it one time, and then you can go back to your code. Did you forget it? Press \"I forgot my code\" on a device where you are logged in." : WRONG_CODE, wrong: !oldRight, letters: oldRight };
+        if (old && !oldRight) return { error: WRONG_CODE, wrong: true };
         if (!old && !create) return { fresh: true };
         const mine = await makeAccount(old && NAME_PATTERN.test(old.name) && nameKey(old.name) === nameKey(name) ? old.name : name, code), saved = old ? await oldSave(name) : null;
         return (await placeAccount(mine)) ? { mine, old: saved } : { error: "Somebody just took that name. Try another one." };
@@ -7025,7 +7086,7 @@
       const when = ({ rolls }) => Date.parse(rolls.day.replaceAll("-", "/")) || 0, rolls = when(a) === when(b) ? { day: a.rolls.day, n: Math.max(a.rolls.n, b.rolls.n) } : when(a) > when(b) ? a.rolls : b.rolls;
       const cost = { ...a.cost, ...b.cost };
       for (const s of [a, b]) for (const id of s.items) if (!s.cost[id]) delete cost[id]; // the cheapest counts
-      return cleanSave({ ...joinDays(a, b), cost, general: a.general, myMap: newest(a.myMap, b.myMap), tank: newest(a.tank, b.tank), base: newest(a.base, b.base), bought: joinBought(a.bought, b.bought), clan: newest(a.clan, b.clan), war: joinWar(a.war, b.war), upgrades: joinUpgrades(a.upgrades, b.upgrades), campaign: Math.max(a.campaign, b.campaign), story: joinStory(a.story, b.story), waves: Math.max(a.waves, b.waves), top: a.top.time > b.top.time ? a.top : b.top, by, paid, rolls, owned: [...a.owned, ...b.owned], skin: a.skin !== "blue" ? a.skin : b.skin, items: [...a.items, ...b.items], ...lastMap(a, b) });
+      return cleanSave({ ...joinDays(a, b), cost, general: a.general, myMap: newest(a.myMap, b.myMap), tank: newest(a.tank, b.tank), base: newest(a.base, b.base), bought: joinBought(a.bought, b.bought), clan: newest(a.clan, b.clan), war: joinWar(a.war, b.war), upgrades: joinUpgrades(a.upgrades, b.upgrades), campaign: Math.max(a.campaign, b.campaign), story: joinStory(a.story, b.story), waves: Math.max(a.waves, b.waves), hordes: Math.max(a.hordes || 0, b.hordes || 0), top: a.top.time > b.top.time ? a.top : b.top, by, paid, rolls, owned: [...a.owned, ...b.owned], skin: a.skin !== "blue" ? a.skin : b.skin, items: [...a.items, ...b.items], ...lastMap(a, b) });
     }
     // A save written by version 9 has only sums. What it got from newer devices is taken away, so that nothing counts twice.
     const SENT_KEY = "commandArmySent:"; // set when wins counted by device have been on the server
@@ -7172,7 +7233,14 @@
       if (baseView && name !== "base") closeBase();
       if (name === "main") showMain();
     }
+    function showRich() {
+      $("rich").hidden = !canBeRich(username);
+      $("rich").textContent = `Start with $1 billion: ${isRich() ? "On" : "Off"}`;
+      $("rich").setAttribute("aria-pressed", isRich());
+    }
+    $("rich").addEventListener("click", () => { store.set("commandArmyRich", isRich() ? "0" : "1"); showRich(); });
     function showMain() {
+      showRich();
       $("who").textContent = `${username ? `Logged in as ${username}` : "Not logged in"} · ${save.wins} ${save.wins === 1 ? "win" : "wins"} · ${number(coins())} coins`;
       $("online").disabled = !username;
       $("online").textContent = username ? "Play online" : "Play online (log in first)";
@@ -7182,9 +7250,9 @@
       $("log").textContent = username ? "Log out" : "Log in";
       showWarNews();
       $("teach").className = store.get("commandArmyTaught") ? "" : "yes"; // easy to find the first time
-      const level = levelOf(save.xp), from = xpFor(level), to = xpFor(level + 1);
+      const played = levelOf(save.xp), level = shownLevel(), from = xpFor(played), to = xpFor(played + 1);
       $("xp").firstChild.style.width = `${((save.xp - from) / (to - from)) * 100}%`;
-      $("xp").lastChild.textContent = `Level ${level} · ${number(save.xp - from)} of ${number(to - from)} XP`;
+      $("xp").lastChild.textContent = `Level ${number(level)} · ${number(save.xp - from)} of ${number(to - from)} XP`;
       // The button lights up when there is something you can unlock right now.
       $("items").className = Object.keys(ITEMS).some((id) => !ITEMS[id].made && lockOf(id) === "") ? "yes" : "";
       showGeneral();
@@ -7201,7 +7269,7 @@
     function lockOf(id) {
       const { level, price, needs } = ITEMS[id];
       if (save.items.includes(id)) return null;
-      if (levelOf(save.xp) < level) return `Level ${level}`;
+      if (shownLevel() < level) return `Level ${level}`;
       if (needs && !save.items.includes(needs)) return "Needs the sea";
       return coins() < price ? `${number(price)} coins` : "";
     }
@@ -7269,7 +7337,7 @@
       $(list).replaceChildren(bar, note, ...found.slice(at.page * PAGE_MAPS, (at.page + 1) * PAGE_MAPS).map((id) => itemButton(id)), ...(pages > 1 ? [pager] : []));
     }
     function showItems() {
-      $("item-coins").textContent = `You are level ${levelOf(save.xp)} and have ${number(coins())} coins. Play to reach new levels. Every win gives you ${WIN_COINS} coins.`;
+      $("item-coins").textContent = `You are level ${number(shownLevel())} and have ${number(coins())} coins. Play to reach new levels. Every win gives you ${WIN_COINS} coins.`;
       for (const list of Object.keys(browsing)) if (!$(list).closest("section").hidden) showMaps(list);
       $("item-troops").replaceChildren(...Object.keys(KINDS).flatMap((kind) => {
         const ids = Object.keys(ITEMS).filter((id) => TYPES[id]?.kind === kind).sort((a, b) => ITEMS[a].level - ITEMS[b].level);
@@ -7367,10 +7435,11 @@
     function askFresh(name) {
       fresh = name;
       $("login-go").textContent = name ? "Yes, make a new account" : "Log in";
+      $("login-pass").type = name ? "text" : "password"; // you see your new code, so it can't get a typing mistake that you don't know about
     }
     async function logIn() {
       if (loggingIn) return;
-      const name = $("login-name").value.trim(), code = $("login-pass").value, say = (text) => { $("login-note").textContent = text; };
+      const name = $("login-name").value.normalize("NFC").trim(), written = $("login-pass").value, spaceless = written.replace(/\s/g, ""), code = /^\d{6}$/.test(spaceless) ? spaceless : written, say = (text) => { $("login-note").textContent = text; };
       if (!NAME_PATTERN.test(name)) return say("Use only letters and numbers in the name, 20 at most.");
       if (code.length < 6) return say("The code must be 6 numbers.");
       const create = fresh === nameKey(name);
@@ -7388,7 +7457,7 @@
       if (answer.error) { $("login-pass").value = ""; return say(answer.error); }
       if (answer.fresh) {
         askFresh(nameKey(name));
-        return say(`There is no player called ${name} yet. Do you want to make a new account? If not, check how you wrote the name.`);
+        return say(`There is no player called ${name} yet. Do you want to make a new account? Then remember the code you see above. You use the same code on all your devices. If not, check how you wrote the name.`);
       }
       store.set(TRIES_KEY, "");
       $("login-pass").value = "";
@@ -7399,9 +7468,9 @@
     }
     // Choose a code: after you logged in with a password, or because you want a new one
     function openSecret() {
-      $("secret-title").textContent = typed ? "Go back to a code?" : "Choose a new code";
+      $("secret-title").textContent = typed ? "Go back to a code?" : "Did you forget your code?";
       $("secret-text").textContent = typed ? "You are logged in with a password. If you want, you can have an easy 6 digit code instead, like before. Your coins and troops stay."
-        : `Then log in as ${username} with this code on your phone or another computer. You don't need your old code or password. Your coins and troops stay.`;
+        : `Choose a new one here, and use it on all your devices. Your old code stops working. If you remember your code you don't need this: just log in as ${username} with it on the other device. Your coins and troops stay.`;
       $("secret-back").textContent = typed ? "Keep my password" : "Back";
       $("secret-one").value = $("secret-note").textContent = "";
       screen("secret");
@@ -7409,7 +7478,7 @@
     // From a password to a code
     async function saveSecret() {
       if (loggingIn || !account) return;
-      const code = $("secret-one").value, say = (text) => { $("secret-note").textContent = text; };
+      const code = $("secret-one").value.replace(/\s/g, ""), say = (text) => { $("secret-note").textContent = text; };
       if (!/^\d{6}$/.test(code)) return say("The code must be 6 numbers.");
       if (easyCode(code)) return say("That code is too easy to guess. Mix the numbers more.");
       loggingIn = true;
@@ -7474,7 +7543,7 @@
       navigator.storage?.persist?.().catch(() => {}); // asks the browser not to forget you
       save = loadSave(username);
       if (old) save = joinSaves(save, old);
-      save = cleanSave({ ...save, ...joinDays(save, before), cost: { ...before.cost, ...save.cost }, general: before.general !== "stone" ? before.general : save.general, myMap: newest(save.myMap, before.myMap), upgrades: joinUpgrades(save.upgrades, before.upgrades), campaign: Math.max(save.campaign, before.campaign), story: joinStory(save.story, before.story), waves: Math.max(save.waves, before.waves), paid: { ...before.paid, ...save.paid }, owned: [...save.owned, ...before.owned], skin: before.skin !== "blue" ? before.skin : save.skin, items: [...save.items, ...before.items], ...lastMap(before, save) });
+      save = cleanSave({ ...save, ...joinDays(save, before), cost: { ...before.cost, ...save.cost }, general: before.general !== "stone" ? before.general : save.general, myMap: newest(save.myMap, before.myMap), upgrades: joinUpgrades(save.upgrades, before.upgrades), campaign: Math.max(save.campaign, before.campaign), story: joinStory(save.story, before.story), waves: Math.max(save.waves, before.waves), hordes: Math.max(save.hordes, before.hordes || 0), paid: { ...before.paid, ...save.paid }, owned: [...save.owned, ...before.owned], skin: before.skin !== "blue" ? before.skin : save.skin, items: [...save.items, ...before.items], ...lastMap(before, save) });
       if (COUNTS.some((k) => before[k])) addWon(save, before);
       store.set(SAVE_KEY, "null");
       keepSave();
@@ -7747,6 +7816,7 @@
         if (!card) return;
         boss.name = card.name || "";
         boss.clan = card.clan || "";
+        boss.rich = card.rich === true;
         boss.items = card.items || [];
         boss.general = card.general || Object.keys(GENERALS)[Math.floor(Math.random() * Object.keys(GENERALS).length)];
         boss.boost = i > 1 || cards.slice(2).some((c) => c && !c.robot) ? {} : card.up || {};
@@ -7780,7 +7850,7 @@
       newGame();
       screen(null);
       home();
-      lookAt({ x: 0, z: player.z * 0.75 });
+      lookAt(startPlace());
       $("sound").hidden = $("quit").hidden = false;
       if (kind === "tutorial") return startTeaching();
       if (kind !== "robot") {
@@ -7792,7 +7862,7 @@
         if (rules.zones) robotsBuy();
         return nextStep();
       }
-      openShop(foe.text ? foe.text : inTrain() ? `Take the train${duo ? ` with ${MATE.name}` : ""}! Choose your troops and tap "Follow the train". The team with the most troops beside the train takes it, gets ${TRAIN_POINTS} points every ${POINT_TIME} seconds and has its gun. First to ${rules.goal} points wins!` : inZombies() ? `Zombie battle${duo ? ` with ${MATE.name}` : ""}! Everyone who falls gets up again as a zombie, and zombies attack both teams. Soldiers in houses are safe from them. Take zones like always. First to ${rules.goal} points wins!` : inFlags() ? `Capture the flag${duo ? ` with ${MATE.name}` : ""}! Send soldiers to the red flag and bring it home to your own flag. Only soldiers can carry it. First to ${rules.goal} flags wins!` : inWaves() ? `Defend your base with ${MATE.name}! Buy troops here, and build walls, wire, mines and towers with the buttons on the map.` : duo ? `You and ${MATE.name} against ${foeName}. Your friend's troops have green rings. You share zones and points, but not money. First to ${WIN_POINTS} points wins!` : kind === "robot" && foeName ? `Nobody else is online right now. You're up against the robot ${foeName}. Take many zones! First to ${WIN_POINTS} points wins.` : kind === "robot" ? `${FOE.level.name} robot. Take many zones! First to ${WIN_POINTS} points wins. You already have four soldiers. Buy more!` : `You're up against ${foeName}, level ${foe.foeLevel}. Take many zones! First to ${WIN_POINTS} points wins. Hurry!`);
+      openShop(foe.text ? foe.text : inTrain() ? `Take the train${duo ? ` with ${MATE.name}` : ""}! Choose your troops and tap "Follow the train". The team with the most troops beside the train takes it, gets ${TRAIN_POINTS} points every ${POINT_TIME} seconds and has its gun. First to ${rules.goal} points wins!` : inZombies() ? `Zombie battle${duo ? ` with ${MATE.name}` : ""}! Everyone who falls gets up again as a zombie, and the hordes never end. They get stronger all the time! Protect your base. ${[FOE, FOE2].some((boss) => boss.on && !boss.robot) ? "The team that keeps its base the longest wins!" : "The red team wants to destroy it too. How many hordes can you survive?"} Zones give you money.` : inFlags() ? `Capture the flag${duo ? ` with ${MATE.name}` : ""}! Send soldiers to the red flag and bring it home to your own flag. Only soldiers can carry it. First to ${rules.goal} flags wins!` : inWaves() ? `Defend your base with ${MATE.name}! Buy troops here, and build walls, wire, mines and towers with the buttons on the map.` : duo ? `You and ${MATE.name} against ${foeName}. Your friend's troops have green rings. You share zones and points, but not money. First to ${WIN_POINTS} points wins!` : kind === "robot" && foeName ? `Nobody else is online right now. You're up against the robot ${foeName}. Take many zones! First to ${WIN_POINTS} points wins.` : kind === "robot" ? `${FOE.level.name} robot. Take many zones! First to ${WIN_POINTS} points wins. You already have four soldiers. Buy more!` : `You're up against ${foeName}, level ${foe.foeLevel}. Take many zones! First to ${WIN_POINTS} points wins. Hurry!`);
     }
 
     function finish(won, why = "", left = false) {
@@ -7812,10 +7882,13 @@
       $("shop").hidden = true;
       $("sound").hidden = $("quit").hidden = true;
       if (task || inWaves()) return finishMission(won, why, left, was, time);
-      const part = WIN_POINTS / rules.goal, [mine, theirs] = [player.score, enemy.score].map((n) => Math.floor(n * part + 0.001)), times = rules === WAR_RULES ? 3 : 1;
-      const xp = times * (won ? winXp(mine, theirs) : left || clock < LOSS_TIME ? 0 : lossXp(mine)), before = levelOf(save.xp);
+      const hordes = inZombies() ? hordesBeaten() : 0, best = hordes > save.hordes;
+      const part = WIN_POINTS / (rules.goal || Infinity), [mine, theirs] = [player.score, enemy.score].map((n) => Math.floor(n * part + 0.001)), times = rules === WAR_RULES ? 3 : 1;
+      const xp = inZombies() ? hordes * HORDE_XP + (won ? WIN_XP : left || clock < LOSS_TIME ? 0 : LOSS_XP) : times * (won ? winXp(mine, theirs) : left || clock < LOSS_TIME ? 0 : lossXp(mine)), before = shownLevel();
       if (xp) changeSave((s) => {
         s.xp += xp;
+        s.earned += hordes * HORDE_COINS;
+        s.hordes = Math.max(s.hordes, hordes);
         if (won) { s.wins += 1; s.earned += WIN_COINS; }
       });
       const beaten = won && xp && (was === "host" || was === "guest") && save.war.foe && [FOE, FOE2].some((boss) => boss.on && !boss.robot && nameKey(boss.clan || "") === nameKey(save.war.foe));
@@ -7832,15 +7905,17 @@
         flushStats();
         syncSave();
       }
-      const level = levelOf(save.xp), news = `${level > before ? `You reached level ${level}! ` : ""}${beaten ? `You beat someone from ${save.war.foe}: ${WAR_BONUS} extra war points! ` : ""}`;
-      result(won ? "You won!" : "You lost!", `${news}${why}The score was ${player.score} – ${enemy.score}. ${won ? `You got ${WIN_COINS} coins and ${xp} XP. ` : xp ? `You got ${xp} XP. ` : ""}The match took ${time} and you beat ${beatenBy(ME)} enemies.${newPrizes ? ` Missions gave you ${number(newPrizes)} coins!` : ""}`);
+      const level = shownLevel(), news = `${level > before ? `You reached level ${level}! ` : ""}${beaten ? `You beat someone from ${save.war.foe}: ${WAR_BONUS} extra war points! ` : ""}`;
+      const paid = hordes * HORDE_COINS + (won ? WIN_COINS : 0);
+      if (inZombies()) result(won ? "You won!" : "Your base fell!", `${news}${why}You survived ${hordes} ${hordes === 1 ? "horde" : "hordes"}. ${best ? "That's your new record! " : `Your record is ${save.hordes}. `}${paid ? `You got ${number(paid)} coins and ${xp} XP. ` : xp ? `You got ${xp} XP. ` : ""}The match took ${time} and you beat ${beatenBy(ME)} enemies.${newPrizes ? ` Missions gave you ${number(newPrizes)} coins!` : ""}`);
+      else result(won ? "You won!" : "You lost!", `${news}${why}The score was ${player.score} – ${enemy.score}. ${won ? `You got ${WIN_COINS} coins and ${xp} XP. ` : xp ? `You got ${xp} XP. ` : ""}The match took ${time} and you beat ${beatenBy(ME)} enemies.${newPrizes ? ` Missions gave you ${number(newPrizes)} coins!` : ""}`);
       newPrizes = 0;
     }
 
     // The end of a mission in the campaign, or of a match in waves without an end.
     const WAVE_COINS = 100, WAVE_XP = 10, AGAIN_COINS = 100;
     function finishMission(won, why, left, was, time) {
-      const waves = !inWaves() ? 0 : won ? wave.n : survived(), before = levelOf(save.xp), played = clock >= LOSS_TIME;
+      const waves = !inWaves() ? 0 : won ? wave.n : survived(), before = shownLevel(), played = clock >= LOSS_TIME;
       let xp = 0, paid = 0, got = 0, text;
       if (task) {
         const { number: at } = task, first = won && !starOf(at, 0), had = save.story[at] || 0;
@@ -7865,7 +7940,7 @@
         text = rules.week !== undefined ? (won ? `You beat the ${BUILDS[rules.bossId].name}! ${fresh ? `The skin "${SKINS[prize].name}" is yours. ` : ""}` : `${why}The ${BUILDS[rules.bossId].name} got away. Try again! `) : `${why}You survived ${waves} ${waves === 1 ? "wave" : "waves"}. ${best ? "That's your new record! " : `Your record is ${save.waves}. `}`;
       }
       if (xp) { count("match", 1); flushStats(); syncSave(); }
-      const level = levelOf(save.xp);
+      const level = shownLevel();
       result(won ? "You won!" : task ? "You lost!" : "Your base fell!", `${level > before ? `You reached level ${level}! ` : ""}${text}${paid ? `You got ${number(paid)} coins and ${xp} XP. ` : xp ? `You got ${xp} XP. ` : ""}It took ${time} and you beat ${beatenBy(ME)} enemies.${newPrizes ? ` Missions gave you ${number(newPrizes)} coins!` : ""}`);
       newPrizes = 0;
       if (!task) return;
@@ -8367,7 +8442,13 @@
         if (rules.zones && !troops(FOE).length) FOE.purse = robotShopping(FOE, FOE.purse);
         return;
       }
-      if (inFlags()) {
+      if (inZombies()) {
+        if (!baseOf(player)) return finish(false, "Your base was destroyed! ");
+        if (!baseOf(enemy) && !redGone) {
+          if ([FOE, FOE2].some((boss) => boss.on && !boss.robot)) return finish(true, "You kept your base the longest! ");
+          redFalls();
+        }
+      } else if (inFlags()) {
         if (Math.max(player.score, enemy.score) >= rules.goal) return finish(player.score > enemy.score);
       } else if (clock >= (rounds + 1) * POINT_TIME) {
         rounds += 1;
@@ -8389,7 +8470,7 @@
       if (!mode || !$("shop").hidden) return;
       if (mode === "robot") running = false;
       closeMenu();
-      $("leave-text").textContent = mode === "tutorial" ? "You can start the tutorial again whenever you want." : inWaves() && !task ? "You keep the coins for the waves you have survived." : task ? "You have to start this mission again." : "Then you lose the match.";
+      $("leave-text").textContent = mode === "tutorial" ? "You can start the tutorial again whenever you want." : inZombies() ? "You keep the coins for the hordes you have survived." : inWaves() && !task ? "You keep the coins for the waves you have survived." : task ? "You have to start this mission again." : "Then you lose the match.";
       screen("leave");
     });
     $("leave-no").addEventListener("click", () => {
@@ -8548,8 +8629,8 @@
     // Everyone who waits says so on the "lobby" topic. The one with the lowest id asks the other, and becomes the host.
     // Only players close to each other in level meet. The host runs the game and sends all of it 5 times a second. The guest sends its orders.
     const WAIT_TIME = 60, SILENCE = 15000, NEAR_LEVELS = 2, DARE_TIME = 30;
-    const myLevel = () => levelOf(save.xp);
-    const cleanLevel = (level) => (Number.isInteger(level) && level > 0 && level < 1000 ? level : 1);
+    const myLevel = () => levelOf(save.xp); // for finding somebody as good as you. Others see shownLevel.
+    const cleanLevel = (level) => (Number.isInteger(level) && level > 0 && level < 100000 ? level : 1);
     // The robot that steps in when nobody joins also plays about as well as you.
     const robotFor = (level) => (level < 3 ? "easy" : level < 7 ? "medium" : "hard");
     let net = null; // { client, id, name, state: "search" | "ask" | "play", foe, heard }
@@ -8578,7 +8659,7 @@
       const closed = !!(dare || invite);
       const me = (net = { id: randomId(), state: invite ? "ask" : "search", foe: invite?.id || null, own: invite?.own || own, game: invite ? invite.game : game, dare, client: null, heard: 0, until: Date.now() + (closed ? DARE_TIME : WAIT_TIME) * 1000 });
       $("search-title").textContent = dare ? `Waiting for ${dare}` : invite ? `Starting the match against ${invite.name}` : "Looking for an opponent";
-      $("search-text").textContent = dare ? "Your question has been sent." : invite ? "" : `You meet players close to level ${myLevel()}. If nobody joins within a minute, you play against a robot.`;
+      $("search-text").textContent = dare ? "Your question has been sent." : invite ? "" : `You meet players ${extraLevels() ? "who have played about as much as you" : `close to level ${myLevel()}`}. If nobody joins within a minute, you play against a robot.`;
       $("search-note").textContent = "";
       const tick = () => {
         if (net !== me) return;
@@ -8620,8 +8701,8 @@
         });
       } catch { $("search-note").textContent = closed ? "Couldn't reach the server." : "Couldn't reach other players. You'll play against a robot."; }
     }
-    const card = () => ({ ...(net?.own ? { own: net.own } : {}), name: username, skin: save.skin, tank: save.tank, items: save.items, up: save.upgrades, clan: save.clan.name, war: warFoe(), general: save.general, map: save.map, level: myLevel() }); // the rarest map wins, see mapBetween
-    const readCard = (m) => ({ tank: m.tank ? cleanTank(m.tank) : null, own: m.own ? cleanOwn(m.own) : null, name: NAME_PATTERN.test(m.name) ? m.name : "Someone", skin: Object.hasOwn(SKINS, m.skin) ? m.skin : "blue", items: cleanItems(m.items), up: cleanUpgrades(m.up), clan: NAME_PATTERN.test(m.clan) ? m.clan : "", war: NAME_PATTERN.test(m.war) ? m.war : "", general: cleanGeneral(m.general), map: mapFor(m.map, cleanItems(m.items)), level: cleanLevel(m.level) });
+    const card = () => ({ ...(net?.own ? { own: net.own } : {}), ...(isRich() ? { rich: true } : {}), name: username, skin: save.skin, tank: save.tank, items: save.items, up: save.upgrades, clan: save.clan.name, war: warFoe(), general: save.general, map: save.map, level: shownLevel() }); // the rarest map wins, see mapBetween
+    const readCard = (m) => ({ rich: m.rich === true, tank: m.tank ? cleanTank(m.tank) : null, own: m.own ? cleanOwn(m.own) : null, name: NAME_PATTERN.test(m.name) ? m.name : "Someone", skin: Object.hasOwn(SKINS, m.skin) ? m.skin : "blue", items: cleanItems(m.items), up: cleanUpgrades(m.up), clan: NAME_PATTERN.test(m.clan) ? m.clan : "", war: NAME_PATTERN.test(m.war) ? m.war : "", general: cleanGeneral(m.general), map: mapFor(m.map, cleanItems(m.items)), level: cleanLevel(m.level) });
     const askFoe = (me) => { if (me.state === "ask") send({ type: "ask", ...card() }); };
 
     const cleanGame = (id) => (Object.hasOwn(GAMES, id) ? id : null), gameNow = () => (GAMES[rules.kind] === rules ? rules.kind : null);
@@ -8677,6 +8758,7 @@
       if (!duo) return finish(true, `${boss.name} ${how}. `);
       me.guests.delete(id);
       boss.robot = true;
+      boss.purse = Math.min(boss.purse, START_MONEY);
       boss.level = LEVELS[robotFor(myLevel())];
       toast(`${boss.name} ${how}. A robot takes over!`);
     }
@@ -9014,7 +9096,7 @@
     function called(message) {
       const { type, id, back } = message;
       if (type === "playing?" || type === "playing!" || type === "stop") return heardDevice(message);
-      if (type === "who" && goodId(back)) return answer(back, { type: "here", name: username, level: myLevel(), busy: busyNow(), version: VERSION });
+      if (type === "who" && goodId(back)) return answer(back, { type: "here", name: username, level: shownLevel(), busy: busyNow(), version: VERSION });
       if (type === "cancel" && invite && id === invite.id) return showInvite(null);
       if (type !== "dare" || !goodId(id) || message.version !== VERSION) return;
       const from = readCard(message), no = (why) => line.client.publish(`${ARMY}to/${id}`, JSON.stringify({ from: line.id, type: "refuse", why }));
@@ -9615,7 +9697,7 @@
     const bitsOf = (n) => (n & 1) + ((n >> 1) & 1) + ((n >> 2) & 1);
     const TROPHIES = [
       { icon: "🏆", name: "Winner", text: "Win matches", steps: [10, 50, 200], n: () => save.wins },
-      { icon: "⭐", name: "Veteran", text: "Reach a high level", steps: [5, 15, 30], n: () => levelOf(save.xp) },
+      { icon: "⭐", name: "Veteran", text: "Reach a high level", steps: [5, 15, 30], n: () => shownLevel() },
       { icon: "🎯", name: "Sharpshooter", text: "Beat soldiers", steps: [100, 1000, 5000], n: () => save.nMan },
       { icon: "💥", name: "Tank buster", text: "Destroy vehicles", steps: [50, 500, 2000], n: () => save.nTank },
       { icon: "🚁", name: "Sky hunter", text: "Shoot down aircraft", steps: [20, 150, 600], n: () => save.nAir },
@@ -9647,7 +9729,7 @@
       if (!SKINS[save.skin].picture) [SKINS[save.skin].picture] = photos([[{ clothes: SKINS[save.skin], shapes: {} }, SKINS[save.skin].space ? "scout" : "heavy"]], 0.72);
       $("profile-face").src = SKINS[save.skin].picture;
       $("profile-name").textContent = username || "You";
-      $("profile-level").textContent = `Level ${levelOf(save.xp)}${save.clan.name ? ` · Clan ${save.clan.name}` : ""}`;
+      $("profile-level").textContent = `Level ${number(shownLevel())}${save.clan.name ? ` · Clan ${save.clan.name}` : ""}`;
       $("profile-stats").textContent = `${number(save.wins)} wins · ${number(save.nMan)} soldiers, ${number(save.nTank)} vehicles and ${number(save.nAir)} aircraft beaten · ${number(save.nZone)} zones taken`;
       const all = TROPHIES.reduce((sum, t) => sum + tierOf(t), 0);
       $("profile-count").textContent = `Trophies: ${all} of ${TROPHIES.length * 3}`;
@@ -9943,7 +10025,7 @@
       const mine = account, who = username, now = `${who}:${save.xp}:${save.wins}`;
       if (!mine || !save.top.on || now === topSent || !line?.client?.connected) return;
       topSent = now;
-      const entry = { name: who, xp: save.xp, wins: save.wins, time: Date.now(), pub: mine.record.pub };
+      const level = levelOf(save.xp), entry = { name: who, xp: save.xp + xpFor(level + extraLevels()) - xpFor(level), wins: save.wins, time: Date.now(), pub: mine.record.pub };
       entry.sign = await sign(mine, topText(entry));
       if (mine === account && save.top.on) line?.client?.publish(`${ARMY}top/${nameKey(who)}`, JSON.stringify(entry), { retain: true, qos: 1 });
     }
@@ -9981,7 +10063,7 @@
         list.replaceChildren(...best.map((e) => {
           const row = document.createElement("li"), name = document.createElement("b"), info = document.createElement("span");
           name.textContent = e.name;
-          info.textContent = `Level ${levelOf(Math.min(e.xp, 1e8))} · ${number(e.wins)} ${e.wins === 1 ? "win" : "wins"}`;
+          info.textContent = `Level ${number(levelOf(Math.min(e.xp, 1e8)))} · ${number(e.wins)} ${e.wins === 1 ? "win" : "wins"}`;
           if (username && nameKey(e.name) === nameKey(username)) row.className = "me";
           row.append(name, info);
           return row;
@@ -10066,7 +10148,7 @@
         }), g.stars, g.area ? [tenth(g.area.x), tenth(g.area.z)] : 0])),
         jobs: jobs.map((j) => [j.group.key, j.id, tenth(j.place.x), tenth(j.place.z), tenth(j.time), j.zone ? ZONES.indexOf(j.zone) : -1]),
         shots: newShots,
-        crates: crates.map((c) => [c.id, tenth(c.x), tenth(c.z), tenth(c.age)]), opened, wave: inWaves() ? [wave.n, tenth(wave.rest), wave.left] : 0, powers, flags: inFlags() ? flags.map((f) => [FLAG_STATES.indexOf(f.at), tenth(f.x), tenth(f.z), f.by ? f.by.group.key : 0, f.by ? f.by.n : 0]) : 0, train: inTrain() ? [ALL.indexOf(train.owner), ALL.indexOf(train.by), Math.round(train.part * 100), ...train.counts] : 0, quake: quakeAt ? tenth(quakeAt) : 0, storm: storm.on ? tenth(storm.until - clock) : 0,
+        crates: crates.map((c) => [c.id, tenth(c.x), tenth(c.z), tenth(c.age)]), opened, wave: inWaves() ? [wave.n, tenth(wave.rest), wave.left] : inZombies() ? [horde, 0, 0] : 0, powers, flags: inFlags() ? flags.map((f) => [FLAG_STATES.indexOf(f.at), tenth(f.x), tenth(f.z), f.by ? f.by.group.key : 0, f.by ? f.by.n : 0]) : 0, train: inTrain() ? [ALL.indexOf(train.owner), ALL.indexOf(train.by), Math.round(train.part * 100), ...train.counts] : 0, quake: quakeAt ? tenth(quakeAt) : 0, storm: storm.on ? tenth(storm.until - clock) : 0,
       };
     }
     function sendState() {
@@ -10166,6 +10248,13 @@
         else if (rest && !wave.rest) { sound("good"); toast(`Wave ${n} beaten! +${dollars(waveMoney(n))}`); }
         Object.assign(wave, { n, rest: rest / 10, left });
       }
+      if (inZombies() && Array.isArray(state.wave)) {
+        const n = num(state.wave[0]);
+        if (n > horde) { sound("bad"); toast(`Horde ${n} is coming!`); }
+        horde = n;
+        hordeTough();
+        if (n && !redGone && !baseOf(enemy)) redFalls();
+      }
       if (inFlags() && Array.isArray(state.flags)) flags.forEach((flag, i) => {
         const [at, x, z, key, n] = state.flags[seat < 2 ? i : 1 - i] || [];
         if (!FLAG_STATES[at]) return;
@@ -10199,7 +10288,7 @@
         scene.add(model);
         return [{ group, id, type: BUILDS[id], zone: ZONES[zone] || null, place: model.position, model, route: [], time: num(time) / 10 }];
       });
-      if (first) lookAt({ x: 0, z: player.z * 0.75 });
+      if (first) lookAt(startPlace());
       if (mode !== "guest") return;
       film(state);
       if (clock > 3 && !inWaves() && !troops(ME).length && ME.purse >= cheapest()) needTroops();
@@ -10287,7 +10376,7 @@
     let shopMoney = 0;
     function showShop() {
       shopMoney = ME.purse;
-      $("shop-money").textContent = dollars(ME.purse);
+      $("shop-money").textContent = shortDollars(ME.purse);
       $("shop-title").textContent = "Buy troops";
       $("shop-go").textContent = clock > 0 ? "Continue" : "Start the battle";
       $("shop-go").disabled = !troops(ME).length && !inWaves();
@@ -10359,11 +10448,12 @@
       if ($("goal").hidden === !!home) $("goal").hidden = !home;
       if (home) setText("goal", `Base ${Math.ceil((home.health / home.type.health) * 100)}%`);
       showFort();
-      setText("next", waving ? (wave.rest > 0 ? `Wave ${wave.n + 1} in ${Math.ceil(wave.rest)} s` : `Wave ${wave.n}${rules.last ? ` of ${rules.last}` : ""} · ${wave.left} left`) : mode === "tutorial" ? "Tutorial" : `+${dollars(nextMoney())} in ${Math.ceil((paydays + 1) * INCOME_TIME - clock)} s`);
+      setText("next", waving ? (wave.rest > 0 ? `Wave ${wave.n + 1} in ${Math.ceil(wave.rest)} s` : `Wave ${wave.n}${rules.last ? ` of ${rules.last}` : ""} · ${wave.left} left`) : mode === "tutorial" ? "Tutorial" : mode && inZombies() ? `Horde ${horde + 1} in ${Math.max(0, Math.ceil(HORDE_FIRST + horde * HORDE_TIME - clock))} s` : `+${dollars(nextMoney())} in ${Math.ceil((paydays + 1) * INCOME_TIME - clock)} s`);
       if (shopMoney !== ME.purse && !$("shop").hidden) showShop();
-      setText("money", dollars(ME.purse));
-      setText("mine", `${inFlags() ? "⚑ " : ""}${player.score}`);
-      setText("theirs", `${enemy.score}${inFlags() ? " ⚑" : ""}`);
+      setText("money", shortDollars(ME.purse));
+      const left = (team) => { const base = baseOf(team); return base ? `${Math.ceil((base.health / base.type.health) * 100)}%` : "0%"; };
+      setText("mine", mode && inZombies() ? left(player) : `${inFlags() ? "⚑ " : ""}${player.score}`);
+      setText("theirs", mode && inZombies() ? left(enemy) : `${enemy.score}${inFlags() ? " ⚑" : ""}`);
       showBuild();
       showMany();
       const talks = running && duo;
@@ -10629,16 +10719,18 @@
     addEventListener("blur", () => { shift = false; });
 
     // Your group under the finger, if any. You can also press a bit beside it: FINGER pixels on a touch screen, MOUSE with a mouse, and more on big things close up.
-    const FINGER = 46, MOUSE = 34;
+    // When you already have chosen troops, others don't take as much room, so that you can send yours to a place close to them.
+    const FINGER = 46, FINGER_NEXT = 30, MOUSE = 34;
     function groupAt(clientX, clientY, touch) {
       let best = null, bestD = 1;
+      const wide = !touch ? MOUSE : selected.size && !choosingMany() ? FINGER_NEXT : FINGER;
       for (const u of troops(ME).flatMap((g) => g.units)) {
         if (!u.model.visible) continue;
         const p = u.model.position.clone();
         p.y += 1;
         p.project(camera);
         const d = Math.hypot(((p.x + 1) / 2) * innerWidth - clientX, ((1 - p.y) / 2) * innerHeight - clientY)
-          / Math.max(touch ? FINGER : MOUSE, (u.type.size * 1.3 * innerHeight) / (2 * Math.tan((camera.fov * Math.PI) / 360) * camera.position.distanceTo(u.model.position)));
+          / Math.max(wide, (u.type.size * 1.3 * innerHeight) / (2 * Math.tan((camera.fov * Math.PI) / 360) * camera.position.distanceTo(u.model.position)));
         if (d < bestD) { bestD = d; best = u.group; }
       }
       return best;
@@ -10702,9 +10794,14 @@
     }
 
     let finger = null;
-    const fingers = new Set();
+    const fingers = new Map(); // where every finger is
+    let twist = null; // two fingers that turn: the last angle, and if they have turned enough to mean it
+    const angleOf = () => { const [a, b] = [...fingers.values()]; return Math.atan2(b.y - a.y, b.x - a.x); };
     renderer.domElement.addEventListener("pointerdown", (e) => {
-      fingers.add(e.pointerId);
+      if (e.isPrimary) fingers.clear(); // the first finger: a lost one can never be in the way
+      fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      controls.zoomToCursor = e.pointerType === "touch";
+      twist = fingers.size === 2 ? { angle: angleOf(), on: false } : null;
       // Two fingers or the right mouse button move the camera, they are never a press.
       finger = fingers.size === 1 && e.button === 0 ? { x: e.clientX, y: e.clientY } : null;
       // Hold on your artillery to place its square
@@ -10720,15 +10817,25 @@
     });
     addEventListener("pointermove", (e) => {
       if (shelling && e.pointerType === "mouse") { shellAt = groundAt(e.clientX, e.clientY); redraw(); }
-      if (finger && Math.hypot(e.clientX - finger.x, e.clientY - finger.y) > 9) finger = null;
+      if (finger && Math.hypot(e.clientX - finger.x, e.clientY - finger.y) > (e.pointerType === "mouse" ? 9 : 16)) finger = null;
+      const spot = fingers.get(e.pointerId);
+      if (!spot) return;
+      spot.x = e.clientX;
+      spot.y = e.clientY;
+      if (!twist || fingers.size !== 2) return;
+      const angle = angleOf(), turned = Math.atan2(Math.sin(angle - twist.angle), Math.cos(angle - twist.angle));
+      if (!twist.on && Math.abs(turned) < 0.3) return;
+      if (twist.on) { place(controls.getDistance(), controls.getPolarAngle(), controls.getAzimuthalAngle() + turned); redraw(); }
+      twist = { angle, on: true };
     });
     addEventListener("pointerup", (e) => {
       fingers.delete(e.pointerId);
+      twist = null;
       const tapped = finger;
       finger = null;
       if (tapped && e.target === renderer.domElement) press(tapped.x, tapped.y, e.pointerType !== "mouse");
     });
-    addEventListener("pointercancel", (e) => { fingers.delete(e.pointerId); finger = null; });
+    addEventListener("pointercancel", (e) => { fingers.delete(e.pointerId); finger = twist = null; });
 
     // ---------- Choosing a floor ----------
     const menu = $("floors");
@@ -10807,17 +10914,26 @@
       place(controls.getDistance(), controls.getPolarAngle(), controls.getAzimuthalAngle() + Math.PI / 4);
       redraw();
     });
-    $("home").addEventListener("click", home);
+    $("home").addEventListener("click", () => {
+      if (!touchy || !atHome || !mode) return home();
+      const units = chosen();
+      lookAt(units.length ? middle(units) : startPlace());
+    });
 
     function resize() {
       camera.aspect = innerWidth / innerHeight;
       camera.updateProjectionMatrix();
-      renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+      renderer.setPixelRatio(Math.min(devicePixelRatio, sharp));
       renderer.setSize(innerWidth, innerHeight);
       if (atHome) home();
       redraw();
     }
     addEventListener("resize", resize);
+    // Phones: the size is not always right at once after turning the phone, and the page can be left a bit too high up after writing something.
+    addEventListener("orientationchange", () => { for (const wait of [100, 400, 1000]) setTimeout(resize, wait); });
+    addEventListener("focusout", () => setTimeout(() => { if (!/^(INPUT|SELECT)$/.test(document.activeElement?.tagName)) scrollTo(0, 0); }, 60));
+    for (const type of ["gesturestart", "gesturechange"]) document.addEventListener(type, (e) => e.preventDefault()); // two fingers zoom the map, never the page
+    renderer.domElement.addEventListener("webglcontextrestored", () => { renderer.shadowMap.needsUpdate = true; redraw(); });
     wearing = save.skin;
     dress(ME, SKINS[wearing]);
     giveTank(ME, save.tank);
@@ -10828,7 +10944,7 @@
     start();
 
     // For testing from the browser console.
-    window.game = { get beams() { return beams; }, beamPower, get bonus() { return bonus; }, get rockets() { return rockets; }, superOnes, WAVE_RULES, BASE_THINGS, baseCoins, cleanThings, cleanBase, tapBase, readBase, postBase, get baseView() { return baseView; }, get baseShown() { return baseShown; }, set baseTool(id) { baseTool = id; showBase(); }, coins, get save() { return save; }, changeSave, ZOMBIE_RULES, undead, addZombie, get graves() { return graves; }, TANK_PARTS, TANK_COLORS, tankType, cleanTank, giveTank, randomTank, typeOf, makeModel, addInk, photos, SKINS, GIFT_UNTIL, get account() { return account; }, dress, buildPaths, OPEN, railPoints, wet, MADE_INFO, MAPS, MAP_NAMES, allMaps, mapBetween, showMaps, browsing, itemCost, useMap, loadMap, onRails, train, cars, TRAIN_RULES, GAMES, carAt, get cracks() { return cracks; }, shaking, set quakeNext(t) { quakeNext = t; }, get quakeAt() { return quakeAt; }, flags, FLAG_RULES, partSpot, lob, press, startShelling, crowds, get shots() { return shots; }, get shelling() { return shelling; }, DEAD_TREES, snapshot, held, camera, cleanOwn, useOwn, ownFits, get own() { return own; }, showSecret, get secretNext() { return secretNext; }, set secretNext(v) { secretNext = v; }, SECRETS, TROPHIES, tierOf, showProfile, showClan, readClans, playReplay, get best() { return bestMoment; }, WEEKLY, SKINS, BUILDS, showWeekly, GENERALS, usePower, get storm() { return storm; }, setStorm, get strikes() { return strikes; }, get story() { return story; }, nextStep, nextLine, showBrief, goals, cleanStory, talk, get crates() { return crates; }, addCrate, openCrate, say, cleanUpgrades, typeFor, placePart, partsOf, baseOf, startWave, sendAttackers, waveArmy, CAMPAIGN, showCampaign, startAlone, showUpgrades, showWaves, get rules() { return rules; }, get wave() { return wave; }, set nextCrate(t) { nextCrate = t; }, get task() { return task; }, cleanSave, joinSaves, coins, offersNow, addWon, otherDevice, checkDevices, isPlaying, changeSave, syncSave, lookUp, changeLock, guardAccount, makeAccount, openAccount, replaceAccount, accountKeys, isReplaced, goodRecord, get account() { return account; }, canSee, postOf, insideHouse, keepApart, layerOf, bulk, roomSpots, standing, weather, explosion, get puffs() { return puffs.length; }, camera, moveShots, heal, showShop, winXp, lossXp, robotFor, line: () => line, invite: () => invite, ammoOf, SUPPLY, ITEMS, showItems, screen, levelOf, loadMap, wet, MAPS, home, LEVELS, skinsOfTheDay, SKINS, RARITY, photos, showSkins, startMatch, finish, order, search, checkAccount, robotsBuy, ME, MATE, FOE, FOE2, BOSSES, bossesOn, groupsOf, hurt, hurtHouse, fallDown, giveStars, goToWreck, missionsNow, missionCount, missionDone, count, MISSIONS, yearMissions, yearCount, yearDone, payYear, showMissions, readTop, searchDuo, startDuo, joinDays, prizeCoins, get seat() { return seat; }, net: () => net, set topics([a, b]) { ACCOUNTS = a; ARMY = b; }, set hurry(s) { if (net) net.until = Date.now() + s * 1000; }, get save() { return save; }, think, updateZones, openHouses, fight, build, BUILDS, troops, findPath, controls, ZONES, player, enemy, alive, TYPES, HOUSES, ROCKS, OPEN, blocked, selected, goToGround, goToCover, goToFloor, addGroup, buy, closeShop, robotShopping, newGame, updateGame, redraw,
+    window.game = { get horde() { return horde; }, get redGone() { return redGone; }, get beams() { return beams; }, beamPower, get bonus() { return bonus; }, get rockets() { return rockets; }, superOnes, WAVE_RULES, BASE_THINGS, baseCoins, cleanThings, cleanBase, tapBase, readBase, postBase, get baseView() { return baseView; }, get baseShown() { return baseShown; }, set baseTool(id) { baseTool = id; showBase(); }, coins, get save() { return save; }, changeSave, ZOMBIE_RULES, undead, addZombie, get graves() { return graves; }, TANK_PARTS, TANK_COLORS, tankType, cleanTank, giveTank, randomTank, typeOf, makeModel, addInk, photos, SKINS, GIFT_UNTIL, get account() { return account; }, dress, buildPaths, OPEN, railPoints, wet, MADE_INFO, MAPS, MAP_NAMES, allMaps, mapBetween, showMaps, browsing, itemCost, useMap, loadMap, onRails, train, cars, TRAIN_RULES, GAMES, carAt, get cracks() { return cracks; }, shaking, set quakeNext(t) { quakeNext = t; }, get quakeAt() { return quakeAt; }, flags, FLAG_RULES, partSpot, lob, press, startShelling, crowds, get shots() { return shots; }, get shelling() { return shelling; }, DEAD_TREES, snapshot, held, camera, cleanOwn, useOwn, ownFits, get own() { return own; }, showSecret, get secretNext() { return secretNext; }, set secretNext(v) { secretNext = v; }, SECRETS, TROPHIES, tierOf, showProfile, showClan, readClans, playReplay, get best() { return bestMoment; }, WEEKLY, SKINS, BUILDS, showWeekly, GENERALS, usePower, get storm() { return storm; }, setStorm, get strikes() { return strikes; }, get story() { return story; }, nextStep, nextLine, showBrief, goals, cleanStory, talk, get crates() { return crates; }, addCrate, openCrate, say, cleanUpgrades, typeFor, placePart, partsOf, baseOf, startWave, sendAttackers, waveArmy, CAMPAIGN, showCampaign, startAlone, showUpgrades, showWaves, get rules() { return rules; }, get wave() { return wave; }, set nextCrate(t) { nextCrate = t; }, get task() { return task; }, cleanSave, joinSaves, coins, offersNow, addWon, otherDevice, checkDevices, isPlaying, changeSave, syncSave, lookUp, changeLock, guardAccount, makeAccount, openAccount, replaceAccount, accountKeys, isReplaced, goodRecord, get account() { return account; }, canSee, postOf, insideHouse, keepApart, layerOf, bulk, roomSpots, standing, weather, explosion, get puffs() { return puffs.length; }, camera, moveShots, heal, showShop, winXp, lossXp, robotFor, line: () => line, invite: () => invite, ammoOf, SUPPLY, ITEMS, showItems, screen, levelOf, loadMap, wet, MAPS, home, LEVELS, skinsOfTheDay, SKINS, RARITY, photos, showSkins, startMatch, finish, order, search, checkAccount, robotsBuy, ME, MATE, FOE, FOE2, BOSSES, bossesOn, groupsOf, hurt, hurtHouse, fallDown, giveStars, goToWreck, missionsNow, missionCount, missionDone, count, MISSIONS, yearMissions, yearCount, yearDone, payYear, showMissions, readTop, searchDuo, startDuo, joinDays, prizeCoins, get seat() { return seat; }, net: () => net, set topics([a, b]) { ACCOUNTS = a; ARMY = b; }, set hurry(s) { if (net) net.until = Date.now() + s * 1000; }, get save() { return save; }, think, updateZones, openHouses, fight, build, BUILDS, troops, findPath, controls, ZONES, player, enemy, alive, TYPES, HOUSES, ROCKS, OPEN, blocked, selected, goToGround, goToCover, goToFloor, addGroup, buy, closeShop, robotShopping, newGame, updateGame, redraw,
       get state() { return { mode, running, clock, paydays, money: ME.purse, enemyPurse: FOE.purse, jobs, duo, seat, foeName }; }, set running(value) { running = value; }, set money(value) { ME.purse = value; } };
   </script>
 </body>
