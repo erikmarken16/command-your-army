@@ -76,6 +76,9 @@
     #base-mine[hidden] { display: none; }
     #base-things img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; }
     #card #base-things button:disabled { opacity: 0.45; }
+    #card #base-things button { align-content: start; }
+    #base-things small + small { margin-top: 3px; opacity: 0.8; }
+    @media (max-width: 560px) { #base-things { grid-template-columns: repeat(3, 1fr); } }
     #tank-look { justify-self: center; width: 100%; max-width: 400px; aspect-ratio: 3 / 2; object-fit: contain; border-radius: 14px; background: #8d957f; }
     #tank-bars { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 4px 10px; text-align: left; }
     #tank-bars s { height: 10px; border-radius: 5px; background: #1d2b1f; overflow: hidden; }
@@ -520,7 +523,7 @@
           <li>In 2 vs 2 you can tap <b>Say …</b> to send a quick message to your friend. A robot friend listens too!</li>
           <li>A plane drops a <b>crate</b> in the middle of the map every minute. The first soldier or vehicle there gets money or free troops.</li>
           <li><b>Defend your base</b>: tap Wall, Wire, Mine or Tower, and then almost anywhere on the ground, but not on trees. Build as much as you can pay for. Wire slows soldiers down, and mines blow up. Your own troops can walk through your walls. Everything gets repaired after each wave.</li>
-          <li><b>My super base</b> in the menu: buy things for coins, put them where you want and let friends visit. In "Defend your base" it stands on the map: up to 12 walls, 2 cannon towers and 2 air towers help you fight. It changes nothing in other matches.</li>
+          <li><b>My super base</b> in the menu: buy things for coins, put them where you want and let friends visit. In "Defend your base" it stands on the map and everything in it helps you fight. Every thing says what it does. It changes nothing in other matches.</li>
           <li><b>Build a tank</b> in the menu: choose turret, gun, wheels, color and name. Then you can buy it in your matches. Better parts make it cost more.</li>
           <li>You can build walls, wire, mines and towers in normal matches too. Tap <b>Build</b> on the map.</li>
           <li><b>Planes</b> are so fast that most shots miss them. Buy something that is made for aircraft, like Sky hunters, an Anti-air tank or a Fighter jet, or build an <b>Air tower</b>. Those can't shoot at the ground.</li>
@@ -624,7 +627,7 @@
           <button id="base-bigger" type="button"></button>
           <div id="base-things" class="tools"></div>
           <button id="base-open" type="button"></button>
-          <small>You defend this base in "Defend your base". Up to 12 walls, 2 cannon towers and 2 air towers help you fight there. The rest is for show.</small>
+          <small>You defend this base in "Defend your base", and everything in it helps you there. What is destroyed is back in the next match.</small>
           <small>If friends can visit, everyone who knows your username can look at your base.</small>
         </div>
         <button id="base-home" type="button">Back to my base</button>
@@ -714,7 +717,7 @@
 
   <script type="module">
     // Increase this number on every upload.
-    const VERSION = 23;
+    const VERSION = 24;
     const $ = (id) => document.getElementById(id);
     const number = (n) => n.toLocaleString("en-US"), dollars = (n) => `$${number(n)}`;
     $("version").textContent = `Version ${VERSION}`;
@@ -1718,7 +1721,7 @@
         mini: { name: "Minigun", info: "Best against soldiers, can hit aircraft", range: 25, price: 240, weapon: { shot: "bullet", damage: 17, reload: 0.25, ammo: 130, splash: 0, vs: { man: 1, tank: 0.25, air: 0.6, base: 0.2, sea: 0.4 } } },
         rockets: { name: "Rockets", info: "Good against tanks and aircraft", range: 30, price: 380, weapon: { shot: "rocket", damage: 72, reload: 1.6, ammo: 24, splash: 15, vs: { man: 0.5, tank: 1, air: 0.8, base: 0.8, sea: 0.9 } } },
         fire: { name: "Flames", info: "Super strong, but only up close", range: 15, price: 260, weapon: { shot: "flame", damage: 38, reload: 0.3, ammo: 100, splash: 0, vs: { man: 1, tank: 0.6, air: 0.1, base: 1, sea: 0.4 } } },
-        laser: { name: "Laser", info: "Good against everything, but expensive", range: 30, price: 520, weapon: { shot: "laser", damage: 40, reload: 0.8, ammo: 45, splash: 0, vs: { man: 1, tank: 1, air: 1, base: 1, sea: 1 } } },
+        laser: { name: "Laser", info: "Burns one enemy, stronger every second", range: 30, price: 520, weapon: { shot: "laser", beam: true, damage: 40, reload: 0.8, ammo: 45, splash: 0, vs: { man: 1, tank: 1, air: 1, base: 1, sea: 1 } } },
       },
       wheels: {
         tracks: { name: "Tracks", info: "Just right", health: 120, speed: 6, price: 70 },
@@ -1767,7 +1770,7 @@
     more("flametank", "tank", "Flame tank", "Burns everything that comes too close.", [540, 3, 1], [820, 5.2, 1.9, 16], ["flame", 42, 0.3, 100, 0], [1, 0.6, 0.1, 1, 0.4]);
     more("arty", "tank", "Artillery", "Place a square anywhere on the map, and it shells the square.", [630, 2, 1], [400, 3.2, 2, 55], ["shell", 180, 3.6, 14, 60], [1, 1, 0, 1.2, 0.8], { lobs: true });
     more("rockets", "tank", "Rocket truck", "Fires lots of rockets. Breaks easily.", [720, 2, 1], [340, 6, 2, 44], ["rocket", 80, 0.9, 26, 30], [0.8, 0.9, 0.3, 1, 0.9]);
-    more("laser", "tank", "Laser tank", "A secret weapon. Good against everything.", [1080, 4, 1], [850, 4.5, 2.1, 34], ["laser", 60, 0.8, 45, 0], [1, 1, 1, 1, 1]);
+    more("laser", "tank", "Laser tank", "Its beam burns one enemy until it is gone, and gets stronger every second.", [1080, 4, 1], [850, 4.5, 2.1, 34], ["laser", 60, 0.8, 45, 0], [1, 1, 1, 1, 1]);
     more("mega", "tank", "Mega tank", "The biggest tank in the game. Super slow.", [1620, 6, 1], [2200, 2.8, 2.9, 33], ["shell", 165, 2, 30, 60], [1, 1, 0.3, 1, 1]);
     more("drone", "air", "Drones", "Three small and quick drones.", [270, 1, 3], [75, 12, 1.1, 18], ["bullet", 9, 0.35, 90, 0], [1, 0.25, 0.6, 0.25, 0.3], { scale: 1 });
     more("jet", "air", "Jump jet", "Fast, and it can stand still in the air.", [720, 3, 1], [380, 16, 2.4, 30], ["rocket", 75, 1.4, 22, 10], [0.6, 0.9, 1, 0.8, 0.9], { scale: 1 });
@@ -1779,7 +1782,7 @@
     more("flakman", "man", "Flak gunners", "Two soldiers with a flak gun. Only shoot at aircraft.", [270, 1, 2], [110, 4.4, 0.8, 36], ["bullet", 20, 0.22, 110, 0], [0, 0, 1.2, 0, 0]);
     more("engineer", "man", "Engineers", "Two soldiers. They fix vehicles close to them.", [270, 1, 2], [100, 5, 0.8, 18], ["bullet", 10, 0.9, 30, 0], [1, 0.1, 0.2, 0.1, 0.1], { heals: { kind: "tank", speed: 14 } });
     more("ninja", "man", "Ninjas", "Three super fast soldiers. Deadly up close.", [360, 1, 3], [120, 8.5, 0.8, 11], ["bullet", 55, 0.6, 60, 0], [1, 0.15, 0.1, 0.2, 0.1]);
-    more("lasermen", "man", "Laser troopers", "Two soldiers with laser guns. Good against everything.", [450, 1, 2], [120, 5, 0.8, 30], ["laser", 45, 1, 24, 0], [1, 0.9, 0.8, 0.6, 0.8]);
+    more("lasermen", "man", "Laser troopers", "Two soldiers with laser beams. The longer they hit the same enemy, the more it hurts.", [450, 1, 2], [120, 5, 0.8, 30], ["laser", 45, 1, 24, 0], [1, 0.9, 0.8, 0.6, 0.8]);
     more("jugger", "man", "Heavy trooper", "One huge soldier with a huge gun.", [450, 3, 1], [800, 3.4, 1.1, 26], ["bullet", 26, 0.18, 160, 0], [1, 0.25, 0.4, 0.3, 0.2], { scale: 1.5 });
     more("ambulance", "tank", "Ambulance", "Heals soldiers close to it, faster than medics.", [270, 1, 1], [350, 8, 1.7, 10], ["bullet", 0, 1, 0, 0], [0, 0, 0, 0, 0], { heals: { kind: "man", speed: 12 }, weapon: UNARMED });
     more("buggy", "tank", "Rocket buggy", "Drives up, fires rockets and drives away.", [360, 1, 1], [240, 10.5, 1.5, 26], ["rocket", 70, 1.8, 16, 10], [0.4, 1, 0.4, 0.8, 0.7]);
@@ -1832,8 +1835,10 @@
     BUILDS.boss = { name: "THE GIANT", price: 6000, points: 0, count: 1, kind: "tank", health: 12000, speed: 1.7, size: 5, range: 38, crusher: true, chief: true,
       weapon: { shot: "shell", damage: 170, reload: 1, splash: 80, vs: { man: 0.9, tank: 1, air: 0.6, base: 0.8, sea: 1 } } };
     // The bosses of the week, see WEEKLY
+    // beam = holds on to one enemy, see holdBeam
+    for (const id of ["laser", "lasermen"]) TYPES[id].weapon.beam = true;
     BUILDS.spider = { name: "Robot spider", price: 6000, points: 0, count: 1, kind: "tank", health: 5600, speed: 2.6, size: 5, range: 34, crusher: true, climbs: true, chief: true,
-      weapon: { shot: "laser", damage: 95, reload: 0.55, vs: { man: 0.7, tank: 1, air: 0.7, base: 0.7, sea: 1 } } };
+      weapon: { shot: "laser", beam: true, damage: 95, reload: 0.55, vs: { man: 0.7, tank: 1, air: 0.7, base: 0.7, sea: 1 } } };
     BUILDS.airship = { name: "Sky ship", price: 6000, points: 0, count: 1, kind: "air", health: 6500, speed: 2.4, size: 5, range: 24, scale: 1, chief: true,
       weapon: { shot: "shell", damage: 170, reload: 0.9, splash: 80, vs: { man: 0.9, tank: 1, air: 0.4, base: 0.8, sea: 1 } } };
     BUILDS.kraken = { name: "Kraken", price: 6000, points: 0, count: 1, kind: "sea", health: 3500, speed: 3.6, size: 4, range: 52, chief: true,
@@ -1848,17 +1853,19 @@
     BUILDS.radar = goalBuilding("Radar", 500, 900, 2);
     BUILDS.camp = goalBuilding("Camp", 500, 1100, 3);
     BUILDS.factory = goalBuilding("Factory", 1200, 2600, 4.2);
-    const BASE_THINGS = {
-      road: ["Road", 50], tree: ["Tree", 80], wall: ["Wall", 100], lamp: ["Lamp", 120], boxes: ["Boxes", 150], flag: ["Flag", 200], tent: ["Tent", 300], pond: ["Pond", 400],
-      tank: ["Your tank", 500], barracks: ["Barracks", 700], garage: ["Garage", 900], tower: ["Cannon tower", 1000], airtower: ["Air tower", 1000], fountain: ["Fountain", 1200], radar: ["Radar", 1500],
-      helipad: ["Helipad", 2000], factory: ["Factory", 2500], jet: ["Jet", 3000], vault: ["Gold vault", 4000], statue: ["Gold statue", 6000], rocket: ["Space rocket", 10000],
+    const BASE_THINGS = { // name, price in coins, and what it does in "Defend your base"
+      road: ["Road", 50, "Your troops move faster on it"], tree: ["Tree", 80, "Soldiers beside it are harder to hurt"], wall: ["Wall", 100, "Stops the enemy"], lamp: ["Lamp", 120, "Towers hit 2% harder"],
+      boxes: ["Boxes", 150, "Gives ammo"], flag: ["Flag", 200, "Troops hit 1% harder"], tent: ["Tent", 300, "Heals soldiers"], pond: ["Pond", 400, "Heals soldiers slowly"],
+      tank: ["Your tank", 500, "Fights for you"], barracks: ["Barracks", 700, "Free soldiers every wave"], garage: ["Garage", 900, "Repairs vehicles"], tower: ["Cannon tower", 1000, "Shoots at everything"],
+      airtower: ["Air tower", 1000, "Shoots down aircraft"], fountain: ["Fountain", 1200, "Heals soldiers fast"], radar: ["Radar", 1500, "Towers reach 10% further"], helipad: ["Helipad", 2000, "A free helicopter every 3rd wave"],
+      factory: ["Factory", 2500, "A free tank every 2nd wave"], jet: ["Jet", 3000, "Fights for you"], vault: ["Gold vault", 4000, "$250 more every wave"], statue: ["Gold statue", 6000, "Troops hit 5% harder"], rocket: ["Space rocket", 10000, "Hits the enemy in every wave"],
     };
     // Your super base in "Defend your base". The number after the name is how it is turned, or for roads and walls which sides have a neighbor.
-    // calm = nobody aims at it, so a big base is not a better shield than a small one. But stray shots and giants can destroy it.
-    const DEFENSE = { wall: 12, tower: 2, airtower: 2 }; // the most that help you to fight, so that it stays fair
+    // calm = nobody aims at it. Everything else is attacked, like towers. What is destroyed is back in the next match.
+    const BASE_WORK = { boxes: { supply: true }, tent: { heals: { kind: "man", speed: 8 } }, pond: { heals: { kind: "man", speed: 4 } }, fountain: { heals: { kind: "man", speed: 16 } }, garage: { heals: { kind: "tank", speed: 28 } } };
     for (const [id, [name, price]] of Object.entries(BASE_THINGS)) for (let k = 0; k < (id === "road" || id === "wall" ? 16 : 4); k++) {
       const small = ["tree", "lamp", "flag"].includes(id), wall = id === "wall";
-      BUILDS[`s_${id}${k}`] = { name, price: 50, points: 0, count: 1, kind: "base", health: wall ? 700 : Math.min(1500, 250 + price * 0.4), speed: 0, size: wall ? 1.9 : small ? 0.8 : 2.1, range: 1, part: true, wall, quiet: id === "road", calm: !wall, weapon: UNARMED };
+      BUILDS[`s_${id}${k}`] = { name, price: 50, points: 0, count: 1, kind: "base", health: wall ? 700 : Math.min(1500, 250 + price * 0.4), speed: 0, size: wall ? 1.9 : small ? 0.8 : 2.1, range: 1, part: true, wall, quiet: id === "road", calm: small || id === "pond", weapon: UNARMED, ...BASE_WORK[id] };
     }
     // flak = made for aircraft: hits nothing else, but hits planes well. Everybody else mostly misses planes.
     for (const type of [...Object.values(TYPES), ...Object.values(BUILDS)]) { const { man, tank, air, sea } = type.weapon.vs; type.flak = air > 0 && !man && !tank && !sea; }
@@ -3973,6 +3980,7 @@
         if (s.type.climbs) p.y = 0;
         const dx = next.x - p.x, dy = next.y - p.y, dz = next.z - p.z, d = Math.hypot(dx, dy, dz);
         let speed = next.climb ? 3.2 : next.jump ? JUMP_SPEED : s.type.speed * gift(s.group.boss, "fast", s.type.kind) * (inFlags() && flags.some((f) => f.by === s) ? FLAG_SLOW : 1) * (s.slow > clock ? 0.3 : 1) * (s.type.kind === "tank" ? mud * (shaking() ? 0.4 : 1) : 1);
+        if (bonus.roads.size && s.team === player && s.type.kind !== "air" && bonus.roads.has(bonus.cell(s.model.position.x, s.model.position.z))) speed *= 1.4;
         if (heavy) speed *= drive(s, dx, dz, s.route.length === 1 ? Math.hypot(dx, dz) : Infinity, left);
         if (next.climb) s.model.rotation.y = Math.PI; // face the wall
         else if (Math.hypot(dx, dz) > 0.05) {
@@ -4296,18 +4304,81 @@
     const worth = (type) => (type.worth || type.price) / (type.health * type.count);
     const power = (type, kind) => (type.weapon.damage * type.weapon.vs[kind]) / type.weapon.reload;
 
+    // Where a shot starts and where it goes
+    function gunOf(s, a) {
+      const big = s.type.crusher, reach = big ? 8.6 : s.type.weapon.shot === "bomb" ? 0 : { man: 1.2, tank: 2.8, air: 1.8, base: 1.6, sea: 2.6 }[s.type.kind];
+      return new THREE.Vector3(a.x + Math.sin(s.aim) * reach, a.y + (big ? 4.8 : { air: -0.6, base: 4.8 }[s.type.kind] ?? 1.5), a.z + Math.cos(s.aim) * reach);
+    }
+    const chestOf = (b) => new THREE.Vector3(b.x, b.y + (b.kind === "air" ? 0 : 1.3), b.z);
+
+    // Laser beams stay on the same enemy, or house, until it is gone. Every second they hurt BEAM_GROWS more. With a new enemy they start over.
+    // A beam always hits, but hurts less when a normal shot would often miss. It only takes ammo when it starts.
+    const BEAM_GROWS = 0.1, laserShape = new THREE.BoxGeometry(1, 1, 1);
+    const beamPaints = ["#6ff0ff", "#b46bff"].map((color) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.5, depthWrite: false })), beamCore = new THREE.MeshBasicMaterial({ color: "#ffffff" });
+    let beams = [];
+    const beamPower = (beam) => 1 + BEAM_GROWS * (clock - beam.since);
+    function holdBeam(s, foe, house, post, chance) {
+      const { weapon } = s.type, target = foe || house;
+      if (s.beam?.target !== target) {
+        dropBeam(s.beam);
+        const mesh = new THREE.Group(), glow = new THREE.Mesh(laserShape, beamPaints[s.group.boss.clothes.space ? 1 : 0]), core = new THREE.Mesh(laserShape, beamCore);
+        glow.scale.set(0.36, 0.36, 1);
+        core.scale.set(0.13, 0.13, 1);
+        mesh.add(glow, core);
+        scene.add(mesh);
+        s.beam = { s, target, foe, house, mesh, since: clock, look: 0 };
+        beams.push(s.beam);
+        showBeam(s.beam);
+      }
+      s.reload = weapon.reload;
+      s.beam.until = clock + weapon.reload * (watching() ? 2.5 : 1.5); // the next hit keeps it alive
+      if (watching()) return; // the host decides who gets hurt
+      const damage = weapon.damage * hitPower(s.group) * beamPower(s.beam) * chance;
+      if (post.house) hurtHouse(post.house, damage * weapon.vs.base, s.group);
+      if (foe) hurt(foe, damage * weapon.vs[foe.type.kind], s.group);
+    }
+    function dropBeam(beam) {
+      if (!beam) return;
+      scene.remove(beam.mesh);
+      beam.s.beam = null;
+      beam.done = true;
+    }
+    const canHold = ({ s, foe, house }) => (house ? !house.down && canHitHouse(s, postOf(s), house) : foe.health > 0 && canSee(postOf(s), postOf(foe)));
+    function showBeam(beam) {
+      const { s, foe, house, mesh } = beam, a = postOf(s), b = house ? wallOf(house, a) : postOf(foe), wide = Math.min(2.4, 0.8 + beamPower(beam) * 0.2);
+      s.aim = Math.atan2(b.x - a.x, b.z - a.z);
+      s.aimedAt = clock;
+      const from = gunOf(s, a), to = chestOf(b);
+      mesh.position.lerpVectors(from, to, 0.5);
+      mesh.lookAt(to);
+      mesh.scale.set(wide, wide, from.distanceTo(to));
+      return to;
+    }
+    function moveBeams(dt) {
+      for (const beam of beams) {
+        const { s, foe, house } = beam;
+        if (!mode || s.health <= 0 || (house ? house.down : foe.health <= 0) || clock > beam.until || isFrozen(s) || s.place.type === "ladder") { dropBeam(beam); continue; }
+        if (!watching() && clock > beam.look) { // something in between, or too far away?
+          beam.look = clock + 0.2;
+          if (!canHold(beam)) { dropBeam(beam); continue; }
+        }
+        const to = showBeam(beam);
+        if (running && Math.random() < dt * 9) puff(to.x + Math.random() - 0.5, to.y + Math.random() - 0.5, to.z + Math.random() - 0.5, 0.6, "#6ff0ff", 0.25);
+      }
+      beams = beams.filter((beam) => !beam.done);
+    }
+
     // Shoots at a foe, or at a house.
     function shoot(s, foe, sure, house = null) {
       const { weapon } = s.type, a = postOf(s), b = house ? wallOf(house, a) : postOf(foe), look = lookOf(s);
-      const hit = house ? false : sure ?? Math.random() < hitChance(s.team, a, b) * (s.moving ? (s.type.kind === "man" ? 0.5 : 0.8) : 1);
+      const hit = house ? false : weapon.beam || (sure ?? Math.random() < hitChance(s.team, a, b) * (s.moving ? (s.type.kind === "man" ? 0.5 : 0.8) : 1));
       if (mode && mode !== "tutorial" && !watching()) shotNow([`${s.group.key}:${s.n}`, house ? `h${HOUSES.indexOf(house)}` : `${foe.group.key}:${foe.n}`, hit ? 1 : 0]);
       sound(weapon.shot, a);
       s.aim = Math.atan2(b.x - a.x, b.z - a.z);
       s.shotAt = s.aimedAt = clock;
       if (!s.moving && !s.turret && s.type.kind !== "man") s.model.rotation.y = s.aim;
-      const big = s.type.crusher, reach = big ? 8.6 : weapon.shot === "bomb" ? 0 : { man: 1.2, tank: 2.8, air: 1.8, base: 1.6, sea: 2.6 }[s.type.kind];
-      const from = new THREE.Vector3(a.x + Math.sin(s.aim) * reach, a.y + (big ? 4.8 : { air: -0.6, base: 4.8 }[s.type.kind] ?? 1.5), a.z + Math.cos(s.aim) * reach);
-      const to = new THREE.Vector3(b.x, b.y + (b.kind === "air" ? 0 : 1.3), b.z);
+      if (weapon.beam) return holdBeam(s, foe, house, b, sure || house ? 1 : hitChance(s.team, a, b) * (s.moving ? (s.type.kind === "man" ? 0.5 : 0.8) : 1));
+      const from = gunOf(s, a), to = chestOf(b);
       if (!hit) to.add(house ? new THREE.Vector3(0, Math.random() * 3 - 1.5, 0) : new THREE.Vector3(Math.random() - 0.5, Math.random() * 0.4 - 0.5, Math.random() - 0.5).multiplyScalar((foe?.type.size || 1) * 3));
       const mesh = new THREE.Mesh(look.shape, look.paint);
       mesh.position.copy(from);
@@ -4396,8 +4467,9 @@
 
     function fight(s, dt, foes) {
       s.reload -= dt;
-      if (s.reload > 0 || s.ammo < 1 || s.place.type === "ladder" || isFrozen(s) || s.route[0]?.jump) return; // no hands free on the ladder
+      if (s.reload > 0 || (s.ammo < 1 && !s.beam) || s.place.type === "ladder" || isFrozen(s) || s.route[0]?.jump) return; // no hands free on the ladder
       const me = postOf(s), { prey, area } = s.group;
+      const load = (target) => { if (s.beam?.target === target) return true; if (s.ammo < 1) return false; s.ammo -= 1; return true; }; // a beam that goes on is free
       const turning = (x, z) => { if (aimAt(s, x, z)) return false; s.reload = 0.05; return true; }; // the gun has to point the right way first
       if (area && !s.route.length) { // the artillery shells its square, no matter how far away it is
         if (turning(area.x, area.z)) return;
@@ -4405,17 +4477,17 @@
         return lob(s, { x: area.x + (Math.random() * 2 - 1) * AREA, z: area.z + (Math.random() * 2 - 1) * AREA });
       }
       if (prey && !prey.down && canHitHouse(s, me, prey)) {
-        if (turning(prey.x, prey.z)) return;
-        s.ammo -= 1;
+        if (turning(prey.x, prey.z) || !load(prey)) return;
         return shoot(s, null, false, prey);
       }
       if (s.breaks?.health > 0 && s.breakUntil > clock && s.type.weapon.vs.base && s.route.length) {
-        s.ammo -= 1;
+        if (!load(s.breaks)) return;
         return shoot(s, s.breaks, true);
       }
       let foe = null, best = 0;
       const most = rangeOf(me);
-      for (const f of foes) {
+      if (s.beam?.foe && canHold(s.beam)) foe = s.beam.foe; // holds on until it is gone
+      else for (const f of foes) {
         const { post } = f;
         if (f.health <= 0 || f.type.quiet || f.type.calm || Math.abs(post.x - me.x) > most || Math.abs(post.z - me.z) > most) continue;
         const far = gap(me, post);
@@ -4428,8 +4500,7 @@
         if (real > best) { best = real; foe = f; }
       }
       if (foe) {
-        if (turning(foe.model.position.x, foe.model.position.z)) return;
-        s.ammo -= 1;
+        if (turning(foe.model.position.x, foe.model.position.z) || !load(foe)) return;
         shoot(s, foe);
       } else {
         s.reload = 0.15 + Math.min(0.3, foes.length / 1500); // in a huge battle they look around a bit less often
@@ -4493,6 +4564,7 @@
     function hurt(u, damage, by = null) {
       if (u.health <= 0) return;
       damage *= (1 - STAR_TOUGH * u.group.stars) / gift(u.group.boss, "tough", u.type.kind);
+      if (bonus.trees.size && u.team === player && u.type.kind === "man" && bonus.trees.has(bonus.cell(u.model.position.x, u.model.position.z))) damage *= 0.7; // the trees hide them
       if (story && u.group === story.vip) damage *= 0.2; // the one you protect can take more
       if (by) by.fame += (Math.min(damage, u.health) * worth(u.type)) / (by.type.worth || by.type.price);
       u.health -= damage;
@@ -4518,6 +4590,7 @@
     }
 
     function moveShots(dt) {
+      moveBeams(dt);
       for (const shot of shots) {
         if (shot.high) { flyShell(shot, dt); continue; }
         if (shot.foe?.type?.plane && shot.foe.health > 0) { shot.to.copy(shot.foe.model.position); shot.mesh.lookAt(shot.to); } // follows the plane
@@ -5531,6 +5604,9 @@
       }
     }
 
+    // From the super base, see baseBonus and flyRockets
+    const NO_BONUS = { troops: 1, towers: 1, roads: new Set(), trees: new Set(), cell: () => "", until: Infinity };
+    let bonus = NO_BONUS, rockets = [];
     // n = which wave, rest = seconds until the next one starts, left = groups left, queue = those who have not come yet
     let wave = { n: 0, rest: 0, left: 0, since: 0, next: 0, queue: [] };
     // From which wave a troop can come
@@ -5558,6 +5634,7 @@
       wave.since = wave.next = clock;
       FOE.tough = rules.last && isBossWave(wave.n) ? rules.boss : 1 + Math.max(0, wave.n - 8) * 0.06;
       wave.queue.push(...waveArmy(wave.n));
+      if (rules === WAVE_RULES) baseHelps(wave.n);
       sound("bad");
       toast(isBossWave(wave.n) ? chiefComes() : `Wave ${wave.n} is coming!`);
     }
@@ -5581,6 +5658,8 @@
       robotsBuy();
     }
     function updateWaves(dt) {
+      if (clock >= bonus.until) baseBonus();
+      if (rockets.length) flyRockets();
       if (wave.rest > 0) {
         wave.rest -= dt;
         if (wave.rest <= 0) startWave();
@@ -5650,7 +5729,7 @@
     const RAIN_MONEY = 1200, ICE_SIZE = 15, ICE_TIME = 7, JUMP_HIGH = 24, JUMP_SPEED = 6.5;
     const giftOf = (boss) => (generalsOn() && (boss.team === player || !(inWaves() || story)) && GENERALS[boss.general]) || {};
     const gift = (boss, what, kind) => giftOf(boss)[what]?.[kind] || 1;
-    const hitPower = (by) => (1 + STAR_POWER * (by.stars || 0)) * gift(by.boss, "hit", by.type.kind);
+    const hitPower = (by) => (1 + STAR_POWER * (by.stars || 0)) * gift(by.boss, "hit", by.type.kind) * (by.team !== player ? 1 : by.type.speed ? bonus.troops : bonus.towers);
     const STRIKE_WAIT = 1.8, STRIKE_BOMBS = 7, STRIKE_STEP = 3.2, STRIKE_SIZE = 5;
     let strikes = [], powers = [], powerNumber = 0, aiming = false; // powers = the last ones used, for online guests: [number, seat, what, x, z]
     const generalsOn = () => !!mode && mode !== "tutorial" && mode !== "replay";
@@ -6447,6 +6526,8 @@
 
     function clearShots() {
       [...shots, ...puffs].forEach((o) => scene.remove(o.mesh));
+      beams.forEach(dropBeam);
+      beams = [];
       shots = [];
       puffs = [];
       fallen = [];
@@ -6492,6 +6573,8 @@
       clearTeam(enemy);
       clearTeam(undead);
       graves = [];
+      bonus = NO_BONUS;
+      rockets = [];
       horde = nextWay = 0;
       HOUSES.forEach((h) => { h.gate = 0; });
       repairHouses();
@@ -6678,7 +6761,17 @@
     const lastName = username; // you are only logged in when the key has been found too, see start()
     username = "";
     let save = loadSave("");
-    const coins = () => save.earned + prizeCoins(save) + campaignCoins(save.campaign) + storyCoins(save.story) - upgradeCoins(save.upgrades) - baseCoins(save.bought) - save.spent - save.owned.reduce((sum, id) => sum + save.paid[id], 0) - save.items.reduce((sum, id) => sum + itemCost(save, id), 0);
+    // A present for a few accounts. It is not written into the save, so it can never be paid twice.
+    const PRESENT = { who: [5673911439015873, 6625767954527713], coins: 1e9 };
+    function nameNumber(name) {
+      let a = 0xdeadbeef, b = 0x41c6ce57;
+      for (const c of nameKey(name)) { const n = c.codePointAt(0); a = Math.imul(a ^ n, 2654435761); b = Math.imul(b ^ n, 1597334677); }
+      a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
+      b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+      return 4294967296 * (2097151 & b) + (a >>> 0);
+    }
+    const hasPresent = () => !!username && PRESENT.who.includes(nameNumber(username));
+    const coins = () => (hasPresent() ? PRESENT.coins + save.owned.reduce((sum, id) => sum + (SKINS[id].rarity === "legendary" ? save.paid[id] : 0), 0) : 0) + save.earned + prizeCoins(save) + campaignCoins(save.campaign) + storyCoins(save.story) - upgradeCoins(save.upgrades) - baseCoins(save.bought) - save.spent - save.owned.reduce((sum, id) => sum + save.paid[id], 0) - save.items.reduce((sum, id) => sum + itemCost(save, id), 0);
 
     let mqttLoading = null;
     function loadMqtt() {
@@ -7354,14 +7447,22 @@
     }
     // The gift for everybody who already had an account. played = it is an account from before this game had its own, and it has been used here.
     // The time in the record only gets later, so a new account can never look old.
+    let presentGiven = false; // for the message
     function giveGift(played = false) {
+      presentGiven = false;
+      const legends = Object.keys(SKINS).filter((id) => SKINS[id].rarity === "legendary" && !save.owned.includes(id));
+      if (account && hasPresent() && legends.length) {
+        save = cleanSave({ ...save, owned: [...save.owned, ...legends] });
+        keepSave();
+        return (presentGiven = true);
+      }
       if (!account || save.owned.includes(GIFT) || !(played || (account.record.time || 0) < GIFT_UNTIL)) return false;
       save = cleanSave({ ...save, owned: [...save.owned, GIFT] });
       keepSave();
       return true;
     }
     function tellGift() {
-      $("result").textContent = `You got a gift! The legendary skin "${SKINS[GIFT].name}" is yours. You find it under Skins.`;
+      $("result").textContent = presentGiven ? `You got a present! ${number(PRESENT.coins)} coins and all the legendary skins are yours.` : `You got a gift! The legendary skin "${SKINS[GIFT].name}" is yours. You find it under Skins.`;
       $("result").hidden = false;
     }
     // You are in.
@@ -9215,19 +9316,69 @@
       return more ? squareAt(nearestOpen({ x: home.x, z: home.z - Math.sign(player.z) * more }, BIG_PAD)) : home;
     }
     function putSuperBase(boss) {
-      const look = myBase(), room = SUPER_ROOM[look.size], home = baseOf(boss.team).model.position, used = {};
+      const look = myBase(), room = SUPER_ROOM[look.size], home = baseOf(boss.team).model.position.clone();
       const side = Math.sign(boss.team.z); // the front of the base looks at the enemy
-      const most = {}, list = look.things.filter(([what]) => !DEFENSE[what] || (most[what] = (most[what] || 0) + 1) <= DEFENSE[what] || !duo).sort((a, b) => (b[0] in DEFENSE) - (a[0] in DEFENSE) || BASE_THINGS[b[0]][1] - BASE_THINGS[a[0]][1]).slice(0, duo ? 45 : 130); // everything has to be sent to a friend
-      for (const [what, x, z, turn] of list) {
+      const around = [[0, 0], ...[1.5, 3, 4.5, 6, 8, 10].flatMap((far) => Array.from({ length: 12 }, (_, k) => [Math.cos(k * 0.5236) * far, Math.sin(k * 0.5236) * far]))];
+      let left = 0;
+      for (const [what, x, z, turn] of [...look.things].sort((a, b) => BASE_THINGS[b[0]][1] - BASE_THINGS[a[0]][1])) {
         const at = { x: home.x + x * room, z: home.z + z * room * side };
-        const spot = [[0, 0], [1.5, 0], [-1.5, 0], [0, 1.5], [0, -1.5]].map(([a, b]) => ({ x: at.x + a, z: at.z + b })).find((p) => !partSpot(boss.team, p));
-        if (!spot) continue; // a house or a rock is in the way
-        used[what] = (used[what] || 0) + 1;
-        if (what === "wall" && used.wall > DEFENSE.wall) continue;
+        const spot = around.slice(0, what === "road" ? 1 : 99).map(([a, b]) => ({ x: at.x + a, z: at.z + b })).find((p) => !partSpot(boss.team, p)); // beside it, if a house or a rock is in the way
+        if (!spot) { if (what !== "road") left += 1; continue; }
+        if (what === "tank") { helpFrom(boss, "own", spot); continue; }
+        if (what === "jet") { helpFrom(boss, "jet", spot); continue; }
         const sides = ALL_SIDES.reduce((sum, [a, b], k) => sum + (thingAt(look, x + a, z + b)?.[0] === what ? 1 << k : 0), 0);
-        const real = what !== "wall" && used[what] <= DEFENSE[what];
-        putBuilding(boss, real ? what : `s_${what}${what === "road" || what === "wall" ? sides : turn}`, spot.x, spot.z);
+        putBuilding(boss, what === "tower" || what === "airtower" ? what : `s_${what}${what === "road" || what === "wall" ? sides : turn}`, spot.x, spot.z);
       }
+      baseBonus();
+      if (left) setTimeout(() => { if (mode) toast(`${left} ${left === 1 ? "thing" : "things"} from your base didn't fit on this map.`); }, 1500);
+    }
+    // Troops that come from a building
+    function helpFrom(boss, id, { x, z }) {
+      const group = addGroup(boss, id), spots = group.type.kind === "air" ? null : spread(group.units, { x, z });
+      group.units.forEach((u, i) => { const p = spots?.get(u) || { x: x + i * 3, z }; u.model.position.set(p.x, spots ? 0 : ALT, p.z); });
+    }
+    const superOnes = (what) => player.groups.filter((g) => g.id.startsWith(`s_${what}`) && g.units.length);
+    // What the buildings that still stand give everybody in the team. Is counted again every second.
+    function baseBonus() {
+      const n = (what) => superOnes(what).length, reach = 1 + 0.1 * n("radar"), cell = (x, z) => `${Math.round(x / 2)},${Math.round(z / 2)}`;
+      const near = (list, far) => { const set = new Set(); for (const g of list) { const p = g.units[0].model.position; for (let x = -far; x <= far; x += 1) for (let z = -far; z <= far; z += 1) if (Math.hypot(x, z) <= far) set.add(cell(p.x + x, p.z + z)); } return set; };
+      bonus = { troops: 1 + 0.05 * n("statue") + 0.01 * n("flag"), towers: 1 + 0.02 * n("lamp"), roads: near(superOnes("road"), 2.5), trees: near(superOnes("tree"), 3.5), cell, until: clock + 1 };
+      for (const g of player.groups) if ((g.id === "tower" || g.id === "airtower") && g.type.range !== BUILDS[g.id].range * reach) {
+        g.type = { ...BUILDS[g.id], range: BUILDS[g.id].range * reach };
+        for (const u of g.units) u.type = g.type;
+      }
+    }
+    // What the buildings do when a wave starts. The army stops growing by itself at MOST_HELP groups, or a phone would get slow.
+    const MOST_HELP = 60;
+    function baseHelps(n) {
+      const send = (what, id) => { for (const g of superOnes(what)) if (troops(ME).length < MOST_HELP) { const p = g.units[0].model.position; helpFrom(ME, id, { x: p.x, z: p.z - 4 }); } };
+      send("barracks", "soldiers");
+      if (n % 2 === 0) send("factory", "light");
+      if (n % 3 === 0) send("helipad", "attack");
+      const gold = superOnes("vault").length * 250;
+      for (const boss of bossesOn()) if (boss.team === player) boss.purse += gold;
+      rockets = superOnes("rocket").map((g, k) => ({ at: clock + 9 + k * 1.5, group: g }));
+    }
+    // A space rocket comes down where most of the enemies are
+    function flyRockets() {
+      for (const rocket of rockets) {
+        if (clock < rocket.at || !rocket.group.units.length) continue;
+        const foes = alive(enemy).filter((u) => u.health > 0), close = (u) => foes.filter((f) => f.model.position.distanceTo(u.model.position) < 9).length;
+        rocket.done = true;
+        if (!foes.length) continue;
+        const p = foes.map((u) => [close(u), u]).sort((a, b) => b[0] - a[0])[0][1].model.position.clone();
+        tell(SEATS.indexOf(ME), "rocket", p.x, p.z);
+        showRocket(p.x, p.z);
+        for (const u of foes) { const d = Math.hypot(u.model.position.x - p.x, u.model.position.z - p.z); if (d < 9) hurt(u, 420 * (1 - d / 14), rocket.group); }
+      }
+      rockets = rockets.filter((rocket) => !rocket.done && rocket.group.units.length);
+    }
+    function showRocket(x, z) {
+      toast("Your space rocket hits the enemy!");
+      sound("boom", { x, z }, 1.4);
+      for (let k = 0; k < 6; k++) explosion(x + Math.cos(k * 1.05) * 4, 1, z + Math.sin(k * 1.05) * 4, 3.4);
+      explosion(x, 1.5, z, 5);
+      burnMark(x, z, 5);
     }
     const baseLight = (scene) => { const sun = new THREE.DirectionalLight("#fff", 2.6); sun.position.set(6, 12, 8); scene.add(sun, new THREE.HemisphereLight("#fff", "#9a8a6c", 2)); };
     function openView() {
@@ -9369,7 +9520,7 @@
       $("base-title").textContent = friend ? `${look.name}'s base` : "My super base";
       $("base-coins").hidden = friend;
       $("base-coins").textContent = `${number(coins())} coins`;
-      $("base-note").textContent = note || (friend ? "Drag to turn the base around." : baseTool === "turn" ? "Tap a thing to turn it. Drag to turn the base around." : baseTool === "away" ? "Tap a thing to put it away. You keep it." : `Tap a square to put out: ${BASE_THINGS[baseTool][0].toLowerCase()}.`);
+      $("base-note").textContent = note || (friend ? "Drag to turn the base around." : baseTool === "turn" ? "Tap a thing to turn it. Drag to turn the base around." : baseTool === "away" ? "Tap a thing to put it away. You keep it." : `Tap a square to put out: ${BASE_THINGS[baseTool][0].toLowerCase()}. ${BASE_THINGS[baseTool][2]} in "Defend your base".`);
       $("base-mine").hidden = friend;
       $("base-home").hidden = !friend;
       if (friend) return;
@@ -9385,8 +9536,10 @@
         picture.alt = "";
         text.textContent = name;
         cost.textContent = free ? `You have ${free}` : `${number(price)} coins`;
+        const does = document.createElement("small");
+        does.textContent = BASE_THINGS[id][2];
         button.disabled = !free && coins() < price;
-        button.append(picture, text, cost);
+        button.append(picture, text, cost, does);
         return button;
       }));
       $("base-open").textContent = !username ? "Log in to let friends visit" : save.base.open ? "Friends can visit: Yes" : "Friends can visit: No";
@@ -9949,6 +10102,7 @@
         if (!(n > powerNumber)) continue;
         powerNumber = n;
         if (what === "bolt") showBolt(num(x) / 10, num(z) / 10);
+        else if (what === "rocket") showRocket(num(x) / 10, num(z) / 10);
         else if (Object.hasOwn(GENERALS, what) && SEATS[who]?.on) showPower(SEATS[who], what, num(x) / 10, num(z) / 10);
       }
       Object.keys(ME.tally).forEach((kind, i) => { ME.tally[kind] = num(tally?.[i]); });
@@ -10674,7 +10828,7 @@
     start();
 
     // For testing from the browser console.
-    window.game = { WAVE_RULES, BASE_THINGS, baseCoins, cleanThings, cleanBase, tapBase, readBase, postBase, get baseView() { return baseView; }, get baseShown() { return baseShown; }, set baseTool(id) { baseTool = id; showBase(); }, coins, get save() { return save; }, changeSave, ZOMBIE_RULES, undead, addZombie, get graves() { return graves; }, TANK_PARTS, TANK_COLORS, tankType, cleanTank, giveTank, randomTank, typeOf, makeModel, addInk, photos, SKINS, GIFT_UNTIL, get account() { return account; }, dress, buildPaths, OPEN, railPoints, wet, MADE_INFO, MAPS, MAP_NAMES, allMaps, mapBetween, showMaps, browsing, itemCost, useMap, loadMap, onRails, train, cars, TRAIN_RULES, GAMES, carAt, get cracks() { return cracks; }, shaking, set quakeNext(t) { quakeNext = t; }, get quakeAt() { return quakeAt; }, flags, FLAG_RULES, partSpot, lob, press, startShelling, crowds, get shots() { return shots; }, get shelling() { return shelling; }, DEAD_TREES, snapshot, held, camera, cleanOwn, useOwn, ownFits, get own() { return own; }, showSecret, get secretNext() { return secretNext; }, set secretNext(v) { secretNext = v; }, SECRETS, TROPHIES, tierOf, showProfile, showClan, readClans, playReplay, get best() { return bestMoment; }, WEEKLY, SKINS, BUILDS, showWeekly, GENERALS, usePower, get storm() { return storm; }, setStorm, get strikes() { return strikes; }, get story() { return story; }, nextStep, nextLine, showBrief, goals, cleanStory, talk, get crates() { return crates; }, addCrate, openCrate, say, cleanUpgrades, typeFor, placePart, partsOf, baseOf, startWave, sendAttackers, waveArmy, CAMPAIGN, showCampaign, startAlone, showUpgrades, showWaves, get rules() { return rules; }, get wave() { return wave; }, set nextCrate(t) { nextCrate = t; }, get task() { return task; }, cleanSave, joinSaves, coins, offersNow, addWon, otherDevice, checkDevices, isPlaying, changeSave, syncSave, lookUp, changeLock, guardAccount, makeAccount, openAccount, replaceAccount, accountKeys, isReplaced, goodRecord, get account() { return account; }, canSee, postOf, insideHouse, keepApart, layerOf, bulk, roomSpots, standing, weather, explosion, get puffs() { return puffs.length; }, camera, moveShots, heal, showShop, winXp, lossXp, robotFor, line: () => line, invite: () => invite, ammoOf, SUPPLY, ITEMS, showItems, screen, levelOf, loadMap, wet, MAPS, home, LEVELS, skinsOfTheDay, SKINS, RARITY, photos, showSkins, startMatch, finish, order, search, checkAccount, robotsBuy, ME, MATE, FOE, FOE2, BOSSES, bossesOn, groupsOf, hurt, hurtHouse, fallDown, giveStars, goToWreck, missionsNow, missionCount, missionDone, count, MISSIONS, yearMissions, yearCount, yearDone, payYear, showMissions, readTop, searchDuo, startDuo, joinDays, prizeCoins, get seat() { return seat; }, net: () => net, set topics([a, b]) { ACCOUNTS = a; ARMY = b; }, set hurry(s) { if (net) net.until = Date.now() + s * 1000; }, get save() { return save; }, think, updateZones, openHouses, fight, build, BUILDS, troops, findPath, controls, ZONES, player, enemy, alive, TYPES, HOUSES, ROCKS, OPEN, blocked, selected, goToGround, goToCover, goToFloor, addGroup, buy, closeShop, robotShopping, newGame, updateGame, redraw,
+    window.game = { get beams() { return beams; }, beamPower, get bonus() { return bonus; }, get rockets() { return rockets; }, superOnes, WAVE_RULES, BASE_THINGS, baseCoins, cleanThings, cleanBase, tapBase, readBase, postBase, get baseView() { return baseView; }, get baseShown() { return baseShown; }, set baseTool(id) { baseTool = id; showBase(); }, coins, get save() { return save; }, changeSave, ZOMBIE_RULES, undead, addZombie, get graves() { return graves; }, TANK_PARTS, TANK_COLORS, tankType, cleanTank, giveTank, randomTank, typeOf, makeModel, addInk, photos, SKINS, GIFT_UNTIL, get account() { return account; }, dress, buildPaths, OPEN, railPoints, wet, MADE_INFO, MAPS, MAP_NAMES, allMaps, mapBetween, showMaps, browsing, itemCost, useMap, loadMap, onRails, train, cars, TRAIN_RULES, GAMES, carAt, get cracks() { return cracks; }, shaking, set quakeNext(t) { quakeNext = t; }, get quakeAt() { return quakeAt; }, flags, FLAG_RULES, partSpot, lob, press, startShelling, crowds, get shots() { return shots; }, get shelling() { return shelling; }, DEAD_TREES, snapshot, held, camera, cleanOwn, useOwn, ownFits, get own() { return own; }, showSecret, get secretNext() { return secretNext; }, set secretNext(v) { secretNext = v; }, SECRETS, TROPHIES, tierOf, showProfile, showClan, readClans, playReplay, get best() { return bestMoment; }, WEEKLY, SKINS, BUILDS, showWeekly, GENERALS, usePower, get storm() { return storm; }, setStorm, get strikes() { return strikes; }, get story() { return story; }, nextStep, nextLine, showBrief, goals, cleanStory, talk, get crates() { return crates; }, addCrate, openCrate, say, cleanUpgrades, typeFor, placePart, partsOf, baseOf, startWave, sendAttackers, waveArmy, CAMPAIGN, showCampaign, startAlone, showUpgrades, showWaves, get rules() { return rules; }, get wave() { return wave; }, set nextCrate(t) { nextCrate = t; }, get task() { return task; }, cleanSave, joinSaves, coins, offersNow, addWon, otherDevice, checkDevices, isPlaying, changeSave, syncSave, lookUp, changeLock, guardAccount, makeAccount, openAccount, replaceAccount, accountKeys, isReplaced, goodRecord, get account() { return account; }, canSee, postOf, insideHouse, keepApart, layerOf, bulk, roomSpots, standing, weather, explosion, get puffs() { return puffs.length; }, camera, moveShots, heal, showShop, winXp, lossXp, robotFor, line: () => line, invite: () => invite, ammoOf, SUPPLY, ITEMS, showItems, screen, levelOf, loadMap, wet, MAPS, home, LEVELS, skinsOfTheDay, SKINS, RARITY, photos, showSkins, startMatch, finish, order, search, checkAccount, robotsBuy, ME, MATE, FOE, FOE2, BOSSES, bossesOn, groupsOf, hurt, hurtHouse, fallDown, giveStars, goToWreck, missionsNow, missionCount, missionDone, count, MISSIONS, yearMissions, yearCount, yearDone, payYear, showMissions, readTop, searchDuo, startDuo, joinDays, prizeCoins, get seat() { return seat; }, net: () => net, set topics([a, b]) { ACCOUNTS = a; ARMY = b; }, set hurry(s) { if (net) net.until = Date.now() + s * 1000; }, get save() { return save; }, think, updateZones, openHouses, fight, build, BUILDS, troops, findPath, controls, ZONES, player, enemy, alive, TYPES, HOUSES, ROCKS, OPEN, blocked, selected, goToGround, goToCover, goToFloor, addGroup, buy, closeShop, robotShopping, newGame, updateGame, redraw,
       get state() { return { mode, running, clock, paydays, money: ME.purse, enemyPurse: FOE.purse, jobs, duo, seat, foeName }; }, set running(value) { running = value; }, set money(value) { ME.purse = value; } };
   </script>
 </body>
