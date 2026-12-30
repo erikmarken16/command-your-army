@@ -158,6 +158,11 @@
     #shop-top h2 { margin: 0; font-size: 1.4rem; }
     #shop-money { color: #ffd24a; font-size: 1.3rem; }
     #shop-text { margin: 4px 0 10px; }
+    .tabs { position: sticky; top: -12px; z-index: 2; display: flex; gap: 6px; grid-column: 1 / -1; padding: 6px 0; background: #2b332c; }
+    .tabs button { flex: 1; min-width: 0; min-height: 44px; padding: 4px 2px; background: #435046; color: #fff; font-size: clamp(0.8rem, 3.6vw, 1rem); }
+    .tabs button[aria-pressed="true"] { background: #ffd24a; color: #1d2b1f; }
+    .tabs button[hidden] { display: none; }
+    .skins .tabs, #upgrade-list .tabs { top: 0; background: transparent; }
     #shop-list { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
     #shop-list button { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 8px 8px; background: #435046; text-align: center; }
     #shop-list button[hidden] { display: none; }
@@ -540,6 +545,7 @@
           <li><b>Clan war</b>: pick another clan under Clan. The war starts when everyone in both clans has said yes, and lasts for 2 days. All XP you get gives war points, and beating someone from the other clan online gives 200 extra. Then you fight on a giant map, first to 1,000 points. The clan with the most points per player wins.</li>
           <li>Do the <b>daily missions</b> to get extra coins. The <b>yearly missions</b> are super hard, but each one gives you 20,000 coins.</li>
           <li><b>Medics</b> heal soldiers and <b>repair trucks</b> fix vehicles close to them.</li>
+          <li>Some troops have <b>special powers</b>. Ice makes enemies slow, bees keep stinging, the magnet pulls tanks closer, and nobody can stop dancing near the disco truck! Drummers and shield trucks help everyone close to them. The shop says what each troop does.</li>
           <li>Boats and submarines only go in water. They get ammo in their harbor.</li>
           <li>Every win gives you 500 <b>coins</b>. Unlock things or buy skins with them. There are new skins every day, and the rare ones almost never show up.</li>
         </ul>
@@ -701,6 +707,7 @@
     <div id="shop-card">
       <div id="shop-top"><h2 id="shop-title"></h2><b id="shop-money"></b></div>
       <p id="shop-text"></p>
+      <div id="shop-tabs" class="tabs"></div>
       <div id="shop-list"></div>
       <button id="shop-go" type="button"></button>
     </div>
@@ -719,7 +726,7 @@
 
   <script type="module">
     // Increase this number on every upload.
-    const VERSION = 25;
+    const VERSION = 26;
     const $ = (id) => document.getElementById(id);
     const number = (n) => n.toLocaleString("en-US"), dollars = (n) => `$${number(n)}`;
     // Very much money doesn't fit on a phone: $999.9M
@@ -1836,6 +1843,42 @@
     more("torpedo", "sea", "Torpedo boat", "Quick, and dangerous for big ships.", [360, 0, 1], [260, 12, 1.8, 26], ["rocket", 130, 2.6, 10, 0], [0, 0, 0, 0.3, 1.4]);
     more("flakboat", "sea", "Flak boat", "Guards the sky over the water. Only shoots at aircraft.", [450, 0, 1], [480, 7.5, 2.2, 40], ["bullet", 24, 0.2, 150, 0], [0, 0, 1.3, 0, 0]);
     more("missile", "sea", "Missile ship", "Rockets that reach far in over land.", [900, 0, 1], [600, 6, 2.6, 56], ["rocket", 120, 1.5, 20, 40], [0.8, 1, 0.4, 1, 1]);
+    // Troops with special powers, see "Special powers":
+    // chill = the one that is hit gets slow, poison = hurts for a while after the hit, chain = jumps on to more enemies, shove = pushes away (or pulls, below 0).
+    // boom = runs up to the enemy and blows up, hidden = only seen from close by, cheer = others close to it hit harder, dome = others close to it get hurt less,
+    // dance = enemies close to it have to dance, lays = drops mines behind it, regen = repairs itself, bait = enemies like to shoot at it.
+    const NONE = [0, 0, 0, 0, 0];
+    more("ice", "man", "Ice troopers", "Three soldiers. Whoever they hit gets really slow.", [270, 1, 3], [110, 5, 0.8, 22], ["bullet", 12, 0.6, 60, 0], [1, 0.4, 0.4, 0.2, 0.4]);
+    more("bees", "man", "Beekeepers", "Two of them. Their angry bees keep stinging soldiers.", [270, 1, 2], [140, 5, 0.8, 28], ["bullet", 20, 0.9, 50, 0], [1, 0.2, 0.2, 0.05, 0.2]);
+    more("shotgun", "man", "Door breakers", "Three soldiers with shotguns. Awesome inside houses.", [270, 1, 3], [170, 6, 0.8, 10], ["bullet", 80, 1.1, 30, 0], [1, 0.25, 0.1, 0.4, 0.2]);
+    more("boomerang", "man", "Boomerang throwers", "Three soldiers. A boomerang hits up to three enemies.", [270, 1, 3], [100, 5.8, 0.8, 24], ["bullet", 34, 1.4, 40, 0], [1, 0.25, 0.4, 0.2, 0.2]);
+    more("drums", "man", "Drummers", "Two drummers. Everyone close to them hits 25% harder.", [270, 1, 2], [130, 5, 0.8, 16], ["bullet", 8, 0.9, 30, 0], [1, 0.1, 0.2, 0.1, 0.1], { cheer: true });
+    more("wind", "man", "Wind blowers", "Two soldiers with giant fans. They blow enemies away.", [360, 1, 2], [190, 4.8, 0.8, 24], ["bullet", 30, 0.8, 60, 0], [1, 0.6, 0.6, 0.2, 0.5]);
+    more("ghost", "man", "Ghost soldiers", "Two soldiers nobody sees until they shoot.", [450, 1, 2], [170, 5.4, 0.8, 30], ["bullet", 95, 1.5, 28, 0], [1, 0.5, 0.3, 0.3, 0.2], { hidden: true });
+    more("robot", "man", "Iron robot", "A walking robot that repairs itself.", [540, 3, 1], [1100, 4, 1.1, 26], ["laser", 75, 0.75, 70, 0], [1, 0.6, 0.6, 0.6, 0.5], { scale: 1.45, regen: 20 });
+    more("decoy", "tank", "Balloon tank", "Just air! Enemies love to shoot at it instead of you.", [90, 0, 1], [600, 6, 2, 10], ["bullet", 0, 1, 0, 0], NONE, { weapon: UNARMED, bait: 15 });
+    more("bombbot", "tank", "Bomb robots", "Three small robots. They run up to the enemy and go boom!", [270, 1, 3], [130, 9, 1, 14], ["bomb", 230, 1, undefined, 0], [0.8, 1, 0, 1.4, 0.5], { boom: 5 });
+    more("dogs", "tank", "Robot dogs", "Four fast dogs that bite.", [270, 1, 4], [120, 11, 1, 5], ["bullet", 26, 0.5, 200, 0], [1, 0.4, 0, 0.3, 0.2]);
+    more("catapult", "tank", "Catapult", "Cheap artillery. Place a square, and it throws rocks there.", [360, 1, 1], [260, 3.6, 1.9, 48], ["shell", 100, 4.2, 14, 40], [1, 0.8, 0, 1.4, 0.7], { lobs: true });
+    more("minelayer", "tank", "Mine layer", "Drops free mines behind it when it drives.", [450, 1, 1], [520, 6.5, 1.8, 24], ["bullet", 20, 0.4, 100, 0], [1, 0.25, 0.4, 0.2, 0.2], { lays: 10 });
+    more("domes", "tank", "Shield truck", "Everyone close to it takes 35% less damage.", [540, 1, 1], [500, 6.5, 1.8, 10], ["bullet", 0, 1, 0, 0], NONE, { weapon: UNARMED, dome: true });
+    more("icetank", "tank", "Ice tank", "Freezing shells. Everyone they hit gets slow.", [540, 3, 1], [800, 4.8, 1.9, 28], ["shell", 70, 1.6, 30, 30], [0.9, 0.9, 0.2, 0.7, 0.9]);
+    more("disco", "tank", "Disco truck", "Enemies close to it can't stop dancing!", [630, 1, 1], [520, 6.5, 1.9, 13], ["bullet", 0, 1, 0, 0], NONE, { weapon: UNARMED, dance: true });
+    more("drill", "tank", "Drill tank", "Drills through houses and tanks. Has to be very close.", [630, 3, 1], [1300, 5.6, 2, 7], ["bullet", 48, 0.25, 260, 0], [0.8, 1, 0, 2.6, 0.5]);
+    more("magnet", "tank", "Magnet tank", "Pulls enemy vehicles closer, so that your team can get them.", [720, 3, 1], [950, 4.6, 2, 34], ["laser", 50, 1, 60, 0], [0.2, 1.2, 0.5, 0.4, 0.8]);
+    more("firework", "tank", "Firework truck", "Colorful rockets that hit everyone, also in the sky.", [810, 2, 1], [380, 6, 2, 38], ["rocket", 65, 0.7, 36, 40], [1, 0.6, 0.9, 0.6, 0.6]);
+    more("mech", "tank", "Battle mech", "Walks on two legs, with a cannon on each arm. Repairs itself.", [1260, 5, 1], [1350, 4, 2.1, 31], ["shell", 98, 1.25, 45, 35], [1, 1, 0.5, 1, 1], { regen: 13 });
+    more("boomdrone", "air", "Exploding drones", "Three drones that dive at the enemy and explode.", [270, 0, 3], [60, 13, 1.1, 16], ["bomb", 170, 1, undefined, 0], [0.8, 1, 0.8, 1, 1], { scale: 1, boom: 4 });
+    more("jetpack", "air", "Jetpack troopers", "Three flying soldiers.", [360, 1, 3], [100, 9.5, 1, 21], ["bullet", 14, 0.45, 80, 0], [1, 0.3, 0.8, 0.25, 0.3], { scale: 1.25 });
+    more("ammoheli", "air", "Supply helicopter", "Brings ammo to everyone under it.", [360, 1, 1], [320, 9.5, 2.2, 10], ["bullet", 0, 1, 0, 0], NONE, { weapon: UNARMED, supply: true, scale: 0.85 });
+    more("balloon", "air", "Bomb balloon", "Slow, but tough. Drops bombs on everything under it.", [540, 1, 1], [900, 4.2, 2.6, 9], ["bomb", 130, 1.5, 24, 50], [1, 1, 0, 1.2, 1], { scale: 1 });
+    more("storm", "air", "Storm plane", "Its lightning jumps from enemy to enemy.", [900, 0, 1], [400, 20, 2.6, 28], ["laser", 60, 0.6, 50, 0], [1, 0.8, 0.8, 0.5, 0.8], { scale: 1, plane: true });
+    more("fixboat", "sea", "Repair boat", "Repairs boats close to it.", [270, 0, 1], [350, 9, 1.8, 10], ["bullet", 0, 1, 0, 0], NONE, { heals: { kind: "sea", speed: 26 }, weapon: UNARMED });
+    more("eel", "sea", "Lightning boat", "Lightning that jumps from boat to boat.", [630, 0, 1], [520, 9, 2, 28], ["laser", 65, 0.8, 50, 0], [0.8, 0.7, 0.7, 0.5, 1.2]);
+    for (const [id, power] of Object.entries({
+      ice: { look: "ice", paint: "#bfefff", chill: 2.5 }, icetank: { look: "icebig", paint: "#bfefff", chill: 3.5, coldRoom: 4 }, bees: { look: "bee", paint: "#ffd11a", poison: 20 }, boomerang: { look: "boomerang", chain: 2 },
+      wind: { look: "wind", paint: "#ffffff", shove: 3 }, magnet: { shove: -3.5 }, storm: { chain: 3 }, eel: { chain: 3 }, firework: { look: "firework", party: true }, shotgun: { paint: "#ffcf5a" }, drill: { paint: "#ffc23a" }, dogs: { paint: "#ffffff" },
+    })) Object.assign(TYPES[id].weapon, power);
     // Medics and repair trucks help everyone this close to them.
     const HEAL = 10;
     const KINDS = { man: "Soldiers", tank: "Vehicles", air: "Aircraft", sea: "Boats" };
@@ -1933,6 +1976,11 @@
       bomber: { level: 11, price: 600 }, gunship: { level: 15, price: 900 }, stealth: { level: 17, price: 1200 },
       torpedo: { level: 6, price: 150, needs: "sea" }, flakboat: { level: 8, price: 250, needs: "sea" }, missile: { level: 10, price: 400, needs: "sea" },
       drone: { level: 5, price: 200 }, jet: { level: 11, price: 450 }, giant: { level: 13, price: 600 },
+      decoy: { level: 2, price: 100 }, shotgun: { level: 2, price: 100 }, dogs: { level: 3, price: 150 }, ice: { level: 4, price: 200 }, boomerang: { level: 5, price: 200 }, bombbot: { level: 5, price: 250 }, catapult: { level: 5, price: 200 }, drums: { level: 6, price: 250 },
+      bees: { level: 7, price: 250 }, wind: { level: 8, price: 300 }, minelayer: { level: 8, price: 300 }, ghost: { level: 11, price: 500 }, robot: { level: 13, price: 600 }, domes: { level: 9, price: 400 }, icetank: { level: 10, price: 400 },
+      disco: { level: 11, price: 600 }, drill: { level: 11, price: 500 }, magnet: { level: 12, price: 600 }, firework: { level: 13, price: 700 }, mech: { level: 16, price: 1200 },
+      boomdrone: { level: 4, price: 200 }, jetpack: { level: 6, price: 300 }, ammoheli: { level: 7, price: 250 }, balloon: { level: 8, price: 350 }, storm: { level: 14, price: 900 },
+      fixboat: { level: 5, price: 150, needs: "sea" }, eel: { level: 9, price: 350, needs: "sea" },
       boat: { level: 2, price: 100, needs: "sea" }, sub: { level: 3, price: 200, needs: "sea" }, speed: { level: 4, price: 100, needs: "sea" }, battle: { level: 12, price: 500, needs: "sea" },
     };
     for (const [id, { level, price, rarity }] of Object.entries(MADE_INFO)) ITEMS[id] = { map: true, level, price, rarity, made: true };
@@ -2843,6 +2891,7 @@
     function tracks(wide, high, long) {
       for (const side of [-1, 1]) { track(side * wide, 0.6, high, long); box(0.74, 0.09, long * 0.94, "#6b675b", side * wide, high * 1.05, 0); }
     }
+    const PARTY_PAINT = ["#ff5fa8", "#ffd11a", "#5fd7ff", "#8dff6a", "#c28bff"];
     const WHITE = "#eef0ee", RED_CROSS = "#d0392b", FIRE = "#e8803a";
     function cross(x, y, z, size) { // lies flat, seen from above
       box(size, 0.05, size, WHITE, x, y, z);
@@ -3187,6 +3236,207 @@
         for (const x of [-0.92, 0.92]) for (const z of [-0.92, 0.92]) add(new THREE.CylinderGeometry(0.52, 0.52, 0.05, 12), c.light, x, 0.28, z);
         for (const x of [-0.34, 0.34]) missile(x, -0.32, 0.1, 0.9, 0.11);
       }) }),
+      ice: man({ back: true, body: () => { for (const x of [-0.18, 0.18]) add(new THREE.CapsuleGeometry(0.17, 0.5, 4, 10), "#9fdcf5", x, 1.32, -0.46); box(0.34, 0.1, 0.06, "#9fdcf5", 0, 1.95, 0.38); }, gun: () => {
+        tube(0.12, 0.9, WHITE, 0.13, 1.16, 0.6);
+        add(new THREE.OctahedronGeometry(0.22), "#9fdcf5", 0.13, 1.16, 1.2);
+      } }),
+      bees: man({ bald: true, back: true, body: () => {
+        add(new THREE.CylinderGeometry(0.62, 0.66, 0.07, 14), "#e8cf8a", 0, 1.98, 0);                       // a wide hat
+        add(new THREE.CylinderGeometry(0.3, 0.36, 0.26, 12), "#e8cf8a", 0, 2.12, 0);
+        for (let k = 0; k < 3; k++) add(new THREE.CylinderGeometry(0.3 - k * 0.05, 0.33 - k * 0.05, 0.22, 12), k % 2 ? "#c98f1e" : "#ffc933", 0, 1.05 + k * 0.21, -0.5); // the hive
+      }, gun: () => { tube(0.17, 0.7, "#ffc933", 0.13, 1.16, 0.65); for (const z of [0.5, 0.75]) tube(0.18, 0.1, "#2b2a27", 0.13, 1.16, z); for (const [x, y] of [[0, 1.35], [0.3, 1.25], [0.12, 1]]) ball(0.07, "#ffc933", x, y, 1.15); } }),
+      shotgun: man({ body: () => { box(0.62, 0.5, 0.12, "#3a3f45", 0, 1.22, 0.28); for (let k = 0; k < 4; k++) box(0.08, 0.16, 0.06, RED_CROSS, -0.22 + k * 0.15, 1.2, 0.36); }, gun: () => {
+        box(0.12, 0.2, 0.45, WOOD, 0.13, 1.12, 0.15);
+        for (const x of [0.06, 0.2]) tube(0.075, 0.95, DARK, x, 1.2, 0.8);
+        box(0.24, 0.14, 0.3, WOOD, 0.13, 1.08, 0.85);
+      } }),
+      boomerang: man({ bald: true, body: (c) => {
+        add(new THREE.CylinderGeometry(0.6, 0.6, 0.06, 14), c.dark, 0, 1.96, 0);                            // hat with one side up
+        add(new THREE.CylinderGeometry(0.29, 0.34, 0.24, 12), c.dark, 0, 2.08, 0);
+        box(0.6, 0.07, 0.07, "#e3bd4a", 0, 2.02, 0.3);
+      }, gun: () => { for (const side of [-1, 1]) add(new THREE.BoxGeometry(0.62, 0.09, 0.19).rotateY(side * 0.65), "#a8672f", 0.12 + side * 0.24, 1.3, 0.75); } }),
+      drums: man({ bald: true, back: true, body: (c) => {
+        add(new THREE.CylinderGeometry(0.3, 0.27, 0.55, 14), RED_CROSS, 0, 2.18, 0);                        // a tall hat
+        add(new THREE.CylinderGeometry(0.32, 0.32, 0.07, 14), "#e3bd4a", 0, 1.95, 0);
+        ball(0.13, WHITE, 0, 2.55, 0);
+        add(new THREE.CylinderGeometry(0.48, 0.48, 0.42, 16), c.light, 0, 0.98, 0.72);
+        for (const y of [0.78, 1.2]) add(new THREE.CylinderGeometry(0.5, 0.5, 0.07, 16), "#e3bd4a", 0, y, 0.72);
+        add(new THREE.CylinderGeometry(0.44, 0.44, 0.03, 16), WHITE, 0, 1.25, 0.72);
+      }, gun: () => { for (const x of [-0.05, 0.25]) { limb([x, 1.18, 0.4], [x, 1.4, 0.95], 0.035, WOOD); ball(0.07, WOOD, x, 1.4, 0.95); } } }),
+      wind: man({ back: true, body: () => { box(0.6, 0.6, 0.35, "#5d6b78", 0, 1.25, -0.45); }, gun: () => {
+        tube(0.12, 0.5, DARK, 0.13, 1.16, 0.45);
+        add(new THREE.TorusGeometry(0.55, 0.08, 6, 18), "#e3bd4a", 0.13, 1.3, 0.85);
+        for (let k = 0; k < 4; k++) add(new THREE.BoxGeometry(0.17, 0.5, 0.05).translate(0, 0.26, 0).rotateZ(k * Math.PI / 2 + 0.4), WHITE, 0.13, 1.3, 0.85);
+        ball(0.13, RED_CROSS, 0.13, 1.3, 0.9);
+      } }),
+      ghost: (c) => manShapes({ ...c, cloth: "#c9d6dc", dark: "#94a7b0", light: "#e9f1f4" }, { bald: true, gear: () => {
+        add(new THREE.SphereGeometry(0.42, 14, 8, 0, 6.2832, 0, 2), "#e9f1f4", 0, 1.76, -0.09);              // a hood
+        add(new THREE.ConeGeometry(0.42, 0.95, 10), "#dce7eb", 0, 1.08, -0.3);
+        box(0.3, 0.1, 0.08, c.cloth, 0, 1.5, 0.3);
+      }, gun: () => { rifle(0.7); tube(0.09, 0.6, "#94a7b0", 0.13, 1.2, 1.35); } }),
+      robot: (c) => ({ ...manShapes({ ...c, cloth: "#8b959c", dark: "#59626a", light: c.cloth }, { bald: true, gear: () => {
+        box(0.92, 0.75, 0.62, "#8b959c", 0, 1.2, 0);
+        box(0.42, 0.3, 0.1, c.cloth, 0, 1.28, 0.32);
+        ball(0.1, "#6ff0ff", 0, 1.28, 0.4);
+        box(0.62, 0.55, 0.56, "#8b959c", 0, 1.85, 0);
+        for (const side of [-1, 1]) { box(0.16, 0.14, 0.06, "#6ff0ff", side * 0.15, 1.9, 0.29); ball(0.2, c.cloth, side * 0.52, 1.5, 0); }
+        box(0.32, 0.06, 0.05, DARK, 0, 1.7, 0.29);
+        antenna(0.15, 2.1, 0, 0.45);
+      }, gun: () => { tube(0.17, 0.9, "#59626a", 0.13, 1.14, 0.7); tube(0.2, 0.1, "#6ff0ff", 0.13, 1.14, 1.05); ball(0.13, "#6ff0ff", 0.13, 1.14, 1.2); } }) }),
+      decoy: vehicle((c) => { // everything is round, like a bath toy
+        for (const side of [-1, 1]) add(new THREE.CapsuleGeometry(0.42, 2.6, 5, 12).rotateX(Math.PI / 2), c.dark, side * 0.95, 0.45, 0);
+        add(new THREE.SphereGeometry(1, 16, 10).scale(1, 0.55, 1.6), c.cloth, 0, 0.95, 0);
+        ball(0.12, WHITE, 0, 1.05, -1.65);
+        for (const side of [-1, 1]) ball(0.11, "#ffe9a8", side * 0.45, 1, 1.4);
+      }, (c) => { ball(0.72, c.light, 0, 1.65, -0.1, 1, 0.75, 1.1); add(new THREE.CapsuleGeometry(0.17, 1.5, 4, 10).rotateX(Math.PI / 2 - 0.12), c.light, 0, 1.75, 1.25); }),
+      bombbot: vehicle((c) => {
+        for (const side of [-1, 1]) add(new THREE.CapsuleGeometry(0.2, 0.7, 4, 8).rotateX(Math.PI / 2), "#34332f", side * 0.48, 0.22, 0);
+        ball(0.56, "#33373c", 0, 0.85, 0);
+        for (const side of [-1, 1]) { ball(0.14, WHITE, side * 0.2, 0.98, 0.45); ball(0.07, "#1b1b1b", side * 0.19, 0.98, 0.57); }
+        box(0.7, 0.16, 0.7, c.cloth, 0, 0.36, 0);
+        add(new THREE.CylinderGeometry(0.17, 0.17, 0.16, 10), c.light, 0, 1.42, 0);
+        limb([0, 1.45, 0], [0.14, 1.75, -0.08], 0.04, WOOD);
+        ball(0.11, FIRE, 0.15, 1.82, -0.09);
+      }),
+      dogs: vehicle((c) => {
+        box(0.5, 0.5, 1.2, c.cloth, 0, 0.88, -0.1);
+        box(0.44, 0.44, 0.5, c.light, 0, 1.28, 0.72);
+        box(0.28, 0.2, 0.34, DARK, 0, 1.18, 1.08);
+        for (const side of [-1, 1]) {
+          box(0.1, 0.1, 0.05, "#6ff0ff", side * 0.12, 1.36, 0.98);
+          add(new THREE.ConeGeometry(0.1, 0.3, 4), c.dark, side * 0.16, 1.62, 0.6);
+          for (const z of [0.36, -0.55]) { limb([side * 0.27, 0.8, z], [side * 0.3, 0.42, z - 0.14], 0.08, c.dark); limb([side * 0.3, 0.42, z - 0.14], [side * 0.3, 0.05, z + 0.03], 0.06, DARK); }
+        }
+        limb([0, 1.05, -0.7], [0, 1.5, -1.05], 0.06, c.dark, 0.03);
+      }),
+      catapult: vehicle((c) => {
+        wheels(0.95, 0.5, [1.2, -1.2]);
+        for (const side of [-1, 1]) { box(0.2, 0.24, 3.4, WOOD, side * 0.6, 0.75, 0); limb([side * 0.6, 0.8, -0.5], [side * 0.6, 2, 0.3], 0.12, WOOD); limb([side * 0.6, 0.8, 1], [side * 0.6, 2, 0.3], 0.12, WOOD); }
+        for (const z of [-1.4, 1.4]) box(1.4, 0.2, 0.24, WOOD, 0, 0.78, z);
+        box(1.5, 0.22, 0.26, c.cloth, 0, 2.02, 0.3);
+      }, (c) => { limb([0, 0.95, 0.9], [0, 2.7, -1.5], 0.11, "#9a6a3c"); add(new THREE.CylinderGeometry(0.42, 0.25, 0.28, 12), c.dark, 0, 2.8, -1.6); ball(0.36, "#8d8a80", 0, 3.05, -1.6); }),
+      minelayer: vehicle((c) => {
+        wheels(0.95, 0.5, [1.5, -0.2, -1.3]);
+        box(1.8, 0.5, 3.9, c.cloth, 0, 0.95, 0);
+        slab([[0.6, 1.1], [2, 1.1], [1.7, 1.9], [0.6, 1.9]], 1.6, c.cloth);
+        box(1.4, 0.35, 0.1, "#1f3440", 0, 1.6, 1.88);
+        for (const [x, z] of [[-0.45, -0.1], [0.45, -0.1], [-0.45, -1], [0.45, -1]]) { add(new THREE.CylinderGeometry(0.36, 0.4, 0.2, 12), "#4a4d48", x, 1.32, z); ball(0.1, RED_CROSS, x, 1.45, z); }
+        add(new THREE.BoxGeometry(1.4, 0.1, 1.1).rotateX(-0.6), c.dark, 0, 0.75, -2.2);
+      }, () => { tube(0.08, 1, DARK, 0, 2.1, 1.3); box(0.26, 0.24, 0.4, "#5a5f3c", 0, 2.08, 0.9); }),
+      domes: vehicle((c) => {
+        wheels(0.95, 0.5, [1.6, 0, -1.4]);
+        box(1.8, 0.4, 4.2, DARK, 0, 0.85, 0);
+        box(1.8, 1.2, 1.2, c.cloth, 0, 1.55, 1.5);
+        box(1.5, 0.45, 0.1, "#1f3440", 0, 1.8, 2.12);
+        add(new THREE.CylinderGeometry(0.8, 0.95, 0.5, 16), c.dark, 0, 1.25, -0.8);
+        add(new THREE.SphereGeometry(0.85, 16, 8, 0, 6.2832, 0, 1.6), "#7fd4ff", 0, 1.5, -0.8);
+        for (let k = 0; k < 4; k++) { const a = k * 1.571 + 0.785; limb([Math.sin(a) * 0.85, 1.4, -0.8 + Math.cos(a) * 0.85], [Math.sin(a) * 0.5, 2.5, -0.8 + Math.cos(a) * 0.5], 0.07, WHITE); }
+        ball(0.2, "#d9f7ff", 0, 2.55, -0.8);
+      }),
+      icetank: vehicle((c) => { tracks(1.1, 0.75, 3.9); hull(c, 1.75, 0.4, 1.28, 3.8); box(2.1, 0.12, 2.8, "#d9f3fc", 0, 1.3, -0.3); for (const [x, z] of [[-0.8, 1], [0.7, -1.2], [-0.6, -1.4]]) add(new THREE.ConeGeometry(0.16, 0.6, 5), "#9fdcf5", x, 1.6, z); }, (c) => {
+        roundTop(0.85, c.light, 1.5, 0, 0.8, 1.1);
+        tube(0.17, 1.9, WHITE, 0, 1.78, 1.6);
+        for (const z of [1.1, 1.7, 2.3]) tube(0.27, 0.12, "#9fdcf5", 0, 1.78, z);
+        add(new THREE.OctahedronGeometry(0.4), "#9fdcf5", 0, 2.4, -0.3);
+      }),
+      disco: vehicle((c) => {
+        wheels(0.95, 0.5, [1.6, -1.4]);
+        box(1.9, 1.2, 1.2, "#7a4bb0", 0, 1.35, 1.5);
+        box(1.6, 0.45, 0.1, "#1f3440", 0, 1.6, 2.12);
+        box(2, 0.35, 2.8, c.cloth, 0, 0.95, -0.6);
+        for (const side of [-1, 1]) { box(0.6, 1.3, 0.7, "#2b2a30", side * 0.65, 1.7, -1.5); for (const y of [1.4, 2]) add(new THREE.CylinderGeometry(0.2, 0.2, 0.08, 12).rotateX(Math.PI / 2), PARTY_PAINT[side + 1 + (y > 1.5 ? 1 : 0)], side * 0.65, y, -1.12); }
+        PARTY_PAINT.forEach((paint, k) => box(0.38, 0.1, 0.38, paint, -0.76 + k * 0.38, 1.18, 0.3));
+        limb([0, 1.2, -0.4], [0, 3, -0.4], 0.06, DARK);
+      }, () => { add(new THREE.IcosahedronGeometry(0.62, 1), "#e6ecf2", 0, 3.2, -0.4); for (let k = 0; k < 8; k++) box(0.17, 0.17, 0.17, PARTY_PAINT[k % 5], Math.sin(k * 0.785) * 0.55, 3.2 + (k % 3 - 1) * 0.24, -0.4 + Math.cos(k * 0.785) * 0.55); }),
+      drill: vehicle((c) => {
+        tracks(1.15, 0.85, 3.8);
+        hull(c, 1.8, 0.45, 1.75, 3.4);
+        box(1.2, 0.35, 0.1, "#1f3440", 0, 1.55, 1.05);
+        for (const side of [-1, 1]) add(new THREE.CylinderGeometry(0.13, 0.13, 0.1, 10).rotateX(Math.PI / 2), "#ffe9a8", side * 0.7, 1.75, 0.9);
+        add(new THREE.CylinderGeometry(0.85, 0.85, 0.35, 16).rotateX(Math.PI / 2), "#e3a53a", 0, 1.05, 1.95);
+        for (let k = 0; k < 5; k++) add(new THREE.CylinderGeometry(0.6 - k * 0.14, 0.76 - k * 0.14, 0.36, 9).rotateX(Math.PI / 2).rotateZ(k * 0.35), k % 2 ? "#7c838a" : "#b9c0c6", 0, 1.05, 2.3 + k * 0.36);
+        limb([0.6, 1.7, -1.1], [0.6, 2.4, -1.2], 0.12, DARK);
+      }),
+      magnet: vehicle((c) => { tracks(1.15, 0.8, 4); hull(c, 1.85, 0.4, 1.36, 3.9); }, (c) => {
+        add(new THREE.CylinderGeometry(0.8, 0.95, 0.5, 14), c.light, 0, 1.6, -0.2);
+        limb([0, 1.8, -0.2], [0, 2.5, 0.8], 0.2, DARK);
+        add(new THREE.TorusGeometry(0.75, 0.24, 8, 16, Math.PI).rotateX(Math.PI / 2).rotateY(Math.PI), RED_CROSS, 0, 2.55, 1.4); // a horseshoe
+        for (const side of [-1, 1]) { tube(0.24, 0.7, RED_CROSS, side * 0.75, 2.55, 1.75); tube(0.25, 0.4, "#dfe6ea", side * 0.75, 2.55, 2.25); }
+      }),
+      firework: vehicle((c) => {
+        wheels(0.95, 0.5, [1.7, -0.3, -1.4]);
+        box(1.7, 0.3, 4.4, DARK, 0, 0.85, 0);
+        box(1.9, 1.2, 1.2, c.cloth, 0, 1.55, 1.6);
+        box(1.6, 0.5, 0.1, "#1f3440", 0, 1.8, 2.22);
+      }, () => { for (let k = 0; k < 6; k++) { const x = -0.6 + (k % 3) * 0.6, z = -1.7 + Math.floor(k / 3) * 0.9; limb([x, 1.1, z], [x, 2.4, z + 0.5], 0.21, PARTY_PAINT[k % 5]); add(new THREE.ConeGeometry(0.24, 0.55, 9).rotateX(0.37), PARTY_PAINT[(k + 2) % 5], x, 2.65, z + 0.6); } }),
+      mech: vehicle((c) => {
+        for (const side of [-1, 1]) {
+          limb([side * 0.75, 2.4, 0], [side * 1, 1.45, 0.5], 0.3, c.dark, 0.25);
+          ball(0.32, "#59626a", side * 1, 1.45, 0.5);
+          limb([side * 1, 1.45, 0.5], [side * 1, 0.4, -0.1], 0.23, c.cloth, 0.28);
+          slab([[-0.7, 0], [1, 0], [0.75, 0.38], [-0.6, 0.38]], 0.85, c.dark, side * 1);
+        }
+        box(1.7, 0.4, 0.9, "#59626a", 0, 2.4, 0);
+      }, (c) => {
+        slab([[-0.95, 2.6], [0.8, 2.6], [1.25, 3.2], [0.7, 4], [-0.8, 4]], 1.9, c.cloth, 0, 0, 0, 0.1);
+        box(1.2, 0.36, 0.14, "#ffd24a", 0, 3.45, 1.08);
+        for (const side of [-1, 1]) { ball(0.45, c.light, side * 1.3, 3.5, 0); tube(0.32, 1.3, c.dark, side * 1.45, 3.05, 0.6); barrel(side * 1.45, 3.05, 1.2, 2.3, 0.14); }
+        box(1.1, 0.8, 0.5, c.dark, 0, 3.3, -1.05);
+        antenna(0.6, 3.9, -0.5, 1);
+      }),
+      boomdrone: (c) => ({ body: make(() => {
+        ball(0.42, "#33373c", 0, -0.12, 0);
+        ball(0.13, RED_CROSS, 0, -0.05, 0.4);
+        for (const turn of [0.785, -0.785]) add(new THREE.BoxGeometry(0.13, 0.1, 2.2).rotateY(turn), c.cloth, 0, 0.18, 0);
+        for (const x of [-0.78, 0.78]) for (const z of [-0.78, 0.78]) add(new THREE.CylinderGeometry(0.45, 0.45, 0.05, 10), c.light, x, 0.32, z);
+      }) }),
+      jetpack: (c) => ({ body: make(() => { // a soldier with bent knees
+        add(new THREE.CapsuleGeometry(0.33, 0.3, 4, 12).scale(1.08, 1, 0.8), c.cloth, 0, 0.1, 0);
+        ball(0.31, SKIN, 0, 0.64, 0.04);
+        for (const side of [-1, 1]) {
+          ball(0.085, "#ffffff", side * 0.115, 0.64, 0.295, 1, 1.15, 0.6);
+          ball(0.045, "#1b1b1b", side * 0.11, 0.635, 0.345, 1, 1.15, 0.6);
+          limb([side * 0.17, -0.3, 0], [side * 0.2, -0.62, 0.22], 0.15, c.dark);
+          limb([side * 0.2, -0.62, 0.22], [side * 0.2, -0.95, -0.12], 0.13, BOOT);
+          limb([side * 0.38, 0.26, 0], [side * 0.14, 0.04, 0.42], 0.1, c.cloth);
+          add(new THREE.CapsuleGeometry(0.18, 0.55, 4, 10), WHITE, side * 0.22, 0.12, -0.44);
+          add(new THREE.ConeGeometry(0.17, 0.5, 9).rotateX(Math.PI), FIRE, side * 0.22, -0.55, -0.44);
+        }
+        add(new THREE.SphereGeometry(0.4, 14, 6, 0, 6.2832, 0, 1.5), c.light, 0, 0.8, 0);
+        tube(0.08, 1, DARK, 0.1, 0.08, 0.75);
+      }) }),
+      ammoheli: (c) => { const h = helicopterShapes({ ...c, dark: "#e3a53a" }, false); return h; },
+      balloon: (c) => ({ body: make(() => {
+        add(new THREE.SphereGeometry(1.75, 18, 12).scale(1, 1.1, 1), c.cloth, 0, 2.1, 0);
+        for (let k = 0; k < 4; k++) add(new THREE.TorusGeometry(1.72, 0.12, 5, 24).scale(1, 1.1, 1).rotateY(k * 0.785), c.light, 0, 2.1, 0);
+        for (const x of [-0.45, 0.45]) for (const z of [-0.45, 0.45]) limb([x, -0.6, z], [x * 1.7, 0.75, z * 1.7], 0.04, DARK);
+        box(1.1, 0.65, 1.1, "#a8763f", 0, -0.85, 0);
+        box(1.25, 0.14, 1.25, WOOD, 0, -0.5, 0);
+        ball(0.2, FIRE, 0, 0.1, 0);
+        for (const side of [-1, 1]) ball(0.24, "#33373c", side * 0.72, -0.95, 0);
+      }) }),
+      storm: (c) => ({ body: make(() => {
+        planeBody(c, { long: 5.4, r: 0.62, wing: 3, wide: 1.5, back: 0.3, nose: "#ffe45c" });
+        for (const side of [-1, 1]) { ball(0.32, "#9fe8ff", side * 3, 0.1, -1); tube(0.3, 1.4, c.light, side * 1.3, -0.2, -0.3); }
+        limb([0, 0.5, -0.4], [0, 1.4, -0.7], 0.12, "#b9743a");
+        ball(0.34, "#9fe8ff", 0, 1.5, -0.7);
+        flame(0, 0, -2.8, 0.36);
+      }) }),
+      fixboat: vehicle(() => {
+        slab([[-2.2, 0], [1.7, 0], [2.8, 0.9], [-2.2, 0.9]], 1.6, WHITE);
+        box(1.2, 0.9, 1.3, "#e0a52c", 0, 1.35, 0.1);
+        box(1, 0.3, 0.08, "#1f3440", 0, 1.5, 0.78);
+        limb([0, 0.9, -1.4], [0, 2.6, -1], 0.12, "#e0a52c");
+        limb([0, 2.6, -1], [0, 2.2, -2.4], 0.09, "#e0a52c");
+        limb([0, 2.2, -2.4], [0, 1.4, -2.4], 0.03, DARK);
+        box(0.2, 0.08, 0.9, "#9ba1a5", 0, 1.85, 0.1);
+      }),
+      eel: vehicle((c) => {
+        slab([[-2.6, 0], [1.9, 0], [3.2, 0.95], [-2.6, 0.95]], 1.7, c.cloth);
+        box(1.72, 0.12, 4.4, "#ffe45c", 0, 0.72, -0.2);
+        box(1.1, 0.8, 1.1, WHITE, 0, 1.35, 0.7);
+        box(0.9, 0.3, 0.08, "#1f3440", 0, 1.5, 1.28);
+      }, () => { limb([0, 1, -1], [0, 2.4, -1], 0.2, "#b9743a", 0.13); for (const [y, r] of [[1.4, 0.45], [1.75, 0.38], [2.1, 0.3]]) add(new THREE.TorusGeometry(r, 0.08, 6, 14).rotateX(Math.PI / 2), "#e09a4f", 0, y, -1); ball(0.4, "#9fe8ff", 0, 2.65, -1); }),
       medheli: () => { const h = helicopterShapes({ cloth: WHITE, dark: RED_CROSS, light: RED_CROSS }, false), low = h.body; return { ...h, body: low }; },
       torpedo: vehicle((c) => {
         slab([[-2, 0], [1.6, 0], [2.7, 0.8], [-2, 0.8]], 1.4, c.cloth);
@@ -3632,8 +3882,8 @@
         back.scale.set(long, 0.28, 1);
         bar.add(back, life);
         if (shadow) shadow.scale.setScalar(type.size * (type.kind === "air" ? 1 : 1.35));
-        const reach = (type.supply || type.heals) && team === player ? new THREE.Mesh(reachRing, type.heals ? healPaint : reachPaint) : null;
-        if (type.heals) reach?.scale.setScalar(HEAL / SUPPLY);
+        const reach = (type.supply || type.heals || type.cheer || type.dome || type.dance) && team === player ? new THREE.Mesh(reachRing, !type.supply ? healPaint : reachPaint) : null;
+        if (!type.supply) reach?.scale.setScalar(HEAL / SUPPLY);
         // place.type: "ground", "door", "ladder", "room" or "air"
         const parts = []; // all the pieces of the model that are drawn
         model.traverse((part) => { if (part.isMesh) parts.push(part); });
@@ -3960,7 +4210,7 @@
     }
     // Planes are always on the move. They dive at what they attack, fly past it and turn around. With nothing to attack they fly in circles.
     function flyPlane(s, dt) {
-      const p = s.model.position, { rotation } = s.model, next = s.route[0], { speed } = s.type, storming = s.slow > clock ? 0.6 : 1;
+      const p = s.model.position, { rotation } = s.model, next = s.route[0], { speed } = s.type, storming = (s.slow > clock ? 0.6 : 1) * (s.chill > clock ? 0.6 : 1);
       let goal = null;
       if (next) {
         s.home = goal = { x: next.x, z: next.z };
@@ -4011,7 +4261,7 @@
         s.place = next.place;
         if (s.type.climbs) p.y = 0;
         const dx = next.x - p.x, dy = next.y - p.y, dz = next.z - p.z, d = Math.hypot(dx, dy, dz);
-        let speed = next.climb ? 3.2 : next.jump ? JUMP_SPEED : s.type.speed * gift(s.group.boss, "fast", s.type.kind) * (inFlags() && flags.some((f) => f.by === s) ? FLAG_SLOW : 1) * (s.slow > clock ? 0.3 : 1) * (s.type.kind === "tank" ? mud * (shaking() ? 0.4 : 1) : 1);
+        let speed = next.climb ? 3.2 : next.jump ? JUMP_SPEED : s.type.speed * gift(s.group.boss, "fast", s.type.kind) * (inFlags() && flags.some((f) => f.by === s) ? FLAG_SLOW : 1) * (s.slow > clock ? 0.3 : s.chill > clock ? 0.45 : 1) * (s.type.kind === "tank" ? mud * (shaking() ? 0.4 : 1) : 1);
         if (bonus.roads.size && s.team === player && s.type.kind !== "air" && bonus.roads.has(bonus.cell(s.model.position.x, s.model.position.z))) speed *= 1.4;
         if (heavy) speed *= drive(s, dx, dz, s.route.length === 1 ? Math.hypot(dx, dz) : Infinity, left);
         if (next.climb) s.model.rotation.y = Math.PI; // face the wall
@@ -4184,6 +4434,12 @@
     // Shots and smoke
     const SHOTS = {
       bomb: { shape: new THREE.CapsuleGeometry(0.28, 0.8, 3, 8).rotateX(Math.PI / 2), paint: new THREE.MeshBasicMaterial({ color: "#33372f" }), speed: 30 },
+      ice: { shape: new THREE.OctahedronGeometry(0.2), paint: new THREE.MeshBasicMaterial({ color: "#bfefff" }), speed: 60 },
+      icebig: { shape: new THREE.OctahedronGeometry(0.45), paint: new THREE.MeshBasicMaterial({ color: "#bfefff" }), speed: 60 },
+      bee: { shape: new THREE.IcosahedronGeometry(0.17, 0), paint: new THREE.MeshBasicMaterial({ color: "#ffd11a" }), speed: 26 },
+      boomerang: { shape: new THREE.TorusGeometry(0.4, 0.09, 4, 8, 2.4).rotateX(Math.PI / 2), paint: new THREE.MeshBasicMaterial({ color: "#a8672f" }), speed: 30 },
+      wind: { shape: new THREE.TorusGeometry(0.6, 0.06, 5, 14), paint: new THREE.MeshBasicMaterial({ color: "#ffffff" }), speed: 42 },
+      firework: { shape: new THREE.CylinderGeometry(0.05, 0.16, 1.1, 6).rotateX(Math.PI / 2), paint: new THREE.MeshBasicMaterial({ color: "#ff5fa8" }), speed: 28 },
       bullet: { shape: new THREE.BoxGeometry(0.09, 0.09, 1.1), paint: new THREE.MeshBasicMaterial({ color: "#fff0a0" }), speed: 85 },
       shell: { shape: new THREE.BoxGeometry(0.24, 0.24, 1.1), paint: new THREE.MeshBasicMaterial({ color: "#ffb84a" }), speed: 75 },
       spacebullet: { shape: new THREE.BoxGeometry(0.11, 0.11, 1.5), paint: new THREE.MeshBasicMaterial({ color: "#b46bff" }), speed: 85 }, // only another look, as fast as the others
@@ -4192,7 +4448,7 @@
       laser: { shape: new THREE.BoxGeometry(0.16, 0.16, 3.4), paint: new THREE.MeshBasicMaterial({ color: "#6ff0ff" }), speed: 90 },
       rocket: { shape: new THREE.CylinderGeometry(0.05, 0.16, 1.1, 6).rotateX(Math.PI / 2), paint: new THREE.MeshBasicMaterial({ color: "#5b5f52" }), speed: 26 },
     };
-    const lookOf = (s) => (s.group.boss.clothes.space && SHOTS[`space${s.type.weapon.shot}`]) || SHOTS[s.type.weapon.shot];
+    const lookOf = (s) => SHOTS[s.type.weapon.look] || (s.group.boss.clothes.space && SHOTS[`space${s.type.weapon.shot}`]) || SHOTS[s.type.weapon.shot];
     const puffShape = new THREE.IcosahedronGeometry(1, 0);
     let shots = [], puffs = [], fallen = [];
 
@@ -4499,6 +4755,7 @@
 
     function fight(s, dt, foes) {
       s.reload -= dt;
+      if (s.type.boom) return; // see boomRun
       if (s.reload > 0 || (s.ammo < 1 && !s.beam) || s.place.type === "ladder" || isFrozen(s) || s.route[0]?.jump) return; // no hands free on the ladder
       const me = postOf(s), { prey, area } = s.group;
       const load = (target) => { if (s.beam?.target === target) return true; if (s.ammo < 1) return false; s.ammo -= 1; return true; }; // a beam that goes on is free
@@ -4525,7 +4782,7 @@
         const far = gap(me, post);
         if (far > most) continue;
         // How good it would be without anything in between. The slow checks are only for those that can beat the best one so far.
-        const score = power(s.type, f.type.kind) * worth(f.type) * s.team.aim * (1 - (0.35 * far) / most) * (1.3 - (0.3 * f.health) / f.type.health);
+        const score = power(s.type, f.type.kind) * worth(f.type) * (f.type.bait || 1) * s.team.aim * (1 - (0.35 * far) / most) * (1.3 - (0.3 * f.health) / f.type.health);
         if (score <= best || !canSee(me, post)) continue;
         if (s.type.plane && !inFront(s, f.model.position)) continue;
         const real = score * (1 - shelter(me, post)) * (post.plane && !s.type.flak ? DODGE : 1);
@@ -4592,9 +4849,108 @@
       toast(`${g.type.name}: ${"★".repeat(stars)} They are stronger now!`);
     }
 
+    // ---------- Special powers ----------
+    const AURA = 12, CHEER = 1.25, DOME = 0.65, DANCE_ROOM = 13, DANCE_TIME = 2, DANCE_REST = 8, MOST_MINES = 12;
+    const flat = (a, b) => Math.hypot(a.model.position.x - b.model.position.x, a.model.position.z - b.model.position.z);
+    // Lightning and boomerangs go on to the closest others
+    function chainFrom(foe, team, count) {
+      const list = [], rest = against(team).filter((u) => u !== foe && u.health > 0 && !u.type.quiet && !u.type.calm && !u.place.house && Math.abs(u.model.position.y - foe.model.position.y) < 8);
+      let last = foe;
+      while (list.length < count) {
+        const next = rest.filter((u) => !list.includes(u) && flat(u, last) < 9).sort((a, b) => flat(a, last) - flat(b, last))[0];
+        if (!next) break;
+        const a = last.model.position, b = next.model.position;
+        for (let k = 1; k < 6; k++) puff(a.x + ((b.x - a.x) * k) / 5 + Math.random() * 0.6 - 0.3, a.y + 1.3 + ((b.y - a.y) * k) / 5, a.z + ((b.z - a.z) * k) / 5, 0.28, "#d9f7ff", 0.25);
+        list.push((last = next));
+      }
+      return list;
+    }
+    const PARTY = PARTY_PAINT;
+    function party({ x, y, z }) {
+      for (let k = 0; k < 7; k++) puff(x, y + 0.6, z, 0.24, PARTY[k % PARTY.length], 0.8, { shape: bitShape, vx: (Math.random() - 0.5) * 14, vy: 5 + Math.random() * 6, vz: (Math.random() - 0.5) * 14 });
+    }
+    // What happens to the one that was hit. Only the host does this.
+    function special({ type: { weapon }, by, team }, foe) {
+      const slow = (u) => { if (!u.type.chief && u.type.speed) u.chill = clock + weapon.chill; };
+      if (weapon.chill) { slow(foe); if (weapon.coldRoom) for (const u of against(team)) if (u.type.kind !== "air" && flat(u, foe) < weapon.coldRoom) slow(u); }
+      if (weapon.poison && foe.type.kind === "man" && !foe.type.zombie) foe.poison = { until: clock + 4, hurts: weapon.poison, by };
+      if (weapon.shove && by.units.length) pushAway(foe, by.units[0].model.position, weapon.shove);
+    }
+    // Pushes somebody away from a place, or pulls them closer. They stop at walls, houses and water.
+    function pushAway(u, from, far) {
+      if (!u.type.speed || u.type.chief || u.type.plane || u.type.kind === "sea" || !["ground", "air"].includes(u.place.type) || u.route.some((s) => s.place !== u.place)) return;
+      const p = u.model.position, long = Math.hypot(p.x - from.x, p.z - from.z) || 1, flying = u.type.kind === "air", part = (0.5 * Math.sign(far)) / (u.type.size > 2.5 ? 2 : 1);
+      if (far < 0 && long < 7) return; // close enough
+      for (let k = 0; k < Math.abs(far) * 2; k++) {
+        const x = p.x + ((p.x - from.x) / long) * part, z = p.z + ((p.z - from.z) / long) * part;
+        if (flying ? Math.abs(x) > WIDTH / 2 - 2 || Math.abs(z) > DEPTH / 2 - 2 : blocked(x, z, padOf(u))) break;
+        p.x = x;
+        p.z = z;
+      }
+      const goal = u.route.at(-1);
+      if (goal && !flying) u.route = findPath(p, goal, padOf(u)).map((w) => step(w.x, 0, w.z, ground));
+    }
+    // Runs to the closest enemy, and blows up beside it
+    function boomRun(s) {
+      const foes = against(s.team).filter((u) => u.health > 0 && !u.type.quiet && !u.type.calm && s.type.weapon.vs[u.type.kind] && (s.type.kind === "air" ? !u.place.house : u.place.type === "ground")), p = s.model.position;
+      let best = null, most = 16;
+      for (const u of foes) { const d = flat(s, u) - bulk(u); if (d < most) { most = d; best = u; } }
+      if (!best) return;
+      const q = best.model.position, low = Math.abs(p.y - q.y) < 4;
+      if (most < 1.8 && low) {
+        const { damage, vs } = s.type.weapon, room = s.type.boom, by = s.group;
+        for (const u of foes) { const d = flat(s, u) - bulk(u); if (d < room && Math.abs(u.model.position.y - q.y) < 5) hurt(u, damage * vs[u.type.kind] * (1 - (0.5 * Math.max(0, d)) / room) * hitPower(by), by); }
+        return hurt(s, Infinity);
+      }
+      const mine = s.runs === s.route;
+      if (s.route.length && !mine) return; // you decide where it goes
+      if (s.type.kind === "air") { s.runs = s.route = [step(q.x, q.y + 1, q.z, air)]; }
+      else if (!mine || !s.route.length || Math.hypot(s.route.at(-1).x - q.x, s.route.at(-1).z - q.z) > 3) { s.runs = s.route = findPath(p, { x: q.x, z: q.z }, padOf(s)).map((w) => step(w.x, 0, w.z, ground)); }
+    }
+    let powersAt = 0;
+    // What is wrong with somebody: 1 = icy, 2 = bees, 4 = dances. The guest gets it from the host.
+    const marksOf = (u) => (u.chill > clock ? 1 : 0) + (u.poison ? 2 : 0) + (u.dances > clock ? 4 : 0);
+    // The guest and the replay only show it
+    function specialPowers(dt) {
+      const real = !watching();
+      for (const u of EVERY.flatMap(alive)) if (real ? u.dances > clock : u.marks & 4) u.model.rotation.y += dt * 9;
+      if (clock < powersAt && clock > powersAt - 1) return;
+      powersAt = clock + 0.25;
+      for (const u of EVERY.flatMap(alive)) {
+        const marks = real ? marksOf(u) : u.marks, p = u.model.position;
+        if (marks & 1) puff(p.x + (Math.random() - 0.5) * u.type.size * 2, p.y + 0.5 + Math.random() * 1.5, p.z + (Math.random() - 0.5) * u.type.size * 2, 0.22, "#bfefff", 0.6);
+        if (marks & 2) puff(p.x + Math.random() - 0.5, p.y + 1.6 + Math.random(), p.z + Math.random() - 0.5, 0.16, "#ffd11a", 0.4);
+      }
+      for (const team of ALL) for (const s of alive(team)) {
+        const { type } = s, p = s.model.position;
+        if (type.cheer || type.dome) {
+          if (Math.random() < 0.35) puff(p.x + Math.random() * 2 - 1, p.y + 2.8, p.z + Math.random() * 2 - 1, 0.28, type.cheer ? "#ffd11a" : "#7fd4ff", 0.8, { up: 2 });
+          if (real) for (const u of alive(team)) if (u !== s && u.type.speed && flat(u, s) < AURA) { if (type.cheer) u.group.cheer = clock + 0.6; else u.dome = clock + 0.6; }
+        }
+        if (type.dance) {
+          for (let k = 0; k < 2; k++) puff(p.x + (Math.random() - 0.5) * 9, 0.4 + Math.random() * 2, p.z + (Math.random() - 0.5) * 9, 0.25, PARTY[Math.floor(Math.random() * PARTY.length)], 0.6, { up: 1.5 });
+          if (real) for (const u of alive(team.other)) if (u.type.speed && !u.type.chief && u.type.kind !== "air" && u.place.type === "ground" && !(clock < u.danced) && flat(u, s) < DANCE_ROOM) { u.frozen = u.dances = clock + DANCE_TIME; u.danced = clock + DANCE_REST; }
+        }
+        if (!real) continue;
+        if (type.regen && s.health < type.health) s.health = Math.min(type.health, s.health + type.regen * 0.25);
+        if (s.poison) {
+          if (clock > s.poison.until) s.poison = null;
+          else hurt(s, s.poison.hurts * 0.25, s.poison.by);
+        }
+        if (s.health <= 0) continue;
+        if (type.boom && !isFrozen(s)) boomRun(s);
+        if (type.lays && s.moving && s.place.type === "ground" && (!s.laid || Math.hypot(s.laid.x - p.x, s.laid.z - p.z) > type.lays)) {
+          const back = { x: p.x - Math.sin(s.model.rotation.y) * 3.4, z: p.z - Math.cos(s.model.rotation.y) * 3.4 };
+          s.laid = { x: p.x, z: p.z };
+          if (mode !== "tutorial" && partsOf(s.group.boss, "mine").length < MOST_MINES && !partSpot(team, back)) putBuilding(s.group.boss, "mine", back.x, back.z);
+        }
+      }
+    }
+
     // by = the group that did it
     function hurt(u, damage, by = null) {
       if (u.health <= 0) return;
+      if (u.dome > clock) damage *= DOME;
       damage *= (1 - STAR_TOUGH * u.group.stars) / gift(u.group.boss, "tough", u.type.kind);
       if (bonus.trees.size && u.team === player && u.type.kind === "man" && bonus.trees.has(bonus.cell(u.model.position.x, u.model.position.z))) damage *= 0.7; // the trees hide them
       if (story && u.group === story.vip) damage *= 0.2; // the one you protect can take more
@@ -4645,8 +5001,13 @@
         else if (weapon.shot === "flame") puff(to.x, to.y, to.z, 1.1, Math.random() < 0.5 ? "#ffcf5a" : "#e8803a", 0.4);
         else if (weapon.shot === "laser") puff(to.x, to.y, to.z, 0.8, "#6ff0ff", 0.3);
         else explosion(to.x, to.y, to.z, weapon.shot === "bomb" ? 3.2 : type.price > 800 && weapon.shot === "shell" ? 2 : 1.4);
+        if (weapon.paint) puff(to.x, to.y, to.z, 0.7, weapon.paint, 0.35);
+        const more = weapon.chain && foe ? chainFrom(foe, shot.team, weapon.chain) : [];
+        if (weapon.party) party(to);
         if (watching()) continue; // the host decides who gets hurt
         const power = hitPower(shot.by);
+        for (const u of more) hurt(u, weapon.damage * 0.6 * weapon.vs[u.type.kind] * power, shot.by);
+        if (foe) special(shot, foe);
         if (foe) hurt(foe, weapon.damage * weapon.vs[foe.type.kind] * power, shot.by);
         if (near.house) hurtHouse(near.house, weapon.damage * weapon.vs.base * power, shot.by); // the house gets broken too
         if (weapon.splash) for (const u of against(shot.team)) {
@@ -4818,6 +5179,7 @@
       if (group.guard) return standGuard(group, foes);
       if (group.id === "digger") return thinkDigger(group, foes);
       if (group.id === "truck" || group.id === "repair") return thinkTruck(group);
+      if (HELPERS.includes(group.id)) return thinkHelper(group);
       if (!foes.length || getAmmo(group)) return;
       // Robots with artillery stay at home and shell somebody who stands still. The easy ones have not thought of that.
       if (type.lobs && boss.level !== LEVELS.easy) {
@@ -4855,6 +5217,15 @@
     }
 
     // The enemy looks at what you have and buys what beats it.
+    const HELPERS = ["drums", "domes", "disco", "ammoheli", "decoy"];
+    // Stays right behind the troops closest to the enemy. The disco truck and the balloon tank go in front of them.
+    function thinkHelper({ team, units, type }) {
+      const foes = alive(team.other).filter((u) => u.type.speed && u.type.kind !== "air"), friends = team.groups.filter((g) => g.type.weapon.ammo && (g.type.kind === "man" || g.type.kind === "tank") && !HELPERS.includes(g.id));
+      if (!friends.length || !foes.length || units[0].route.length) return;
+      const you = middle(foes), at = friends.map((g) => middle(g.units)).sort((a, b) => a.distanceTo(you) - b.distanceTo(you))[0], p = units[0].model.position;
+      const way = Math.atan2(you.z - at.z, you.x - at.x), far = type.dance || type.bait ? 9 : -4, goal = { x: at.x + Math.cos(way) * far, z: at.z + Math.sin(way) * far };
+      if (Math.hypot(goal.x - p.x, goal.z - p.z) > 5) goToGround(units, goal);
+    }
     function robotShopping(boss, money) {
       const { team, level } = boss, mine = groupsOf(boss);
       const diggers = mine.filter((g) => g.id === "digger").length, free = noZones() ? 0 : ZONES.filter((zone) => zone.owner !== team).length;
@@ -4870,6 +5241,13 @@
       if (money >= priceFor(boss, "repair") && forSale(boss, "repair") && !mine.some((g) => g.id === "repair") && mine.filter((g) => g.type.kind === "tank" && g.type.weapon.ammo).length > 2) {
         addGroup(boss, "repair");
         money -= priceFor(boss, "repair");
+      }
+      // Now and then something that helps the others
+      const helps = HELPERS.filter((id) => forSale(boss, id) && money >= priceFor(boss, id) && !mine.some((g) => g.id === id));
+      if (helps.length && armed > 4 && level !== LEVELS.easy && Math.random() < 0.35) {
+        const id = helps[Math.floor(Math.random() * helps.length)];
+        addGroup(boss, id);
+        money -= priceFor(boss, id);
       }
       // Only soldiers can carry a flag, so there always have to be some
       for (let men = mine.filter((g) => g.type.kind === "man" && g.type.weapon.damage).length; inFlags() && men < 2 + level.clever && money >= priceFor(boss, "soldiers"); men++) {
@@ -5642,7 +6020,7 @@
     // n = which wave, rest = seconds until the next one starts, left = groups left, queue = those who have not come yet
     let wave = { n: 0, rest: 0, left: 0, since: 0, next: 0, queue: [] };
     // From which wave a troop can come
-    const WAVE_TROOPS = { soldiers: 1, bike: 2, light: 2, bazooka: 3, jeep: 3, scout: 4, mg: 4, flame: 5, heavy: 6, drone: 6, car: 7, mortar: 7, attack: 8, commando: 9, flametank: 9, rockets: 10, jet: 11, laser: 13, giant: 14, mega: 15, shield: 4, grenade: 5, buggy: 5, prop: 6, ninja: 7, carrier: 8, strike: 10, hunter: 10, jugger: 11, bomber: 12, tesla: 13, rail: 15, gunship: 16, stealth: 17 };
+    const WAVE_TROOPS = { dogs: 3, shotgun: 4, bombbot: 4, boomdrone: 5, ice: 6, boomerang: 6, bees: 7, jetpack: 7, balloon: 9, wind: 9, icetank: 10, ghost: 11, drill: 11, robot: 12, firework: 13, magnet: 14, storm: 15, mech: 16, soldiers: 1, bike: 2, light: 2, bazooka: 3, jeep: 3, scout: 4, mg: 4, flame: 5, heavy: 6, drone: 6, car: 7, mortar: 7, attack: 8, commando: 9, flametank: 9, rockets: 10, jet: 11, laser: 13, giant: 14, mega: 15, shield: 4, grenade: 5, buggy: 5, prop: 6, ninja: 7, carrier: 8, strike: 10, hunter: 10, jugger: 11, bomber: 12, tesla: 13, rail: 15, gunship: 16, stealth: 17 };
     const survived = () => Math.max(0, wave.rest > 0 ? wave.n : wave.n - 1);
     const waveMoney = (n) => 500 + 120 * n;
     const chief = () => rules.bossId || "boss", chiefComes = () => `${BUILDS[chief()].name.toUpperCase()} IS COMING!`;
@@ -5761,7 +6139,7 @@
     const RAIN_MONEY = 1200, ICE_SIZE = 15, ICE_TIME = 7, JUMP_HIGH = 24, JUMP_SPEED = 6.5;
     const giftOf = (boss) => (generalsOn() && (boss.team === player || !(inWaves() || story)) && GENERALS[boss.general]) || {};
     const gift = (boss, what, kind) => giftOf(boss)[what]?.[kind] || 1;
-    const hitPower = (by) => (1 + STAR_POWER * (by.stars || 0)) * gift(by.boss, "hit", by.type.kind) * (by.team !== player ? 1 : by.type.speed ? bonus.troops : bonus.towers);
+    const hitPower = (by) => (1 + STAR_POWER * (by.stars || 0)) * (by.cheer > clock ? CHEER : 1) * gift(by.boss, "hit", by.type.kind) * (by.team !== player ? 1 : by.type.speed ? bonus.troops : bonus.towers);
     const STRIKE_WAIT = 1.8, STRIKE_BOMBS = 7, STRIKE_STEP = 3.2, STRIKE_SIZE = 5;
     let strikes = [], powers = [], powerNumber = 0, aiming = false; // powers = the last ones used, for online guests: [number, seat, what, x, z]
     const generalsOn = () => !!mode && mode !== "tutorial" && mode !== "replay";
@@ -6407,7 +6785,7 @@
       s.circle.material = selected.has(s.group) ? yellow : s.group.boss.plate;
       s.circle.position.set(p.x, kind === "air" ? 0.12 : p.y + 0.09, p.z);
       if (s.reach) {
-        s.reach.visible = !dead && (s.type.heals ? selected.has(s.group) : s.type.speed > 0 || [...selected].some((g) => ammoOf(g) < 0.5));
+        s.reach.visible = !dead && (!s.type.supply ? selected.has(s.group) : s.type.speed > 0 || [...selected].some((g) => ammoOf(g) < 0.5));
         s.reach.position.set(p.x, 0.07, p.z);
       }
       if (s.shadow) {
@@ -6498,6 +6876,7 @@
         updateZones();
         updateCrates(dt);
         glide(dt);
+        specialPowers(dt);
       } else if (running) {
         clock += dt;
         updateZones();
@@ -6528,6 +6907,7 @@
         const armies = ALL.map(alive), dead = alive(undead);
         for (const u of [...armies.flat(), ...dead]) u.post = postOf(u);
         armies.forEach((army, i) => { for (const s of army) if (s.health > 0) fight(s, dt, dead.length ? [...armies[1 - i], ...dead] : armies[1 - i]); });
+        specialPowers(dt);
         if (inZombies()) moveZombies(dt);
       }
       moveShots(dt);
@@ -7339,16 +7719,16 @@
     function showItems() {
       $("item-coins").textContent = `You are level ${number(shownLevel())} and have ${number(coins())} coins. Play to reach new levels. Every win gives you ${WIN_COINS} coins.`;
       for (const list of Object.keys(browsing)) if (!$(list).closest("section").hidden) showMaps(list);
-      $("item-troops").replaceChildren(...Object.keys(KINDS).flatMap((kind) => {
+      $("item-troops").replaceChildren(kindTabs(showItems), ...[kindNow].flatMap((kind) => {
         const ids = Object.keys(ITEMS).filter((id) => TYPES[id]?.kind === kind).sort((a, b) => ITEMS[a].level - ITEMS[b].level);
-        return [heading(kind), ...ids.map((id) => itemButton(id))];
+        return ids.map((id) => itemButton(id));
       }));
     }
     // ---- Upgrades ----
     function showUpgrades() {
       $("upgrade-coins").textContent = `You have ${number(coins())} coins. Every step gives 10% better shots or health, or makes the troop 5% cheaper in the match. Upgrades work against robots and in waves, but not against other players. That keeps it fair.`;
       const mine = Object.keys(TYPES).filter((id) => (id === "own" ? !!save.tank : !ITEMS[id] || save.items.includes(id)));
-      $("upgrade-list").replaceChildren(...mine.map((id) => {
+      $("upgrade-list").replaceChildren(kindTabs(showUpgrades), ...mine.filter((id) => TYPES[id].kind === kindNow).map((id) => {
         const row = document.createElement("div"), image = document.createElement("img"), title = document.createElement("b"), steps = save.upgrades[id] || [0, 0, 0];
         row.className = "up";
         image.src = TYPES[id].picture;
@@ -10144,7 +10524,7 @@
         houses: HOUSES.map((h) => Math.ceil((h.health / (HOUSE_HEALTH * h.floors)) * 100)),
         groups: EVERY.flatMap((team) => team.groups.map((g) => [g.key, g.boss === UNDEAD ? 4 : SEATS.indexOf(g.boss), g.id, g.units.map((u) => {
           const p = u.model.position, { type, house, level = 0 } = u.place;
-          return [u.n, tenth(p.x), tenth(p.y), tenth(p.z), Math.ceil(u.health), PLACES.indexOf(type), house ? HOUSES.indexOf(house) : -1, level, Number.isFinite(u.ammo) ? Math.floor(u.ammo) : 0];
+          return [u.n, tenth(p.x), tenth(p.y), tenth(p.z), Math.ceil(u.health), PLACES.indexOf(type), house ? HOUSES.indexOf(house) : -1, level, Number.isFinite(u.ammo) ? Math.floor(u.ammo) : 0, ...(marksOf(u) ? [marksOf(u)] : [])];
         }), g.stars, g.area ? [tenth(g.area.x), tenth(g.area.z)] : 0])),
         jobs: jobs.map((j) => [j.group.key, j.id, tenth(j.place.x), tenth(j.place.z), tenth(j.time), j.zone ? ZONES.indexOf(j.zone) : -1]),
         shots: newShots,
@@ -10214,11 +10594,12 @@
         if (num(stars) > group.stars) newStar(group, Math.min(3, num(stars)));
         seen.add(group);
         group.area = Array.isArray(area) ? { x: num(area[0]) / 10, z: num(area[1]) / 10 } : null;
-        for (const [n, x, y, z, health, place, house, level, ammo] of list) {
+        for (const [n, x, y, z, health, place, house, level, ammo, marks] of list) {
           const u = group.units.find((u) => u.n === n);
           if (!u) continue;
           u.seen = state;
           u.health = num(health);
+          u.marks = num(marks);
           if (u.type.weapon.ammo) u.ammo = num(ammo);
           const h = HOUSES[house], type = PLACES[place];
           u.place = h ? { type, house: h, level: Math.min(h.floors, num(level)) } : u.type.kind === "air" ? air : ground;
@@ -10367,11 +10748,22 @@
       showShop();
       redraw();
     }
-    function heading(kind) {
-      const title = document.createElement("h3");
-      title.dataset.kind = kind;
-      title.textContent = KINDS[kind];
-      return title;
+    // With so many troops only one kind is shown at a time
+    let kindNow = "man";
+    function kindTabs(show, has = () => true) {
+      const row = document.createElement("div");
+      row.className = "tabs";
+      row.append(...Object.keys(KINDS).map((kind) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.dataset.tab = kind;
+        button.textContent = KINDS[kind];
+        button.hidden = !has(kind);
+        button.setAttribute("aria-pressed", kind === kindNow);
+        button.addEventListener("click", () => { kindNow = kind; show(); });
+        return button;
+      }));
+      return row;
     }
     let shopMoney = 0;
     function showShop() {
@@ -10380,9 +10772,12 @@
       $("shop-title").textContent = "Buy troops";
       $("shop-go").textContent = clock > 0 ? "Continue" : "Start the battle";
       $("shop-go").disabled = !troops(ME).length && !inWaves();
-      const list = $("shop-list");
-      if (!list.children.length) for (const kind of Object.keys(KINDS)) for (const [id, type] of Object.entries(TYPES).filter(([, t]) => t.kind === kind)) {
-        if (list.lastChild?.dataset.kind !== kind) list.append(heading(kind));
+      if (mode === "tutorial") kindNow = "tank"; // where the digger is
+      const list = $("shop-list"), has = (kind) => Object.keys(TYPES).some((id) => TYPES[id].kind === kind && forSale(ME, id));
+      if (!has(kindNow)) kindNow = "man";
+      const tabs = kindTabs(() => { showShop(); $("shop").scrollTop = 0; }, has);
+      if ($("shop-tabs").innerHTML !== tabs.innerHTML) $("shop-tabs").replaceChildren(...tabs.children);
+      if (!list.children.length) for (const kind of Object.keys(KINDS)) for (const [id, type] of Object.entries(TYPES).filter(([, t]) => t.kind === kind).sort(([, a], [, b]) => a.price - b.price)) {
         const button = document.createElement("button");
         button.type = "button";
         button.dataset.id = id;
@@ -10401,7 +10796,7 @@
       }
       for (const button of list.querySelectorAll("button")) {
         const { id } = button.dataset, own = groupsOf(ME).filter((g) => g.id === id).length;
-        button.hidden = !forSale(ME, id);
+        button.hidden = button.dataset.kind !== kindNow || !forSale(ME, id);
         button.disabled = !canBuy(id);
         button.lastChild.textContent = own ? `You have ${own}` : "";
         button.children[3].textContent = dollars(priceFor(ME, id));
@@ -10413,7 +10808,6 @@
           button.children[4].textContent = `Zone: ${points}`;
         }
       }
-      for (const title of list.querySelectorAll("h3")) title.hidden = !list.querySelector(`button[data-kind=${title.dataset.kind}]:not([hidden])`);
     }
     // In the tutorial you can only buy one digger, so that the money lasts.
     const canBuy = (id) => forSale(ME, id) && priceFor(ME, id) <= ME.purse && (mode !== "tutorial" || (id === "digger" && lesson >= 2 && !digger()));
